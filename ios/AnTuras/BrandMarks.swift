@@ -215,6 +215,24 @@ private struct FadaTickAccent: Shape {
     }
 }
 
+// MARK: Slow wave — the same sound, drawn out
+
+/// One long, low swell: the recording played at a gentler rate.
+struct SlowWave: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let y = rect.midY, h = rect.height / 2, w = rect.width
+        path.move(to: CGPoint(x: rect.minX, y: y))
+        path.addCurve(to: CGPoint(x: rect.minX + w / 2, y: y),
+                      control1: CGPoint(x: rect.minX + w * 0.14, y: y - h * 1.1),
+                      control2: CGPoint(x: rect.minX + w * 0.36, y: y - h * 1.1))
+        path.addCurve(to: CGPoint(x: rect.maxX, y: y),
+                      control1: CGPoint(x: rect.minX + w * 0.64, y: y + h * 1.1),
+                      control2: CGPoint(x: rect.minX + w * 0.86, y: y + h * 1.1))
+        return path
+    }
+}
+
 // MARK: Ring of twenty — words carried from a county
 
 /// Twenty notches around a ring, one for each word a county road carries. Carried

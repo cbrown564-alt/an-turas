@@ -928,10 +928,16 @@ private struct CountyAudioPromptControl: View {
         Button {
             play(rate: Self.slowRate)
         } label: {
-            Text("Slow")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.inkSoft)
-                .frame(minWidth: 44, minHeight: 44)
+            HStack(spacing: 5) {
+                SlowWave()
+                    .stroke(Theme.inkSoft, style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+                    .frame(width: 16, height: 10)
+                    .accessibilityHidden(true)
+                Text("Slow")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.inkSoft)
+            }
+            .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -943,22 +949,33 @@ private struct CountyAudioPromptControl: View {
     private func rippleRings(diameter: CGFloat) -> some View {
         TimelineView(
             .animation(
-                minimumInterval: reduceMotion || !isPlaying ? 60 : 0.16,
+                minimumInterval: reduceMotion || !isPlaying ? 60 : 1.0 / 30,
                 paused: reduceMotion || !isPlaying
             )
         ) { context in
             let t = context.date.timeIntervalSinceReferenceDate
             let scale = diameter / 132
             ZStack {
-                ForEach(0..<3, id: \.self) { ring in
-                    let base = (44 + CGFloat(ring) * 22) * scale
-                    let breathe = isPlaying && !reduceMotion
-                        ? 1 + 0.06 * CGFloat(sin(t * 2.4 + Double(ring)))
-                        : 1
-                    Circle()
-                        .stroke(Theme.line.opacity(0.85 - Double(ring) * 0.2), lineWidth: 1)
-                        .frame(width: base * breathe, height: base * breathe)
-                        .opacity(isPlaying ? 0.9 - Double(ring) * 0.22 : 0.55 - Double(ring) * 0.12)
+                if isPlaying && !reduceMotion {
+                    // Éist: rings spread from the word as from a stone dropped
+                    // in still water, widening and fading toward the rim.
+                    ForEach(0..<3, id: \.self) { ring in
+                        let phase = (t / 1.6 + Double(ring) / 3).truncatingRemainder(dividingBy: 1)
+                        let eased = 1 - pow(1 - phase, 2.2)
+                        let size = (40 + (diameter / scale - 40) * CGFloat(eased)) * scale
+                        Circle()
+                            .stroke(Theme.moss, lineWidth: 1.2)
+                            .frame(width: size, height: size)
+                            .opacity(0.75 * (1 - phase))
+                    }
+                } else {
+                    ForEach(0..<3, id: \.self) { ring in
+                        let base = (44 + CGFloat(ring) * 22) * scale
+                        Circle()
+                            .stroke(Theme.line.opacity(0.85 - Double(ring) * 0.2), lineWidth: 1)
+                            .frame(width: base, height: base)
+                            .opacity(isPlaying ? 0.9 - Double(ring) * 0.22 : 0.55 - Double(ring) * 0.12)
+                    }
                 }
             }
         }
