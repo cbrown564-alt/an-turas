@@ -322,3 +322,221 @@ private struct RingNotches: Shape {
     .padding()
     .background(Theme.bg)
 }
+
+// MARK: Quarter days and the year as a ring
+
+/// The four old quarter days that divide the Irish year.
+enum QuarterDay: Int, CaseIterable, Identifiable {
+    case imbolc, bealtaine, lunasa, samhain
+
+    var id: Int { rawValue }
+
+    var name: String {
+        switch self {
+        case .imbolc: return "Imbolc"
+        case .bealtaine: return "Bealtaine"
+        case .lunasa: return "Lúnasa"
+        case .samhain: return "Samhain"
+        }
+    }
+
+    var month: Int { [2, 5, 8, 11][rawValue] }
+    var dateLabel: String { "1 \(["February", "May", "August", "November"][rawValue])" }
+
+    func date(inYearOf reference: Date, calendar: Calendar = .current) -> Date {
+        let year = calendar.component(.year, from: reference)
+        return calendar.date(from: DateComponents(year: year, month: month, day: 1)) ?? reference
+    }
+
+    /// The next quarter day on or after `date`, wrapping into the next year.
+    static func next(after date: Date, calendar: Calendar = .current) -> QuarterDay {
+        let today = calendar.startOfDay(for: date)
+        return allCases.first { $0.date(inYearOf: today, calendar: calendar) >= today } ?? .imbolc
+    }
+}
+
+/// A small drawing for each quarter day on a horizon line: the first shoot,
+/// the high sun, three bending stalks, a crescent over the darkening half.
+struct QuarterDayGlyph: View {
+    let day: QuarterDay
+    var size: CGFloat = 24
+
+    var body: some View {
+        let u = size / 24
+        let line = StrokeStyle(lineWidth: max(1, 1.5 * u), lineCap: .round, lineJoin: .round)
+        let thin = StrokeStyle(lineWidth: max(0.75, 1 * u), lineCap: .round)
+        Canvas { context, _ in
+            func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * u, y: y * u) }
+            func segment(_ a: CGPoint, _ b: CGPoint) -> Path {
+                var path = Path(); path.move(to: a); path.addLine(to: b); return path
+            }
+            let ink = GraphicsContext.Shading.color(Theme.ink)
+            let faint = GraphicsContext.Shading.color(Theme.inkFaint)
+            let gold = GraphicsContext.Shading.color(Theme.atlasGold)
+            let moss = GraphicsContext.Shading.color(Theme.moss)
+
+            switch day {
+            case .imbolc:
+                context.stroke(segment(p(2.5, 15.5), p(21.5, 15.5)), with: ink, style: line)
+                context.stroke(segment(p(12, 15.5), p(12, 10)), with: ink, style: line)
+                var leaf = Path()
+                leaf.move(to: p(12, 12))
+                leaf.addCurve(to: p(8, 8.6), control1: p(12, 9.5), control2: p(9.8, 8.3))
+                leaf.addCurve(to: p(12, 12), control1: p(8, 10.8), control2: p(9.8, 12))
+                leaf.move(to: p(12, 10.5))
+                leaf.addCurve(to: p(16.2, 7), control1: p(12, 8), control2: p(14.2, 6.7))
+                leaf.addCurve(to: p(12, 10.5), control1: p(16.2, 9.3), control2: p(14.2, 10.5))
+                context.stroke(leaf, with: moss, style: line)
+                context.stroke(segment(p(7, 18.5), p(17, 18.5)), with: faint, style: thin)
+            case .bealtaine:
+                context.stroke(segment(p(2.5, 17), p(21.5, 17)), with: ink, style: line)
+                context.stroke(Path(ellipseIn: CGRect(x: 8.8 * u, y: 5.8 * u, width: 6.4 * u, height: 6.4 * u)), with: gold, style: line)
+                var rays = Path()
+                for k in 0..<8 {
+                    let a = Double(k) * .pi / 4
+                    rays.move(to: p(12 + 4.9 * sin(a), 9 - 4.9 * cos(a)))
+                    rays.addLine(to: p(12 + 6.4 * sin(a), 9 - 6.4 * cos(a)))
+                }
+                context.stroke(rays, with: gold, style: thin)
+            case .lunasa:
+                context.stroke(segment(p(2.5, 17), p(21.5, 17)), with: ink, style: line)
+                var stalks = Path()
+                stalks.move(to: p(8.5, 17))
+                stalks.addCurve(to: p(5.5, 7.5), control1: p(8.5, 12.5), control2: p(7.5, 9.5))
+                stalks.move(to: p(12, 17)); stalks.addLine(to: p(12, 5.5))
+                stalks.move(to: p(15.5, 17))
+                stalks.addCurve(to: p(18.5, 7.5), control1: p(15.5, 12.5), control2: p(16.5, 9.5))
+                context.stroke(stalks, with: ink, style: line)
+                for (x, y, degrees) in [(5.2, 6.6, -40.0), (12, 4.4, 0), (18.8, 6.6, 40)] {
+                    let head = Path(ellipseIn: CGRect(x: -1.1 * u, y: -1.9 * u, width: 2.2 * u, height: 3.8 * u))
+                        .applying(CGAffineTransform(rotationAngle: degrees * .pi / 180))
+                        .applying(CGAffineTransform(translationX: x * u, y: y * u))
+                    context.fill(head, with: gold)
+                }
+            case .samhain:
+                context.stroke(segment(p(2.5, 17), p(21.5, 17)), with: ink, style: line)
+                let disc = Path(ellipseIn: CGRect(x: 6.94 * u, y: 3.5 * u, width: 12 * u, height: 12 * u))
+                let bite = Path(ellipseIn: CGRect(x: 10.92 * u, y: 2.62 * u, width: 9.76 * u, height: 9.76 * u))
+                context.stroke(disc.subtracting(bite), with: ink, style: line)
+                for x in [5.0, 9, 13, 17] {
+                    context.stroke(segment(p(x, 19.6), p(x + 2, 19.6)), with: faint, style: thin)
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Roth na bliana: the year as a ring. Twelve month notches, the four quarter
+/// days cut deeper and named outside the ring, and a gold mark for today that
+/// travels round from the turn of the year when it first appears. The whole
+/// wheel is one accessibility element that reads today and the quarter days.
+struct YearWheel: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var today: Date = Date()
+    var calendar: Calendar = .current
+
+    @State private var shownAngle: Double = 0
+
+    private let ring: CGFloat = 76
+
+    var body: some View {
+        let angle = Self.angle(for: today, calendar: calendar)
+        let next = QuarterDay.next(after: today, calendar: calendar)
+        ZStack {
+            Circle()
+                .stroke(Theme.inkFaint, lineWidth: 1)
+                .frame(width: ring * 2, height: ring * 2)
+            WheelTicks(radius: ring, angles: (0..<12).map { Double($0) * 30 }, inner: 0, outer: 4)
+                .stroke(Theme.inkFaint, lineWidth: 1)
+            WheelTicks(radius: ring, angles: QuarterDay.allCases.map { Self.angle(for: $0.date(inYearOf: today, calendar: calendar), calendar: calendar) }, inner: -8, outer: 10)
+                .stroke(Theme.ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+
+            ForEach(QuarterDay.allCases) { day in
+                let a = Self.angle(for: day.date(inYearOf: today, calendar: calendar), calendar: calendar)
+                VStack(spacing: 2) {
+                    QuarterDayGlyph(day: day, size: 26)
+                    Text(day.name)
+                        .font(.system(size: 13, weight: .semibold, design: .serif))
+                        .foregroundStyle(day == next ? Theme.ink : Theme.inkSoft)
+                        .fixedSize()
+                }
+                .offset(Self.offset(angle: a, radius: ring + 48))
+            }
+
+            Circle()
+                .fill(Theme.atlasGold)
+                .overlay(Circle().stroke(Theme.bg, lineWidth: 2))
+                .frame(width: 13, height: 13)
+                .offset(y: -ring)
+                .rotationEffect(.degrees(shownAngle))
+
+            VStack(spacing: 2) {
+                Text("Inniu")
+                    .font(.system(size: 19, weight: .semibold, design: .serif))
+                    .foregroundStyle(Theme.ink)
+                Text(today.formatted(.dateTime.day().month(.wide)))
+                    .font(.caption)
+                    .foregroundStyle(Theme.inkSoft)
+            }
+        }
+        .frame(width: (ring + 86) * 2, height: (ring + 70) * 2)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("The year as a ring")
+        .accessibilityValue(
+            "Today, \(today.formatted(.dateTime.day().month(.wide))). Next quarter day: \(next.name), \(next.dateLabel). "
+            + QuarterDay.allCases.map { "\($0.name), \($0.dateLabel)" }.joined(separator: "; ")
+        )
+        .onAppear {
+            guard shownAngle != angle else { return }
+            if reduceMotion {
+                shownAngle = angle
+            } else {
+                withAnimation(.easeOut(duration: 0.5 + angle / 360 * 0.9).delay(0.2)) { shownAngle = angle }
+            }
+        }
+    }
+
+    /// Degrees clockwise from twelve o'clock, where the year turns.
+    static func angle(for date: Date, calendar: Calendar = .current) -> Double {
+        let day = Double(calendar.ordinality(of: .day, in: .year, for: date) ?? 1) - 1
+        let days = Double(calendar.range(of: .day, in: .year, for: date)?.count ?? 365)
+        return day / days * 360
+    }
+
+    private static func offset(angle: Double, radius: CGFloat) -> CGSize {
+        let a = angle * .pi / 180
+        return CGSize(width: radius * sin(a), height: -radius * cos(a))
+    }
+}
+
+private struct WheelTicks: Shape {
+    let radius: CGFloat
+    let angles: [Double]
+    let inner: CGFloat
+    let outer: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        for degrees in angles {
+            let a = degrees * .pi / 180
+            path.move(to: CGPoint(x: c.x + sin(a) * (radius + inner), y: c.y - cos(a) * (radius + inner)))
+            path.addLine(to: CGPoint(x: c.x + sin(a) * (radius + outer), y: c.y - cos(a) * (radius + outer)))
+        }
+        return path
+    }
+}
+
+#Preview("Year") {
+    VStack(spacing: 24) {
+        HStack(spacing: 18) {
+            ForEach(QuarterDay.allCases) { QuarterDayGlyph(day: $0, size: 44) }
+        }
+        YearWheel()
+    }
+    .padding()
+    .background(Theme.bg)
+}

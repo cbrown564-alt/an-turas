@@ -62,10 +62,15 @@ struct AtlasCalendarView: View {
                         atlas.markCalendarDayVisited(dayKey)
                         Haptics.chisel()
                     } label: {
-                        Label(
-                            atlas.hasVisitedCalendarDay(dayKey) ? "Carried today" : "Carry this today",
-                            systemImage: atlas.hasVisitedCalendarDay(dayKey) ? "checkmark" : "leaf"
-                        )
+                        Label {
+                            Text(atlas.hasVisitedCalendarDay(dayKey) ? "Carried today" : "Carry this today")
+                        } icon: {
+                            if atlas.hasVisitedCalendarDay(dayKey) {
+                                FadaTick(size: 20)
+                            } else {
+                                Image(systemName: "leaf")
+                            }
+                        }
                         .font(.headline)
                         .foregroundStyle(Theme.moss)
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -82,6 +87,9 @@ struct AtlasCalendarView: View {
                     title: "Through the year",
                     detail: "A few dates that bring people back to Irish."
                 )
+
+                YearWheel(today: now)
+                    .frame(maxWidth: .infinity)
 
                 calendarMoment(month: "March", title: "Seachtain na Gaeilge", detail: "Make room for a little Irish in everyday life.")
                 EditorialRule()
