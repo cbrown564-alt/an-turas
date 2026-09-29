@@ -22,6 +22,37 @@ completion: the learner has completed every authored opportunity required by the
 20-word path. White is an honest promise, never a disguised lock. The island shows the
 whole journey without becoming a county picker.
 
+## Boundary geometry
+
+`ios/AnTuras/Resources/county-boundaries.json` stores every county as `[lon, lat]`
+rings; `CountyBoundaryAtlas` projects them with `Ireland.point(lat:lon:)` and the
+island outline clips them. Its `sources` array records provenance beside the data.
+
+All 32 counties are built by one tool, `python3 tools/build_county_boundaries.py`, so
+the two surveys are merged and simplified together. It snaps points at 1 m, resolves
+gaps and overlaps between the sources with mapshaper `clean` (which is what makes the
+NI–ROI border and every internal border coincide), drops islands under 1 km², and
+simplifies shared arcs once (Douglas-Peucker, 400 m). Main rings carry roughly 95–620
+points; the longest straight edges are genuine (the Clare–Kerry line across the Shannon
+mouth, the Wexford beaches, under 17 km).
+
+- **The 26 counties of the Republic:** Tailte Éireann, “Counties – National Statutory
+  Boundaries – 2019 – Generalised 20m” (data.gov.ie / ArcGIS Hub), CC BY 4.0. Published
+  in ITM (EPSG:2157) and reprojected to WGS84 by the tool. Because it is generalised
+  and simplified again, it is a reference outline, not a survey-accurate boundary.
+  Attribution: “Contains data from Tailte Éireann, licensed under CC BY 4.0”, with a
+  note that it has been reprojected and simplified.
+- **Antrim, Armagh, Derry, Down, Fermanagh, Tyrone:** OSNI Open Data — Largescale
+  Boundaries — County Boundaries (Land & Property Services, via OpenDataNI), Open
+  Government Licence v3.0. Attribution: “Contains public sector information licensed
+  under the Open Government Licence v3.0.”
+
+Both attributions live in the JSON `sources` array and must appear in a public release.
+The earlier 26-county file had no recorded source or licence and skipped up to 97 km of
+coast; it has been retired. `CountyBoundaryAtlasTests` now checks all 32 counties for
+skipped coast, anchors inside their own polygon, shared NI–ROI borders, and recorded
+attribution.
+
 ## County, story, and encounter
 
 A **county arc** is the designated sequence of core encounters through which the

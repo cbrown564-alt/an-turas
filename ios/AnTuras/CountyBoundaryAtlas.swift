@@ -1,8 +1,11 @@
 import SwiftUI
 
-/// Simplified county geometry for the atlas. The source has been reduced for a
-/// phone-sized map: coastlines and meaningful islands remain, while survey-level
-/// detail that would render as visual noise has been removed.
+/// Simplified county geometry for the atlas, as [lon, lat] rings. The source has
+/// been reduced for a phone-sized map: coastlines and meaningful islands remain,
+/// while survey-level detail that would render as visual noise has been removed.
+/// All 32 counties are rebuilt together from Tailte Éireann (CC BY 4.0) and OSNI
+/// (OGL v3.0) open data by `tools/build_county_boundaries.py`; the JSON's `sources`
+/// array carries the required attribution.
 struct CountyBoundary: Decodable {
     let en: String
     let rings: [[[Double]]]
@@ -22,19 +25,12 @@ enum CountyBoundaryAtlas {
     }()
 
     static func path(for county: County, in rect: CGRect) -> Path? {
-        let name = county.en == "Laois" ? "Laoighis" : county.en
-        guard let boundary = counties.first(where: { $0.en == name }) else { return nil }
+        guard let boundary = counties.first(where: { $0.en == county.en }) else { return nil }
 
         let box = Ireland.fit(in: rect)
         func place(_ coordinate: [Double]) -> CGPoint {
-            // The 26-county source keeps geographic coordinates. The six
-            // northern regions are already normalized to Ireland's atlas box.
-            let normalized: CGPoint
-            if abs(coordinate[0]) <= 1, abs(coordinate[1]) <= 1 {
-                normalized = CGPoint(x: coordinate[0], y: coordinate[1])
-            } else {
-                normalized = Ireland.point(lat: coordinate[1], lon: coordinate[0])
-            }
+            // Every county is stored as [lon, lat]; see `sources` in the JSON.
+            let normalized = Ireland.point(lat: coordinate[1], lon: coordinate[0])
             return CGPoint(x: box.minX + normalized.x * box.height,
                            y: box.minY + normalized.y * box.height)
         }

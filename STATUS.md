@@ -36,6 +36,11 @@ Implemented in the current experience pass:
 - Listening uses a familiar play symbol and plain Listen / Listen again labels.
   Slow playback has a full 44-point touch target. The dark island map now has a
   continuous base beneath the simplified county shapes.
+- All 32 island counties are now licensed open-data boundaries — Tailte Éireann (CC BY
+  4.0) for the Republic, OSNI (OGL) for the north — built together by
+  `tools/build_county_boundaries.py`, so the NI–ROI and internal borders coincide, no
+  coast is skipped, and Mayo's current-county fill is complete. Provenance and
+  attribution are in `docs/COUNTY-ATLAS.md` and the JSON's `sources`.
 - The calendar uses invitations to return instead of internal production language.
 - Three existing county review packs now load their referenced v2 phrase families
   (Offaly, Dublin, Meath). County isolation is checked before indexing. This restores
@@ -591,6 +596,10 @@ lines. See [`docs/SLICE-SELECTION.md`](docs/SLICE-SELECTION.md) §8 and
   still shallow relative to its 126,712 place records.
 - Bespoke reviewed story and pedagogy production—not TTS generation—is the long-term
   cost and scheduling constraint.
+- County boundaries are generalised reference outlines (Tailte Éireann 20 m generalised,
+  simplified again to 400 m), not survey-accurate. A public release must show the CC BY
+  4.0 and OGL attributions recorded in `county-boundaries.json`; no in-app credits
+  surface carries them yet. See `docs/COUNTY-ATLAS.md`.
 
 ## Historical context
 
