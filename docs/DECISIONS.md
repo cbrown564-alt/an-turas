@@ -2,6 +2,25 @@
 
 Short records of decisions that shape everything downstream. Add new entries at the top.
 
+## D37 — Adopt the ring-and-island icon and the ogham-underline wordmark (2026-09-29)
+
+**Decision:** The app icon is "Éire sa bhfáinne", the whole island inside a gold ring on
+Atlantic ground. The wordmark is "An Turas" in the story serif, with TURAS in ogham on a
+stemline beneath it. Other Glyph Lab marks and motion studies enter the app in small,
+verified batches. They do not arrive as a wholesale icon replacement.
+
+**Why:** The owner chose both from the Glyph Lab. The icon joins the atlas's island
+with the ring of completion and uses no letters, harp, or shamrock. The wordmark puts
+the product's oldest Irish script under its name without making ogham into ornament: the
+inscription is a correct transliteration in the same stroke grammar the app already
+teaches.
+
+**Consequences:** The icon replaces the earlier raster fáinne icon. It is generated from
+`IrelandShape.swift` by `tools/render_app_icon.swift`, which also writes dark and tinted
+appearances. The wordmark is a live SwiftUI view with the accessible name "An Turas". Each
+later batch must name the SF Symbols it replaces. Evidence-mark changes still go through
+the Evidence-Mark Rule in `DESIGN.md`.
+
 ## D36 — Anchor opening media in real landscape before human-scale reconstruction (2026-08-09)
 
 **Decision:** Opening media defaults to a real, geographically specific landscape or

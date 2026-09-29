@@ -11,8 +11,10 @@ struct FirstRunIslandView: View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
+                    AnTurasWordmark()
+
                     AtlasScreenHeader(
-                        "AN TURAS · THE JOURNEY",
+                        "",
                         "Irish begins with a place.",
                         detail: "Follow the stories of Ireland. Begin your Irish by listening."
                     )

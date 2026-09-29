@@ -350,6 +350,12 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
 - The island map is a progress instrument and editorial table of contents, not a decorative hero. Every mark must encode county, route, time, status, or selection.
 - Evidence views lead with the surviving object or source, then expose provenance, interpretation, and language earned from it. The full evidence taxonomy belongs in the opened detail, not repeated through the story surface. Reconstruction and consequential dispute still require visibly different entry and exit treatment.
 
+### Brand Marks
+
+- **App icon — Éire sa bhfáinne.** The island in salt inside a weathered-gold ring on Atlantic ground. It carries no letters. `tools/render_app_icon.swift` draws it from the same outline as `IrelandShape.swift` and writes the default, dark, and tinted appearances.
+- **Wordmark — ogham underline.** "An Turas" is set in the story serif. TURAS is cut in ogham on a stemline beneath the second word, following the same stroke grammar as `Ogham.swift`. It appears once, at the first-run opening, where it replaces the name in the screen's context label. It carves in left to right on first appearance; Reduce Motion shows it already carved. Its accessible name is "An Turas", and the ogham is not read out separately.
+- Further marks come from the Glyph Lab (`art/exploration/glyph-lab/`) one batch at a time. They live in `BrandMarks.swift`. A mark replaces an SF Symbol only when it says something the symbol cannot, and it keeps the symbol's accessible name and hit area.
+
 ### Motion and Haptics
 
 - `settle` is the standard state transition; `rise` is reserved for story beats; `pop` is limited to small marks such as carving strokes and locks.
