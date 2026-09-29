@@ -1,9 +1,139 @@
 # STATUS
 
 *Project: An Turas (working title) — an iOS app for learning Irish through the real
-stories and places of Ireland. Updated 2026-08-06 (D32 harvest frozen at cycle 2 per
-D35; `track-a/bulk-integration`, `main`, and both origin refs are at the same
-revision).*
+stories and places of Ireland. Updated 2026-09-29.*
+
+## Current priority: the opening experience
+
+Refine the first five minutes, from the island into Gráinne’s story and the first
+Irish interaction. Judge the work in the running app. Content production and corpus
+selection are deferred while this bounded experience receives attention.
+
+Implemented in the current experience pass:
+
+- The first-run island gives the story priority over name/place discovery. The map
+  adapts to the available height and “Begin in Mayo” stays in the bottom safe area.
+- The Story/Learning choices now follow the central question, ahead of the fuller
+  introduction. Short labels, separate time estimates, and plain descriptions make
+  the choices easier to compare. At accessibility text sizes, decorative icons yield
+  their width to the text. Draft status and completion limits remain below.
+- The first learning activity keeps its authored place/word context even when a
+  narrative page comes first. Repeated incorrect choices show recovery guidance;
+  completion feedback is no longer truncated to two lines.
+- Chapter completion describes the experience, offers a clearly named route into
+  reading or learning, and recalls up to four practised words without awarding a
+  collection entry. Sample/draft completion limits remain visible.
+- The Mayo Story tab uses the current pack and saved page, with Continue reading /
+  Continue learning before the illustration. Revisit starts a completed chapter at
+  its first page while preserving completed-page records.
+- Interrupted stories now reopen the saved county rather than always Mayo. The
+  chapter menu has a persistent Return to the island action; leaving suppresses
+  automatic reopening while retaining the saved page. Regression checks cover
+  restoration and pause/continue.
+- Chapter-menu accessibility values identify current and completed pages and the
+  selected mode. Narrative chapter headings wrap at accessibility text sizes; the
+  completion return button’s label now owns its full touch area.
+- Listening uses a familiar play symbol and plain Listen / Listen again labels.
+  Slow playback has a full 44-point touch target. The dark island map now has a
+  continuous base beneath the simplified county shapes.
+- The calendar uses invitations to return instead of internal production language.
+- Three existing county review packs now load their referenced v2 phrase families
+  (Offaly, Dublin, Meath). County isolation is checked before indexing. This restores
+  existing previews without expanding the corpus or changing review status.
+
+Verification on iPhone 18 Pro / iOS 27 simulator with Xcode 27:
+
+- The license and runtime installation blockers are resolved. The app builds and
+  all **143 unit tests pass**.
+- The complete Story and Learning paths, completion actions, pause/resume,
+  revisit, correction, matching, Irish keyboard, recording, denied-microphone
+  recovery, calendar and existing collection checks pass. Five failures in the
+  initial 22-test app-flow run were corrected and rerun: date-dependent copy,
+  inherited test state, a machine-specific screenshot path, an asynchronous
+  assertion and microphone-permission handling. The seven-test final flow pass
+  completed with zero failures.
+- Screenshots were reviewed for the opening in both appearances, first listening
+  activity, both completion screens and the completed chapter in the Story tab.
+  Automated contrast, touch-target and text-clipping audits pass on the first
+  listening activity in both appearances.
+- Screenshot review exposed an ineffective handwritten Dynamic Type setting.
+  Tests now use UIKit’s actual largest-size value. Opening through the first
+  answer, mode choice, Offaly dossier and the exercise gallery pass at that size;
+  the long Gráinne page and recovery-field checks also pass after correcting
+  their scroll assumptions. Their screenshots confirm enlarged, readable text
+  and reachable actions. Across these runs, all 22 app-flow cases and the
+  additional largest-text recovery case pass.
+- The resumed pass enabled the simulator’s Reduce Motion setting and passed three
+  focused tests: opening in both appearances, in-place answer correction, and
+  conversation/matching state changes. Captured conversation and matching screens
+  remain readable. This checks interaction states, not a measured animation trace.
+- A direct VoiceOver-enabled inspection of the first listening activity found a
+  repeated Listen caption in the reading order. The caption is now hidden from
+  accessibility in both audio layouts; the named audio button remains available.
+  The regression assertion and contrast, touch-target, and clipping audits pass
+  in both appearances after the change.
+  Listening/replay and wrong-answer labels were inspected with VoiceOver enabled.
+  A spoken walkthrough remains outstanding because the available tools cannot
+  capture its speech. Physical-device QA and the
+  broader historical fixture suites were not rerun. Earlier passes must not be
+  treated as new verification of those cases.
+
+This is prototype verification, not learning-outcome validation or public release.
+
+### Opening continuity follow-up — 2026-09-29
+
+The island invited the learner into Gráinne’s story, but the mode opening replaced
+her with an abstract Rockfleet question. The first narrative page also lost her
+stakes, and the first sound task exposed its translation before the answer.
+
+Implemented:
+
+- The island now offers listening as the way into Irish and names Gráinne in its
+  invitation.
+- The Mayo sample opening uses the existing Clew Bay illustration, Gráinne’s name,
+  family and livelihood stakes, and a clear arrival at Rockfleet. Its Learning
+  choice starts with one word and says that no Irish is needed. The Story choice
+  describes this chapter rather than implying that the complete county is ready.
+- The first narrative page connects the coast to what was at stake for Gráinne.
+  The first task keeps Rockfleet as its context, offers replay, and reveals
+  *caisleán* and its meaning in the successful answer. Shorter instructions keep
+  room for the sound and choices. On the first correct answer, the explanation
+  comes into view before continuing, including at accessibility text sizes.
+- The opening offers the existing source guide. The added app-flow check follows
+  the actual island route, opens evidence and returns, plays and replays the word,
+  repairs an incorrect choice, and continues the story in both appearances.
+- The bundled representative pack is revision 6; page identities, Irish text,
+  exercise answers, saved progress, and open review gates are retained.
+
+Verification:
+
+- The full iOS run passed all 143 unit tests and 43 of 45 UI cases. The new
+  evidence detour initially tapped a source link beneath the fixed bottom action;
+  the test now scrolls it clear. A historical freeze-run assertion expected the
+  previous fixture completion label; it now checks the rendered fixture boundary.
+  Both cases pass on rerun, so all 45 UI cases have passed across the full run
+  and focused rerun.
+- After the first-success scrolling change, all 143 unit tests pass again. Four
+  focused app-flow cases pass: first-task accessibility audits in both appearances,
+  the opening through the first answer at the largest text size, the complete
+  opening/evidence/replay/repair loop in both appearances, and the complete
+  Rockfleet Learning path. The simulator’s actual Reduce Motion setting was enabled
+  for these four cases and restored afterward. Screenshots confirm the meaning is
+  visible above Continue at the largest size. This verifies states and navigation,
+  not an animation trace or emotional response.
+- The pack validator, JSON and plist checks, SQLite integrity check, and whitespace
+  check pass. The full Python suite was attempted: 147 cases passed, but the run was
+  stopped after more than an hour in the unchanged corpus source-record traversal
+  (`records_by_id` / `walk_objects`). It is incomplete; no Python implementation or
+  corpus was changed in this pass.
+- Screenshot evidence is in `tmp/opening-continuity/` (ignored working artifacts).
+  Physical-device QA and a spoken VoiceOver walkthrough were not repeated; the
+  existing simulator audits and accessible labels are the evidence for this pass.
+
+These changes are implemented and simulator-verified. Learner testing is still
+required to establish whether the opening creates confidence and a desire to continue.
+
+The corpus figures and earlier verification below are the 2026-08-06 snapshot.
 
 ## Current outcome
 
@@ -21,8 +151,8 @@ is **47,495** credits (baseline **138,576** → **186,071** used), under the aut
 reserve** for reviewed material, not as capture headroom. Capture still does not imply
 linguistic approval or learner release.
 
-The active phase is now **§6 — freeze, select, and prove one learner-facing slice**.
-Corpus expansion has stopped; the constraint is review, not capture.
+The prior content phase reached **§6 — freeze, select, and prove one learner-facing slice**.
+Corpus expansion remains stopped. The opening experience above is the current priority.
 
 The product is implemented as a substantial prototype. It has not been validated for
 learning outcomes or promoted for public release.
@@ -289,9 +419,9 @@ promotion.
   --deepen-words 14` all counties; contrast hosts excluded): **2,744** net-new
   unique texts.
 
-## Active implementation sequence
+## Deferred content implementation sequence
 
-**Current priority: §6 — rank the captured corpus and select one learner-facing slice.**
+**Content work resumes at §6 — rank the captured corpus and select one learner-facing slice.**
 The harvest is frozen (**D35**); cycle 3 is not opening and the remaining **50,028**
 credits are a regeneration reserve. Cycle 2 Track E report:
 [`d32-cycle2-track-e-reconcile-report.json`](content/audio/authoring/d32-cycle2-track-e-reconcile-report.json).
@@ -384,7 +514,7 @@ Track E updates inventory, checksums, batch state, recovery state, Atlas/pedagog
 coverage, and the credit ledger. Do not start a new provider payload while the previous
 one has unresolved claims, missing checksums, or unregistered files.
 
-### 6. Freeze the harvest, select, and prove one learner-facing slice — **active**
+### 6. Freeze the harvest, select, and prove one learner-facing slice — deferred
 
 The freeze is taken (**D35**): corpus expansion has stopped. Ranking is implemented and
 run (`tools/rank_slice_candidates.py`; **60** Mayo lines selected). Step 1 is therefore

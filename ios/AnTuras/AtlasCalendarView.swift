@@ -47,7 +47,7 @@ struct AtlasCalendarView: View {
                 EditorialScreenHeader(
                     context: "An Féilire · the real calendar",
                     title: ritual.title,
-                    detail: "A gentle reason to return, drawn from season, language and the stories already in hand—not a streak.",
+                    detail: "A small invitation to return, with the changing seasons.",
                     accent: Theme.lichen
                 )
 
@@ -79,22 +79,22 @@ struct AtlasCalendarView: View {
 
                 EditorialSectionHeader(
                     context: "The year ahead",
-                    title: "Moments the product can meet honestly",
-                    detail: "Calendar stories appear only when the county material has a real connection. The date never manufactures urgency."
+                    title: "Through the year",
+                    detail: "A few dates that bring people back to Irish."
                 )
 
-                calendarMoment(month: "March", title: "Seachtain na Gaeilge", detail: "Bring reviewed Irish into public, ordinary use.")
+                calendarMoment(month: "March", title: "Seachtain na Gaeilge", detail: "Make room for a little Irish in everyday life.")
                 EditorialRule()
-                calendarMoment(month: "17 March", title: "Lá Fhéile Pádraig", detail: "Offer a diaspora return without patriotic performance.")
+                calendarMoment(month: "17 March", title: "Lá Fhéile Pádraig", detail: "Return to a familiar story, wherever you are.")
                 EditorialRule()
-                calendarMoment(month: "31 October", title: "Samhain", detail: "Use source-led seasonal material when the relevant county story is ready.")
+                calendarMoment(month: "31 October", title: "Samhain", detail: "Revisit a story as the evenings draw in.")
 
                 VStack(alignment: .leading, spacing: 8) {
                     EditorialContextLabel(text: "No missed days", color: Theme.moss)
                     Text("The calendar opens again whenever you do.")
                         .font(.system(.title2, design: .serif, weight: .semibold))
                         .foregroundStyle(Theme.ink)
-                    Text("There is no chain to protect, no penalty to repair and no backlog waiting behind the date.")
+                    Text("A visit can be as small as listening to one line.")
                         .font(.body)
                         .foregroundStyle(Theme.inkSoft)
                 }

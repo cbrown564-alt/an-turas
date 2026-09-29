@@ -40,14 +40,22 @@ struct AtlasPrototypeView: View {
         }
         .onChange(of: atlas.progressSnapshot) { _, progress in
             #if DEBUG
-            guard !ProcessInfo.processInfo.arguments.contains("--transient-test-state") else { return }
+            guard !ProcessInfo.processInfo.arguments.contains("--transient-test-state"),
+                  !ProcessInfo.processInfo.arguments.contains("--first-run") else { return }
             #endif
             guard restoredProgress, appState.atlasProgress != progress else { return }
             appState.atlasProgress = progress
         }
         .onAppear {
             guard !restoredProgress else { return }
+            #if DEBUG
+            // UI checks start independently without reading or overwriting saved progress.
+            let isolated = ProcessInfo.processInfo.arguments.contains("--first-run")
+                || ProcessInfo.processInfo.arguments.contains("--transient-test-state")
+            atlas.restore(isolated ? .init() : appState.atlasProgress)
+            #else
             atlas.restore(appState.atlasProgress)
+            #endif
             restoredProgress = true
             if atlas.learnerName.isEmpty { atlas.learnerName = appState.learnerName }
             #if DEBUG
@@ -228,8 +236,8 @@ struct AtlasPrototypeView: View {
             #endif
             if path.isEmpty, atlas.storyCompleted, !atlas.hasOpenedAtlas {
                 path = [.firstTakeaway]
-            } else if path.isEmpty, atlas.storyInProgress {
-                path = [.countyPack("mayo.grainne-1593")]
+            } else if path.isEmpty, let packID = atlas.interruptedCountyPackID {
+                path = [.countyPack(packID)]
             }
         }
         .onOpenURL { url in
@@ -401,6 +409,8 @@ struct AtlasPrototypeView: View {
                     pack: pack,
                     onOpenEvidence: { path.append(.launchEvidence(pack.id)) },
                     onExit: {
+                        atlas.hasOpenedAtlas = true
+                        atlas.storyInProgress = false
                         atlas.tab = .island
                         atlas.shouldFocusOpeningRoad = true
                         path.removeAll()
@@ -564,6 +574,16 @@ final class AtlasPrototypeModel: ObservableObject {
     }
 
     // MARK: Stable county-pack progress
+
+    /// Preserve the last county on relaunch; old saves without a valid county
+    /// still resume the original Mayo encounter.
+    var interruptedCountyPackID: String? {
+        guard storyInProgress else { return nil }
+        if let activeCountyStoryID, CountyStoryPackCatalog.pack(id: activeCountyStoryID) != nil {
+            return activeCountyStoryID
+        }
+        return "mayo.grainne-1593"
+    }
 
     func mode(for packID: String) -> CountyStoryMode? {
         countyStoryModes[packID].flatMap(CountyStoryMode.init(rawValue:))

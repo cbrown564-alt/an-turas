@@ -522,7 +522,7 @@ struct CountyExerciseView: View {
                     accessibilityPrefix: panelPrefix,
                     text: panelText,
                     color: panelColor,
-                    lineLimit: presentationPhase == .complete ? 2 : nil
+                    lineLimit: nil
                 )
                 if presentationPhase == .incorrect {
                     QuietHintButton(title: "Hint") {
@@ -568,7 +568,7 @@ struct CountyExerciseView: View {
     private var panelText: String {
         switch presentationPhase {
         case .hint: return panelMessage ?? exercise.hint
-        case .incorrect: return panelMessage ?? ""
+        case .incorrect: return panelMessage ?? exercise.recovery
         case .recovery: return panelMessage ?? exercise.recovery
         // Concise verdict only — no titled card. Continue owns the next step.
         default: return panelMessage ?? exercise.feedback
@@ -832,7 +832,7 @@ private struct CountyAudioPromptControl: View {
 
     private var modelTrayLabel: String { accessibilityLabel }
 
-    private var actionWord: String { hasPlayed ? "Éist arís" : "Éist" }
+    private var actionWord: String { hasPlayed ? "Listen again" : "Listen" }
 
     var body: some View {
         switch presentation {
@@ -856,11 +856,12 @@ private struct CountyAudioPromptControl: View {
 
     private var heroRippleColumn: some View {
         VStack(spacing: 14) {
-            rippleDisc(diameter: 132, waveWidth: 52)
+            rippleDisc(diameter: 132, symbolSize: 26)
             HStack(spacing: 16) {
                 Text(actionWord)
                     .font(.headline)
                     .foregroundStyle(Theme.ink)
+                    .accessibilityHidden(true)
                 if includeSlow {
                     slowTextButton
                 }
@@ -873,11 +874,12 @@ private struct CountyAudioPromptControl: View {
 
     private var compactRippleRow: some View {
         HStack(spacing: 12) {
-            rippleDisc(diameter: 56, waveWidth: 28)
+            rippleDisc(diameter: 56, symbolSize: 14)
             VStack(alignment: .leading, spacing: 2) {
                 Text(actionWord)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.moss)
+                    .accessibilityHidden(true)
                 if includeSlow {
                     slowTextButton
                 }
@@ -887,14 +889,16 @@ private struct CountyAudioPromptControl: View {
         .opacity(disabled ? 0.55 : 1)
     }
 
-    private func rippleDisc(diameter: CGFloat, waveWidth: CGFloat) -> some View {
+    private func rippleDisc(diameter: CGFloat, symbolSize: CGFloat) -> some View {
         Button {
             play(rate: 1)
         } label: {
             ZStack {
                 rippleRings(diameter: diameter)
-                OrganicWaveMark(playing: isPlaying)
-                    .frame(width: waveWidth, height: waveWidth * 0.54)
+                Image(systemName: isPlaying ? "speaker.wave.2.fill" : "play.fill")
+                    .font(.system(size: symbolSize, weight: .semibold))
+                    .foregroundStyle(Theme.moss)
+                    .accessibilityHidden(true)
             }
             .frame(width: diameter, height: diameter)
             .background(Theme.raised)
@@ -921,6 +925,8 @@ private struct CountyAudioPromptControl: View {
             Text("Slow")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Theme.inkSoft)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(disabled)
@@ -1058,43 +1064,6 @@ private struct AudioWaveMark: View {
                 }
             }
             .frame(width: compact ? 22 : 32, height: compact ? 16 : 24)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// Organic wave stroke for the ripple listen instrument — distinct from EQ bars.
-private struct OrganicWaveMark: View {
-    let playing: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(
-            .animation(
-                minimumInterval: reduceMotion || !playing ? 60 : 0.1,
-                paused: reduceMotion || !playing
-            )
-        ) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
-            Canvas { graphicsContext, size in
-                var path = Path()
-                let midY = size.height * 0.5
-                let amplitude = playing && !reduceMotion ? size.height * 0.22 : size.height * 0.14
-                let wavelength = size.width / 2.2
-                path.move(to: CGPoint(x: 0, y: midY))
-                let steps = 24
-                for step in 0...steps {
-                    let x = size.width * CGFloat(step) / CGFloat(steps)
-                    let phase = (x / wavelength) * .pi * 2 + (playing ? t * 5 : 0)
-                    let y = midY + sin(phase) * amplitude
-                    path.addLine(to: CGPoint(x: x, y: y))
-                }
-                graphicsContext.stroke(
-                    path,
-                    with: .color(Theme.moss.opacity(playing ? 0.95 : 0.42)),
-                    style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
-                )
-            }
         }
         .accessibilityHidden(true)
     }

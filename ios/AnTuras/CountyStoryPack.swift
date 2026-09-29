@@ -1290,18 +1290,48 @@ enum PhraseFamilyCatalog {
     }
 
     private struct FamilyFile: Decodable {
+        let county: String
         let lexemeID: String
         let members: [MemberFile]
 
-        enum CodingKeys: String, CodingKey {
+        private enum CodingKeys: String, CodingKey {
+            case county, target, members
             case lexemeID = "lexeme_id"
-            case members
+        }
+
+        private struct Target: Decodable {
+            let lexemeID: String
+            enum CodingKeys: String, CodingKey { case lexemeID = "lexeme_id" }
+        }
+
+        init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            county = try values.decode(String.self, forKey: .county)
+            if let legacy = try values.decodeIfPresent(String.self, forKey: .lexemeID) {
+                lexemeID = legacy
+            } else {
+                lexemeID = try values.decode(Target.self, forKey: .target).lexemeID
+            }
+            members = try values.decode([MemberFile].self, forKey: .members)
         }
     }
 
     private struct MemberFile: Decodable {
         let id: String
         let text: String
+
+        private enum CodingKeys: String, CodingKey { case id, text, irish }
+        private struct Irish: Decodable { let text: String }
+
+        init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            id = try values.decode(String.self, forKey: .id)
+            if let legacy = try values.decodeIfPresent(String.self, forKey: .text) {
+                text = legacy
+            } else {
+                text = try values.decode(Irish.self, forKey: .irish).text
+            }
+        }
     }
 
     private static var cache: [String: [String: Member]] = [:]
@@ -1311,7 +1341,8 @@ enum PhraseFamilyCatalog {
         var map: [String: Member] = [:]
         for url in familyURLs(forCounty: county) {
             guard let data = try? Data(contentsOf: url),
-                  let family = try? JSONDecoder().decode(FamilyFile.self, from: data) else {
+                  let family = try? JSONDecoder().decode(FamilyFile.self, from: data),
+                  family.county == county else {
                 continue
             }
             for member in family.members {
@@ -1331,15 +1362,19 @@ enum PhraseFamilyCatalog {
         let bundle = Bundle.main
         let candidates = [
             bundle.urls(forResourcesWithExtension: "json", subdirectory: "PhraseFamilies/\(county)"),
-            bundle.urls(forResourcesWithExtension: "json", subdirectory: "mayo"),
+            bundle.urls(forResourcesWithExtension: "json", subdirectory: county),
             bundle.urls(forResourcesWithExtension: "json", subdirectory: "PhraseFamilies"),
         ].compactMap { $0 }
         if let nested = candidates.first(where: { !$0.isEmpty }) {
-            return nested.filter { $0.lastPathComponent.hasSuffix(".v1.json") }
+            return nested.filter(isFamilyFile)
         }
-        // Flattened resource copy: match Mayo family filenames in the bundle root.
+        // Xcode may flatten resources. Decoding checks county before indexing members.
         let root = bundle.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? []
-        return root.filter { $0.lastPathComponent.hasSuffix(".v1.json") }
+        return root.filter(isFamilyFile)
+    }
+
+    private static func isFamilyFile(_ url: URL) -> Bool {
+        url.lastPathComponent.hasSuffix(".v1.json") || url.lastPathComponent.hasSuffix(".v2.json")
     }
 }
 

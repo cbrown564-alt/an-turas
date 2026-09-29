@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 /// D30 phrase-family B: hear ship-on-sea, build sea-here on the shared shell.
 /// Captures cold / wrong / complete craft evidence under
@@ -114,7 +115,7 @@ final class FarraigeFamilyBUITests: XCTestCase {
         let a11y = launch([
             "--appearance", "light",
             "-UIPreferredContentSizeCategoryName",
-            "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge",
+            UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue,
         ])
         XCTAssertTrue(a11y.buttons["Listen"].waitForExistence(timeout: 5))
         XCTAssertTrue(a11y.staticTexts["Keep farraige"].waitForExistence(timeout: 3))

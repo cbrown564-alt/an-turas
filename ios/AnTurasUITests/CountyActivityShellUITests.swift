@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 /// Rebuild plan step 4: the shared activity shell owns interruption, recovery,
 /// announcements, and focus. These tests prove the two engine paths the shell
@@ -104,7 +105,7 @@ final class CountyActivityShellUITests: XCTestCase {
             "--transient-test-state",
             "--page", "mayo.clew-bay.type-origin",
             "-UIPreferredContentSizeCategoryName",
-            "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge",
+            UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue,
         ]
         app.launch()
 
@@ -124,8 +125,12 @@ final class CountyActivityShellUITests: XCTestCase {
         // the recomposed scroll view and scrolls back into reach.
         let field = app.textFields["irish-answer-field"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
-        for _ in 0..<6 where !field.isHittable { app.swipeUp() }
+        for _ in 0..<8 where !field.isHittable { app.swipeDown() }
         XCTAssertTrue(field.isHittable, "The answer field stays reachable after recovery at the largest text size")
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Answer field after recovery — largest text"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
     }
 
     // MARK: Helpers

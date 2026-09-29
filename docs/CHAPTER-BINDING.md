@@ -3,6 +3,15 @@
 *2026-08-06. Scopes the binding work that `docs/SLICE-SELECTION.md` §8.4 identified as a
 prerequisite for `STATUS.md` §6 step 2. Read with D30, D31, and D35.*
 
+## Current runtime note — 2026-09-29
+
+The September app verification restored three existing review packs by bundling
+their referenced v2 families: Offaly `cros`, Dublin `ainm`, and Meath `baile`.
+`PhraseFamilyCatalog` now decodes both schemas and checks each file’s county before
+loading it. This repairs existing pack references; it does not bundle the Mayo v2
+harvest or approve any material for learner release. The August analysis below
+records the earlier runtime and remains the source for the Mayo binding counts.
+
 ## 1. Correction to the slice-selection finding
 
 `SLICE-SELECTION.md` §8.1 reported that only 2 of 236 Mayo members bind to a production
