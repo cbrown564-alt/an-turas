@@ -152,6 +152,37 @@ audit tests, the Mayo pack validator, and the whitespace check. The demo's first
 Story page was launched and visually inspected; its complete route was not repeated.
 The earlier full-suite results and limitations above remain the broader evidence.
 
+### Brand marks — 2026-09-29
+
+D37 adopts the Glyph Lab (`art/exploration/glyph-lab/`) marks the owner chose.
+Four batches are now in the app, each described in the Brand Marks section of
+`DESIGN.md`:
+
+- The app icon is now "Éire sa bhfáinne", with default, dark and tinted
+  appearances generated from `IrelandShape.swift`. The first-run opening shows the
+  ogham-underline wordmark.
+- The fada tick marks correct verdicts, and the ring of twenty appears on the
+  Words shelf.
+- Listening rings spread from the listen control while audio plays, and the Slow
+  control has a slow-wave glyph.
+- The calendar shows Roth na bliana, the year as a ring with the four quarter
+  days and their glyphs.
+
+Verification: all 149 unit tests pass. Six focused UI cases pass: first-listening
+accessibility audits in both appearances, the first-run start in both appearances
+and at the largest text size, the opening/evidence/replay/repair loop, the
+launch-road Words collection, and the calendar. The full Rockfleet Learning path
+failed once when XCUITest could not resolve a hit point on an unchanged narrative
+page; it passed on rerun. Each changed screen was inspected on the iPhone 18 Pro
+simulator. The first run, choice verdicts and Words shelf were checked in both
+appearances, the calendar in both, and the first run at the largest text size.
+Reduce Motion was checked on the wordmark, which appears already carved.
+
+Next candidates, still unimplemented: the séimhiú/urú animation in grammar
+discovery needs its worked cases to mark the changed letters. The Mála/cairn
+collection, chalk-then-carve drafts, and island state marks remain open. Changes
+to the evidence sigla stay under the Evidence-Mark Rule.
+
 The corpus figures and earlier verification below are the 2026-08-06 snapshot.
 
 ## Current outcome
