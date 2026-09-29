@@ -3,110 +3,106 @@ import SwiftUI
 // MARK: - First encounter
 
 struct FirstRunIslandView: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onBegin: () -> Void
     var onOpenName: () -> Void = {}
     var onOpenPlace: () -> Void = {}
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                AtlasScreenHeader(
-                    "AN tOILEÁN · THE ISLAND",
-                    "Every place has something to tell you.",
-                    detail: "In 1593, a woman from the Mayo coast went directly to the English queen. Begin where she began — or open a name or place that matters to you."
-                )
+        GeometryReader { geometry in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    AtlasScreenHeader(
+                        "AN TURAS · THE JOURNEY",
+                        "Irish begins with a place.",
+                        detail: "Follow the stories of Ireland. Begin your Irish by listening."
+                    )
 
-                personalHooks
-
-                IslandMapSurface(
-                    mode: .journey,
-                    time: 1593,
-                    theme: "Power",
-                    completedCounties: [],
-                    currentCounty: "Mayo",
-                    showsFutureSignals: false,
-                    onSelect: { county in
-                        guard county == "Mayo" else { return }
-                        Haptics.tap()
-                        onBegin()
-                    }
-                )
-                .frame(height: 500)
-                .accessibilityHidden(true)
-
-                Button {
-                    Haptics.tap()
-                    onBegin()
-                } label: {
-                    AtlasCard(accent: Theme.atlasGreen) {
-                        HStack(alignment: .center, spacing: 16) {
-                            VStack(alignment: .leading, spacing: 5) {
-                                EditorialContextLabel(text: "Mayo · 1593", color: Theme.atlasGreen)
-                                Text("Begin at Rockfleet")
-                                    .font(.system(.title3, design: .serif, weight: .semibold))
-                                    .foregroundStyle(Theme.ink)
-                                Text("Why did Gráinne leave Mayo?")
-                                    .font(.subheadline)
-                                    .foregroundStyle(Theme.inkSoft)
-                            }
-                            Spacer(minLength: 0)
-                            Image(systemName: "arrow.right")
-                                .foregroundStyle(Theme.atlasGreen)
+                    IslandMapSurface(
+                        mode: .journey,
+                        time: 1593,
+                        theme: "Power",
+                        completedCounties: [],
+                        currentCounty: "Mayo",
+                        showsFutureSignals: false,
+                        onSelect: { county in
+                            guard county == "Mayo" else { return }
+                            begin()
                         }
-                    }
-                }
-                .buttonStyle(CarvePress())
-                .accessibilityLabel("Begin the story of Gráinne Ní Mháille in Mayo")
+                    )
+                    .frame(height: min(360, max(220, geometry.size.height * 0.42)))
+                    // The labelled start button provides the same route for VoiceOver.
+                    .accessibilityHidden(true)
 
+                    VStack(alignment: .leading, spacing: 10) {
+                        EditorialContextLabel(text: "Mayo · 1593", color: Theme.moss)
+                        Text("Why did Gráinne leave Mayo?")
+                            .font(.system(.title2, design: .serif, weight: .semibold))
+                            .foregroundStyle(Theme.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("In 1593, Gráinne Ní Mháille took her case to the English queen. Begin on the coast she came from.")
+                            .font(.body)
+                            .foregroundStyle(Theme.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    personalHooks
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 20)
+                .padding(.bottom, 24)
+                .frame(maxWidth: 680)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 14)
-            .padding(.bottom, 36)
-            .frame(maxWidth: 680)
-            .frame(maxWidth: .infinity)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            PrimaryButton(title: "Begin in Mayo", fullWidth: true, action: begin)
+                .accessibilityLabel("Begin in Mayo with Gráinne Ní Mháille")
+                .accessibilityHint("Choose to read the story or learn Irish as you go.")
+                .padding(.horizontal, 24)
+                .padding(.top, 12)
+                .padding(.bottom, 12)
+                .frame(maxWidth: 680)
+                .frame(maxWidth: .infinity)
+                .background(Theme.bg)
         }
         .background(Theme.bg.ignoresSafeArea())
     }
 
+    private func begin() {
+        Haptics.tap()
+        onBegin()
+    }
+
     private var personalHooks: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(spacing: 10) {
-                    personalHook("A name you carry", detail: "Behind a name", action: onOpenName)
-                    personalHook("A place you know", detail: "Behind a place", action: onOpenPlace)
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Or explore something familiar")
+                .font(.subheadline)
+                .foregroundStyle(Theme.inkSoft)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 24) {
+                    personalHook("A name you carry", action: onOpenName)
+                    personalHook("A place you know", action: onOpenPlace)
                 }
-            } else {
-                HStack(spacing: 10) {
-                    personalHook("A name you carry", detail: "Behind a name", action: onOpenName)
-                    personalHook("A place you know", detail: "Behind a place", action: onOpenPlace)
+                .fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: 0) {
+                    personalHook("A name you carry", action: onOpenName)
+                    personalHook("A place you know", action: onOpenPlace)
                 }
             }
         }
         .accessibilityElement(children: .contain)
     }
 
-    private func personalHook(_ title: String, detail: String, action: @escaping () -> Void) -> some View {
+    private func personalHook(_ title: String, action: @escaping () -> Void) -> some View {
         Button {
             Haptics.tap()
             action()
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.system(.body, design: .serif, weight: .semibold))
-                    .foregroundStyle(Theme.ink)
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(Theme.inkSoft)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .padding(14)
-            .background(Theme.raised)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Theme.moss.opacity(0.4), lineWidth: 0.8)
-            )
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.moss)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44, alignment: .leading)
         }
         .buttonStyle(CarvePress())
     }
@@ -503,7 +499,9 @@ private struct IslandMapSurface: View {
                     ctx.translateBy(x: 2, y: 3)
                     ctx.fill(island, with: .color(Theme.ink.opacity(0.09)))
                     ctx.translateBy(x: -2, y: -3)
-                    ctx.fill(island, with: .color(Theme.raised))
+                    // The simplified county polygons do not tile the coastline exactly.
+                    // Keep their base continuous in both appearances.
+                    ctx.fill(island, with: .color(Theme.atlasWhite.opacity(0.95)))
 
                     ctx.drawLayer { layer in
                         layer.clip(to: island)
@@ -759,26 +757,58 @@ struct CurrentStoryView: View {
         .background(Theme.bg.ignoresSafeArea())
     }
 
+    @ViewBuilder
     private var mayoCurrent: some View {
-        Group {
-            AtlasScreenHeader("AN SCÉAL · THE STORY", "Mayo, 1593 — the invitation", detail: "A document survives. Before legend takes over, ask what Gráinne Ní Mháille put before the English state.")
+        if let pack = CountyStoryPackCatalog.pack(id: "mayo.grainne-1593") {
+            let mode = atlas.mode(for: pack.id)
+            let page = mode.flatMap { atlas.resumePageID(for: pack, mode: $0) }
+                .flatMap { pack.page(id: $0) }
+            let finished = mode.map { atlas.nextIncompleteVisiblePageID(in: pack, mode: $0) == nil } ?? false
+
+            AtlasScreenHeader(
+                "AN SCÉAL · MAYO",
+                pack.title,
+                detail: mode == nil ? pack.presentation.question : "Come back to the coast. Your place is saved."
+            )
+
+            AtlasCard(accent: Theme.moss) {
+                VStack(alignment: .leading, spacing: 14) {
+                    if let page, let mode {
+                        EditorialContextLabel(
+                            text: finished ? "Chapter complete" : "\(mode.title) · Your place",
+                            color: Theme.moss
+                        )
+                        Text(finished ? "Return to the chapter whenever you like." : page.title)
+                            .font(.system(.title3, design: .serif, weight: .semibold))
+                            .foregroundStyle(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text("Explore Rockfleet through its story, or learn Irish as you go.")
+                            .font(.body)
+                            .foregroundStyle(Theme.inkSoft)
+                    }
+                    PrimaryButton(
+                        title: finished ? "Revisit the chapter" : mode == nil ? "Begin in Mayo" : mode == .learning ? "Continue learning" : "Continue reading",
+                        fullWidth: true
+                    ) {
+                        if finished, let mode, let first = pack.pages(for: mode).first {
+                            atlas.setActivePage(first.id, in: pack)
+                        }
+                        onOpenMayoStory()
+                    }
+                }
+            }
+
             ClewBayMiniature()
                 .frame(height: 220)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-            AtlasCard(accent: Theme.atlasGreen) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Label("State paper", systemImage: "doc.text").font(.caption.weight(.semibold)).foregroundStyle(Theme.atlasGreen)
-                        Spacer()
-                        Text("1593").font(.caption.monospaced()).foregroundStyle(Theme.inkFaint)
-                    }
-                    Text("What did she actually ask for?").font(.system(.title, design: .serif, weight: .semibold)).foregroundStyle(Theme.ink)
-                    Text("Meet the person, follow the Mayo coastline, inspect the original State Paper, separate record from afterlife, then use your first Irish to identify yourself.").font(.body).foregroundStyle(Theme.inkSoft).lineSpacing(4)
-                    PrimaryButton(title: "Begin the documentary", fullWidth: true, action: onOpenMayoStory)
-                }
-            }
+                .accessibilityHidden(true)
+
             Button(action: onOpenMayoDossier) {
-                Label("Open the full Mayo dossier", systemImage: "map").font(.headline).foregroundStyle(Theme.moss).frame(minHeight: 44)
+                Label("Explore Mayo", systemImage: "map")
+                    .font(.headline)
+                    .foregroundStyle(Theme.moss)
+                    .frame(minHeight: 44)
             }
             .buttonStyle(CarvePress())
         }

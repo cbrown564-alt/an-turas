@@ -3,6 +3,37 @@ import UIKit
 @testable import AnTuras
 
 final class AtlasProgressTests: XCTestCase {
+    @MainActor
+    func testInterruptedCountyRestoresItsOwnPageAndMode() throws {
+        let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "offaly.cross-of-the-scriptures"))
+        let page = try XCTUnwrap(pack.pages(for: .learning).last)
+        let model = AtlasPrototypeModel()
+        model.storyInProgress = true
+        _ = model.begin(pack, mode: .learning)
+        model.setActivePage(page.id, in: pack)
+        model.markPageComplete(page.id, in: pack)
+
+        let restored = AtlasPrototypeModel()
+        restored.restore(model.progressSnapshot)
+
+        XCTAssertEqual(restored.interruptedCountyPackID, pack.id)
+        XCTAssertEqual(restored.mode(for: pack.id), .learning)
+        XCTAssertEqual(restored.resumePageID(for: pack, mode: .learning), page.id)
+        XCTAssertTrue(restored.isPageComplete(page.id, in: pack.id))
+
+        restored.storyInProgress = false
+        XCTAssertNil(restored.interruptedCountyPackID, "Returning to the island must suppress automatic story reopening")
+    }
+
+    @MainActor
+    func testInterruptedLegacyOrUnavailableCountyFallsBackToMayo() {
+        let model = AtlasPrototypeModel()
+        model.storyInProgress = true
+        XCTAssertEqual(model.interruptedCountyPackID, "mayo.grainne-1593")
+        model.activeCountyStoryID = "unavailable-county"
+        XCTAssertEqual(model.interruptedCountyPackID, "mayo.grainne-1593")
+    }
+
     func testAtlasProgressRoundTripsThroughSavedState() throws {
         var saved = AppState.Saved()
         saved.atlasProgress = AppState.AtlasProgress(
@@ -155,7 +186,7 @@ final class AtlasProgressTests: XCTestCase {
         let expectedVisualCounts = [
             "offaly.cross-of-the-scriptures": 2,
             "dublin.sihtric-penny": 6,
-            "meath.trim-de-lacy": 3,
+            "meath.trim-de-lacy": 4,
         ]
         for (packID, expectedCount) in expectedVisualCounts {
             let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: packID))

@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 /// D29 freeze craft evidence: captures the four exercise states (unanswered,
 /// wrong, repaired, complete) for the clusters changed in this pass, writing
@@ -179,7 +180,7 @@ final class FreezeRunScreenshotCaptureTests: XCTestCase {
         let a11y = launch([
             "--page", "mayo.clew-bay.type-origin",
             "-UIPreferredContentSizeCategoryName",
-            "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge",
+            UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue,
         ])
         XCTAssertTrue(a11y.staticTexts["Type the sentence"].waitForExistence(timeout: 5))
         shot("04-type-a11y", from: a11y)
@@ -215,7 +216,7 @@ final class FreezeRunScreenshotCaptureTests: XCTestCase {
         let a11y = launch([
             "--page", "mayo.clew-bay.conversation-origin",
             "-UIPreferredContentSizeCategoryName",
-            "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge",
+            UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue,
         ])
         XCTAssertTrue(a11y.staticTexts["Meeting on the shore"].waitForExistence(timeout: 5))
         shot("05-conversation-a11y", from: a11y)

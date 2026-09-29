@@ -51,7 +51,7 @@ struct CountyStoryExperienceView: View {
             } else if let mode, let page = activePage(for: mode) {
                 pageExperience(page, mode: mode)
             } else {
-                CountyModeOpeningView(pack: pack) { selected in
+                CountyModeOpeningView(pack: pack, onOpenEvidence: onOpenEvidence) { selected in
                     withAnimation(reduceMotion ? nil : Motion.settle) {
                         _ = atlas.begin(pack, mode: selected)
                     }
@@ -79,13 +79,15 @@ struct CountyStoryExperienceView: View {
             } onSelectPage: { pageID in
                 atlas.setActivePage(pageID, in: pack)
                 showingChapterMenu = false
+            } onReturnToIsland: {
+                showingChapterMenu = false
+                onExit()
             }
             .environmentObject(atlas)
         }
         .onAppear {
-            if let mode, atlas.mode(for: pack.id) == nil {
-                _ = atlas.begin(pack, mode: mode)
-            }
+            atlas.activeCountyStoryID = pack.id
+            atlas.storyInProgress = true
         }
     }
 
@@ -122,7 +124,7 @@ struct CountyStoryExperienceView: View {
                                     page,
                                     isComplete: isComplete,
                                     topPadding: 8,
-                                    showsStoryContext: index == 0
+                                    showsStoryContext: index == 0 || page.id == visible.first(where: { $0.kind == .exercise })?.id
                                 )
                                     // Force a fresh activity engine per page — without this,
                                     // SwiftUI reuses @State from the previous exercise and
@@ -152,6 +154,24 @@ struct CountyStoryExperienceView: View {
                     }
                     .scrollDismissesKeyboard(.interactively)
                     .onAppear { scrollToTaskStart(proxy, page: page) }
+                    .onChange(of: isComplete) { wasComplete, complete in
+                        guard !wasComplete, complete, isExercise,
+                              pack.id == "mayo.grainne-1593", pack.scope == .representativeChapter,
+                              page.id == visible.first(where: { $0.kind == .exercise })?.id else { return }
+                        // The first success must be readable before continuing,
+                        // including when large text puts feedback below the fold.
+                        Task { @MainActor in
+                            await Task.yield()
+                            guard activePage(for: mode)?.id == page.id else { return }
+                            if reduceMotion {
+                                proxy.scrollTo("county-page-bottom", anchor: .bottom)
+                            } else {
+                                withAnimation(Motion.settle) {
+                                    proxy.scrollTo("county-page-bottom", anchor: .bottom)
+                                }
+                            }
+                        }
+                    }
                     .onChange(of: page.id) { _, _ in
                         scrollToTaskStart(proxy, page: page)
                     }
@@ -286,7 +306,10 @@ struct CountyStoryExperienceView: View {
             return "For this fixture run they sit in a fixture collection only — no county gold, no made object and no scheduled reviews."
         }
         #endif
-        return "These words return to your collection; Words you carry meets them there when scheduling opens."
+        if !pack.isReleaseCleared {
+            return "You can revisit these words in the chapter. This preview does not yet add words to your collection."
+        }
+        return "Finish the learning path to add these words to your collection."
     }
 
     private var isFreezeFixture: Bool {
@@ -309,76 +332,84 @@ struct CountyStoryExperienceView: View {
                     accent: Theme.moss
                 )
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Label("Your page progress is saved by stable id.", systemImage: "bookmark")
-                    Label("Switching modes keeps shared pages complete.", systemImage: "arrow.triangle.2.circlepath")
-                    Label(completionEffectLabel, systemImage: pack.isReleaseCleared ? "checkmark.seal" : "circle.dashed")
-                }
-                .font(.body)
-                .foregroundStyle(Theme.ink)
-
-                Text(completionStatus)
-                    .font(.body)
-                    .foregroundStyle(Theme.inkSoft)
-                    .lineSpacing(4)
-
-                if !collectionWords.isEmpty {
+                if mode == .learning, !isInternalFixture, !collectionWords.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        EditorialContextLabel(text: "Words you carry", color: Theme.moss)
-                        ForEach(collectionWords, id: \.ga) { word in
-                            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text("Words you practised")
+                            .font(.headline)
+                            .foregroundStyle(Theme.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(Array(collectionWords.prefix(4)), id: \.ga) { word in
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text(word.ga)
-                                    .font(.system(.title3, design: .serif, weight: .semibold))
+                                    .font(.system(.title2, design: .serif, weight: .semibold))
                                     .foregroundStyle(Theme.ink)
-                                Spacer(minLength: 8)
                                 Text(word.en)
                                     .font(.body)
                                     .foregroundStyle(Theme.inkSoft)
                             }
-                            .frame(minHeight: 44, alignment: .leading)
+                            .accessibilityElement(children: .combine)
                         }
                     }
-                    .padding(16)
-                    .background(Theme.sunk)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
 
-                PrimaryButton(title: "Open the other mode", fullWidth: true) {
-                    let other: CountyStoryMode = mode == .story ? .learning : .story
-                    #if DEBUG
-                    if atlas.demoMode {
-                        _ = atlas.begin(pack, mode: other)
-                        if let firstPage = visiblePages(for: other).first {
-                            atlas.setActivePage(firstPage.id, in: pack)
-                        }
-                    } else {
-                        _ = atlas.switchMode(in: pack, to: other)
-                    }
-                    #else
-                    _ = atlas.switchMode(in: pack, to: other)
-                    #endif
-                    finishedMode = nil
-                }
+                Text("Your place is saved. Come back whenever you like.")
+                    .font(.body)
+                    .foregroundStyle(Theme.inkSoft)
 
-                Button {
-                    onOpenEvidence()
-                } label: {
-                    Label("Open source and review status", systemImage: "doc.text.magnifyingglass")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
-                .tint(Theme.moss)
-
-                Button("Return to the atlas", action: onExit)
-                    .buttonStyle(.bordered)
-                    .tint(Theme.moss)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                Text(isInternalFixture ? completionStatus : completionEffectLabel)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, EditorialLayout.pageInset)
             .padding(.vertical, 30)
             .frame(maxWidth: EditorialLayout.readingWidth)
             .frame(maxWidth: .infinity)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 4) {
+                PrimaryButton(
+                    title: mode == .story ? "Try the Irish" : "Return to the island",
+                    fullWidth: true
+                ) {
+                    if mode == .story { openOtherMode(from: mode) } else { onExit() }
+                }
+                Button {
+                    if mode == .story { onExit() } else { openOtherMode(from: mode) }
+                } label: {
+                    Text(mode == .story ? "Return to the island" : "Read the full story")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.moss)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(CarvePress())
+            }
+            .padding(.horizontal, EditorialLayout.pageInset)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .frame(maxWidth: EditorialLayout.readingWidth)
+            .frame(maxWidth: .infinity)
+            .background(Theme.bg)
+        }
+    }
+
+    private func openOtherMode(from mode: CountyStoryMode) {
+        let other: CountyStoryMode = mode == .story ? .learning : .story
+        #if DEBUG
+        if atlas.demoMode {
+            _ = atlas.begin(pack, mode: other)
+            if let firstPage = visiblePages(for: other).first {
+                atlas.setActivePage(firstPage.id, in: pack)
+            }
+        } else {
+            _ = atlas.switchMode(in: pack, to: other)
+        }
+        #else
+        _ = atlas.switchMode(in: pack, to: other)
+        #endif
+        finishedMode = nil
     }
 
     private var completionTitle: String {
@@ -392,8 +423,8 @@ struct CountyStoryExperienceView: View {
         if pack.id == CountyFarraigeFamilyCFixture.packID {
             return "Farraige family C fixture complete"
         }
-        if pack.scope == .representativeChapter { return "Rockfleet chapter proof complete" }
-        if pack.isReviewDraft { return "\(pack.presentation.countyEn) review path complete" }
+        if pack.scope == .representativeChapter { return "You’ve reached the end of Rockfleet" }
+        if pack.isReviewDraft { return "You’ve reached the end of \(pack.presentation.countyEn)" }
         return "\(pack.presentation.countyEn) path complete"
     }
 
@@ -416,16 +447,14 @@ struct CountyStoryExperienceView: View {
         }
         if pack.scope == .representativeChapter {
             if mode == .story {
-                return "You followed the complete chapter account without a language gate."
+                return "You explored how the castle, boats and household connected Rockfleet to the water."
             }
-            return "You followed the shorter causal account and completed all twelve exercise families in their authored positions."
+            return "You practised Irish for the places and people around Rockfleet, through listening, building words into sentences and trying them for yourself."
         }
-        let pageCount = pack.pages(for: mode).count
         if mode == .story {
-            return "You followed the complete \(pageCount)-page account without a language gate."
+            return "You followed the people, places and surviving evidence through this story."
         }
-        let exerciseCount = pack.pages(for: .learning).filter { $0.exercise != nil }.count
-        return "You followed the causal account and completed \(exerciseCount) exercises in their authored positions."
+        return "You followed the story and practised the Irish it introduced along the way."
     }
 
     private var completionEffectLabel: String {
@@ -438,12 +467,12 @@ struct CountyStoryExperienceView: View {
             return "The words sit in a fixture collection; this run awards no county gold, made objects or scheduled words."
         }
         if pack.isReleaseCleared {
-            return "The reviewed county can now award its completion effects."
+            return "Your progress is recorded in the atlas."
         }
         if pack.isReviewDraft {
-            return "This review pass does not award gold, a made object or scheduled words."
+            return "This draft does not yet add a completed county or words to your collection."
         }
-        return "This proof does not award county completion or scheduled words."
+        return "This sample does not complete the county or add words to your collection."
     }
 
     private var completionStatus: String {
@@ -462,13 +491,13 @@ struct CountyStoryExperienceView: View {
             return "This is the D30 farraige phrase-family C proof (delayed reuse). Teaching claims stay blocked until pedagogue and native audio QA; production Mayo is untouched."
         }
         if pack.isReviewDraft {
-            return "This authored county is bundled for in-app review. Release effects remain locked while these gates are open: \(pack.openReviewGateTitles.joined(separator: ", "))."
+            return "This story is still being reviewed. You can return to its pages and explore the evidence."
         }
         if pack.scope == .representativeChapter {
-            return "This is the representative Rockfleet chapter required before the rest of Mayo is authored. County completion remains locked until the complete story and 20-word lifecycle exist."
+            return "Rockfleet is a sample of the Mayo journey. You can return to the chapter or explore more of the island."
         }
         if pack.isReleaseCleared {
-            return "The complete county pack and its recorded review gates are ready for the normal completion path."
+            return "Return to the island to choose where to go next."
         }
         return "This editorial preview remains available for inspection without awarding county completion."
     }
@@ -476,23 +505,47 @@ struct CountyStoryExperienceView: View {
 
 private struct CountyModeOpeningView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let pack: CountyStoryPack
+    let onOpenEvidence: () -> Void
     let onSelect: (CountyStoryMode) -> Void
+
+    private var isMayoSample: Bool {
+        pack.id == "mayo.grainne-1593" && pack.scope == .representativeChapter
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 30) {
-                EditorialScreenHeader(
-                    context: "\(pack.presentation.countyGa) · \(openingStatus)",
-                    title: pack.title,
-                    detail: pack.presentation.question,
-                    accent: Theme.atlasGreen
-                )
+            VStack(alignment: .leading, spacing: 28) {
+                if isMayoSample {
+                    mayoArrival
+                } else {
+                    EditorialScreenHeader(
+                        context: pack.presentation.countyGa,
+                        title: pack.title,
+                        detail: pack.presentation.question,
+                        accent: Theme.moss
+                    )
+                }
 
-                Text(pack.presentation.opening)
-                    .font(.system(.title3, design: .serif))
-                    .foregroundStyle(Theme.ink)
-                    .lineSpacing(5)
+                VStack(spacing: 12) {
+                    modeOption(
+                        mode: .story,
+                        title: "Read the story",
+                        detail: isMayoSample
+                            ? "Read this chapter at your own pace. No language exercises."
+                            : "The full telling, at your own pace. No language exercises.",
+                        symbol: "book.pages"
+                    )
+                    modeOption(
+                        mode: .learning,
+                        title: "Learn Irish with the story",
+                        detail: isMayoSample
+                            ? "Begin with one word for this place. Listen, try it, and get help as you go. No Irish needed."
+                            : "A shorter telling with listening, word building and help along the way.",
+                        symbol: "text.book.closed"
+                    )
+                }
 
                 #if DEBUG
                 if atlas.demoMode {
@@ -506,92 +559,134 @@ private struct CountyModeOpeningView: View {
                 }
                 #endif
 
-                modeOption(
-                    mode: .story,
-                    title: pack.scope == .representativeChapter ? "Read the complete chapter" : "Read the complete county story",
-                    detail: storyModeDetail,
-                    symbol: "book.pages"
-                )
-                modeOption(
-                    mode: .learning,
-                    title: pack.scope == .representativeChapter ? "Learn through the shorter chapter" : "Learn through the county story",
-                    detail: learningModeDetail,
-                    symbol: "text.book.closed"
-                )
+                Text("Take breaks anytime. Switch between reading and learning from the chapter menu.")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                EditorialRule()
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("About this story")
+                        .font(.system(.title3, design: .serif, weight: .semibold))
+                        .foregroundStyle(Theme.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    if isMayoSample {
+                        Text(pack.title)
+                            .font(.headline)
+                            .foregroundStyle(Theme.ink)
+                    }
+                    Text(pack.presentation.opening)
+                        .font(.body)
+                        .foregroundStyle(Theme.inkSoft)
+                        .lineSpacing(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                if isMayoSample {
+                    EvidenceTextLink(title: "What survives of Gráinne’s story", action: onOpenEvidence)
+                }
 
                 Text(openingFootnote)
                     .font(.footnote)
                     .foregroundStyle(Theme.inkSoft)
                     .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, EditorialLayout.pageInset)
-            .padding(.vertical, 28)
+            .padding(.vertical, 24)
             .frame(maxWidth: EditorialLayout.readingWidth)
             .frame(maxWidth: .infinity)
         }
-        .navigationTitle("Choose a mode")
+        .navigationTitle("Your journey")
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private var openingStatus: String {
-        if pack.isReviewDraft { return "in-app review draft" }
-        if pack.scope == .representativeChapter { return "representative chapter" }
-        if pack.isReleaseCleared { return "reviewed county" }
-        return "editorial preview"
+    private var mayoArrival: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            GeometryReader { geometry in
+                StoryArtImage(name: "grainne-clew-bay")
+                    .scaledToFill()
+                    .frame(width: geometry.size.width, height: 140)
+                    .clipped()
+            }
+            .frame(height: 140)
+            .accessibilityHidden(true)
+            Text("Generated illustration of Clew Bay")
+                .font(.caption)
+                .foregroundStyle(Theme.inkSoft)
+
+            EditorialScreenHeader(
+                context: "Maigh Eo · Mayo · 1593",
+                title: "Gráinne Ní Mháille",
+                detail: "Her family and livelihood were under pressure. She took her case to the English queen. Begin at Rockfleet, on the Mayo coast.",
+                accent: Theme.moss
+            )
+        }
     }
 
-    private var storyModeDetail: String {
-        let pages = pack.pages(for: .story)
-        let minutes = Int(ceil(Double(pages.reduce(0) { $0 + $1.estimatedSeconds }) / 60))
-        return "\(pages.count) narrative pages across \(pack.chapters.count) chapters, about \(minutes) minutes. No Irish answer gates progress."
-    }
-
-    private var learningModeDetail: String {
-        let pages = pack.pages(for: .learning)
-        let exercises = pages.compactMap(\.exercise)
-        let families = Set(exercises.map(\.family)).count
-        let minutes = Int(ceil(Double(pages.reduce(0) { $0 + $1.estimatedSeconds }) / 60))
-        return "\(pages.count) pages with \(exercises.count) exercises across \(families) mechanics, about \(minutes) minutes, with explicit recovery."
+    private func duration(for mode: CountyStoryMode) -> String {
+        let seconds = pack.pages(for: mode).reduce(0) { $0 + $1.estimatedSeconds }
+        let minutes = Int(ceil(Double(seconds) / 60))
+        return "About \(minutes) minutes"
     }
 
     private var openingFootnote: String {
         if pack.isReviewDraft {
-            return "This complete authoring draft is bundled for review. Page progress is saved, but gold, made objects and word scheduling remain locked while review gates are open."
+            return "Draft story · Your place is saved. County completion and collected words are not yet available."
         }
         if pack.scope == .representativeChapter {
-            return "You can change mode from the chapter menu. This proof does not complete Mayo or move words into Words you carry."
+            return "Sample chapter · This chapter does not complete Mayo or add words to your collection."
         }
         if pack.isReleaseCleared {
-            return "You can change mode from the chapter menu. The reviewed county follows the normal completion path."
+            return "Your place is saved, so you can come back whenever you like."
         }
-        return "You can change mode from the chapter menu. This preview remains inspection-only."
+        return "Preview · County completion is not yet available."
     }
 
     private func modeOption(mode: CountyStoryMode, title: String, detail: String, symbol: String) -> some View {
         Button { onSelect(mode) } label: {
-            HStack(alignment: .top, spacing: 15) {
-                Image(systemName: symbol)
-                    .font(.title2)
-                    .foregroundStyle(Theme.moss)
-                    .frame(width: 44, height: 44)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(title).font(.headline).foregroundStyle(Theme.ink)
-                    Text(detail).font(.body).foregroundStyle(Theme.inkSoft).lineSpacing(3)
+            HStack(alignment: .top, spacing: 14) {
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: symbol)
+                        .font(.title2)
+                        .foregroundStyle(Theme.moss)
+                        .frame(width: 28)
+                        .accessibilityHidden(true)
                 }
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Theme.inkFaint)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundStyle(Theme.ink)
+                    Text(detail)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.inkSoft)
+                    Text(duration(for: mode))
+                        .font(.caption)
+                        .foregroundStyle(Theme.inkSoft)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.inkSoft)
+                        .accessibilityHidden(true)
+                }
             }
-            .padding(16)
+            .multilineTextAlignment(.leading)
+            .padding(18)
             .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
             .background(Theme.raised)
             .clipShape(RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(CarvePress())
-        .accessibilityLabel("\(mode.title) mode. \(title). \(detail)")
+        .accessibilityLabel("\(mode.title) mode. \(title). \(detail) \(duration(for: mode)).")
     }
 }
 
 private struct CountyStoryChrome: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let pack: CountyStoryPack
     let mode: CountyStoryMode
     let chapter: CountyStoryChapter?
@@ -604,11 +699,23 @@ private struct CountyStoryChrome: View {
     var body: some View {
         VStack(spacing: compact ? 0 : 8) {
             if !compact {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(mode.title)
-                    Spacer()
-                    Text(chapter?.title ?? pack.title).lineLimit(1)
-                    Text("\(current)/\(total)").monospacedDigit()
+                Group {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(chapter?.title ?? pack.title)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text("\(mode.title) · \(current) of \(total)")
+                                .monospacedDigit()
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(mode.title)
+                            Spacer()
+                            Text(chapter?.title ?? pack.title).lineLimit(1)
+                            Text("\(current)/\(total)").monospacedDigit()
+                        }
+                    }
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Theme.inkSoft)
@@ -687,6 +794,7 @@ private struct CountyChapterMenuView: View {
     let pack: CountyStoryPack
     let onSelectMode: (CountyStoryMode) -> Void
     let onSelectPage: (String) -> Void
+    let onReturnToIsland: () -> Void
 
     private var mode: CountyStoryMode { atlas.mode(for: pack.id) ?? .story }
 
@@ -706,6 +814,7 @@ private struct CountyChapterMenuView: View {
                             }
                             .frame(minHeight: 44)
                         }
+                        .accessibilityValue(candidate == mode ? "Selected" : "")
                     }
                 }
 
@@ -722,15 +831,31 @@ private struct CountyChapterMenuView: View {
                                 }
                                 .frame(minHeight: 44)
                             }
+                            .accessibilityLabel(page.title)
+                            .accessibilityValue(
+                                [
+                                    atlas.resumePageID(for: pack, mode: mode) == page.id ? "Current page" : nil,
+                                    atlas.isPageComplete(page.id, in: pack.id) ? "Completed" : nil,
+                                    page.kind == .exercise ? "Practice" : nil
+                                ].compactMap { $0 }.joined(separator: ", ")
+                            )
                         }
                     }
                 }
+
             }
             .navigationTitle("Chapter menu")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
+                }
+                ToolbarItem(placement: .bottomBar) {
+                    Button(action: onReturnToIsland) {
+                        Label("Return to the island", systemImage: "map")
+                            .frame(minHeight: 44)
+                    }
+                    .accessibilityHint("Your place is saved so you can continue later.")
                 }
             }
         }
@@ -739,6 +864,6 @@ private struct CountyChapterMenuView: View {
     private func modeDetail(_ mode: CountyStoryMode) -> String {
         let completed = atlas.completedRequiredPages(in: pack, mode: mode)
         let total = pack.requiredPageIDs(for: mode).count
-        return "\(completed) of \(total) required pages complete"
+        return "\(completed) of \(total) pages complete"
     }
 }

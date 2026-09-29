@@ -865,7 +865,7 @@ private struct NarrativeProse: View {
     }
 }
 
-private struct EvidenceTextLink: View {
+struct EvidenceTextLink: View {
     let title: String
     var inverted = false
     let action: () -> Void

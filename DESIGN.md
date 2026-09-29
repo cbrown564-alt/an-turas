@@ -260,6 +260,9 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
 
 - Use `NavigationStack` for hierarchy, native back behavior, sheets for self-contained tasks, and a tab bar only if the product stabilizes around two to five true top-level destinations.
 - Preserve edge-swipe back, safe areas, large-title conventions where appropriate, and native sheet dismissal. Full-screen covers are reserved for genuinely immersive story encounters.
+- The first island visit keeps “Begin in Mayo” visible above the bottom safe area. Secondary name and place discovery follows the story invitation.
+- The Mayo opening carries Gráinne’s name, stakes and coast into the mode choice and first story page. The first listening task keeps the place visible, lets the learner replay freely, and explains the Irish meaning after the answer rather than revealing it in the task heading. Bring that first success explanation into view before the learner continues, including at accessibility text sizes.
+- Completion recalls what the learner read or practised, with one next action: try the Irish after Story mode, return to the island after Learning mode. Preview limits remain a short footnote. The Story tab offers the saved page or a clearly labelled revisit.
 - Choose Story or Learning mode at the county opening. Allow changes from the chapter menu rather than adding a persistent segmented control to every page. Switching mode preserves shared progress and continues at the next incomplete visible page.
 
 ### Full-screen exercises

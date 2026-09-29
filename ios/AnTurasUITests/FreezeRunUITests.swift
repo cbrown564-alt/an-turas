@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 /// D29 freeze: the nine-step Clew Bay Learning run through the shared county
 /// shell. Covers wrong→repair→complete on the changed families, the C1 branch
@@ -147,7 +148,7 @@ final class FreezeRunUITests: XCTestCase {
 
         // The run closes on the fixture boundary — no county effects (D29).
         XCTAssertTrue(app.staticTexts["Clew Bay fixture run complete"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["The words sit in a fixture collection; this run awards no county gold, made objects or scheduled words."].exists)
+        assertText(containing: "Production Mayo promotion is untouched, and the fixture collection stays separate from Words you carry and the review scheduler.", in: app)
     }
 
     // MARK: C1 branch + exact resume after backgrounding
@@ -253,7 +254,7 @@ final class FreezeRunUITests: XCTestCase {
             "--transient-test-state",
             "--page", "mayo.clew-bay.conversation-origin",
             "-UIPreferredContentSizeCategoryName",
-            "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge",
+            UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue,
         ]
         app.launch()
 
