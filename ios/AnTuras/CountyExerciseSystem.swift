@@ -583,12 +583,18 @@ struct CountyExerciseView: View {
         lineLimit: Int? = nil
     ) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: icon)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(color)
-                .contentTransition(.identity)
-                .frame(width: 20, height: 20)
-                .padding(.top, 1)
+            Group {
+                if icon == "checkmark" {
+                    FadaTick(size: 20, color: color)
+                } else {
+                    Image(systemName: icon)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(color)
+                        .contentTransition(.identity)
+                }
+            }
+            .frame(width: 20, height: 20)
+            .padding(.top, 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(accessibilityPrefix)
                     .font(.caption.weight(.semibold))
@@ -1153,10 +1159,7 @@ private struct CountyChoiceSurface: View {
                         .frame(maxWidth: .infinity, alignment: shortLabel ? .center : .leading)
                         .fixedSize(horizontal: false, vertical: true)
                     if isCorrect {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.body)
-                            .foregroundStyle(Theme.moss)
-                            .accessibilityHidden(true)
+                        FadaTick(size: 22)
                     } else if isWrong {
                         Image(systemName: "xmark.circle")
                             .font(.body)
@@ -1438,10 +1441,8 @@ private struct CountyConversationGraphSurface: View {
 
     private func learnerRow(_ text: String, gloss: String?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: "checkmark")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Theme.moss)
-                .accessibilityHidden(true)
+            FadaTick(size: 16)
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
             VStack(alignment: .leading, spacing: 3) {
                 Text(text)
                     .font(.system(.body, design: .serif, weight: .semibold))
@@ -1641,10 +1642,7 @@ private struct CountyCompletionSurface: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 8)
-                        Image(systemName: "checkmark")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Theme.moss)
-                            .accessibilityHidden(true)
+                        FadaTick(size: 18)
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)

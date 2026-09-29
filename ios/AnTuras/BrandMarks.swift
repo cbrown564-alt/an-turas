@@ -127,3 +127,180 @@ struct OghamUnderline: Shape {
     .padding()
     .background(Theme.bg)
 }
+
+// MARK: Fada tick — the correct verdict
+
+/// A tick whose long stroke is a síneadh fada: the accent that lengthens a vowel
+/// carries the verdict. The short stroke lands first, then the fada is drawn
+/// upward. Reduce Motion shows it whole. Decorative; the verdict text owns
+/// the accessible meaning.
+struct FadaTick: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var size: CGFloat = 20
+    var color: Color = Theme.moss
+    var draws = true
+
+    @State private var progress: CGFloat = 0
+
+    var body: some View {
+        let u = size / 24
+        ZStack {
+            FadaTickShort()
+                .trim(from: 0, to: min(1, progress / 0.3))
+                .stroke(color, style: StrokeStyle(lineWidth: 1.8 * u, lineCap: .round))
+            FadaTickAccent(progress: max(0, (progress - 0.3) / 0.7))
+                .fill(color)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard progress == 0 else { return }
+            if reduceMotion || !draws {
+                progress = 1
+            } else {
+                withAnimation(.easeOut(duration: 0.42)) { progress = 1 }
+            }
+        }
+    }
+}
+
+private struct FadaTickShort: Shape {
+    func path(in rect: CGRect) -> Path {
+        let u = rect.width / 24
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + 5.4 * u, y: rect.minY + 12.4 * u))
+        path.addLine(to: CGPoint(x: rect.minX + 9.7 * u, y: rect.minY + 17.1 * u))
+        return path
+    }
+}
+
+/// The accent itself: a stroke that widens toward a rounded head, grown from
+/// its foot as `progress` runs 0 → 1.
+private struct FadaTickAccent: Shape {
+    var progress: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        guard progress > 0 else { return Path() }
+        let u = rect.width / 24
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * u, y: rect.minY + y * u) }
+        let foot = (x: 9.7, y: 17.1)
+        let head = (x: 18.6, y: 5.5)
+        let t = min(1, progress)
+        let tip = (x: foot.x + (head.x - foot.x) * t, y: foot.y + (head.y - foot.y) * t)
+        // Unit normal to the stroke's axis.
+        let dx = head.x - foot.x, dy = head.y - foot.y
+        let len = (dx * dx + dy * dy).squareRoot()
+        let nx = -dy / len, ny = dx / len
+        let footHalf = 0.55
+        let headHalf = 0.55 + 1.0 * t
+        var path = Path()
+        path.move(to: p(foot.x + nx * footHalf, foot.y + ny * footHalf))
+        path.addLine(to: p(tip.x + nx * headHalf, tip.y + ny * headHalf))
+        path.addQuadCurve(
+            to: p(tip.x - nx * headHalf, tip.y - ny * headHalf),
+            control: p(tip.x + dx / len * headHalf * 1.6, tip.y + dy / len * headHalf * 1.6)
+        )
+        path.addLine(to: p(foot.x - nx * footHalf, foot.y - ny * footHalf))
+        path.addQuadCurve(
+            to: p(foot.x + nx * footHalf, foot.y + ny * footHalf),
+            control: p(foot.x - dx / len * footHalf, foot.y - dy / len * footHalf)
+        )
+        path.closeSubpath()
+        return path
+    }
+}
+
+// MARK: Ring of twenty — words carried from a county
+
+/// Twenty notches around a ring, one for each word a county road carries. Carried
+/// notches are longer and in the accent, so the count never rides on colour
+/// alone. The notches fill in
+/// order on first appearance; Reduce Motion shows them filled.
+struct RingOfTwenty: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let carried: Int
+    var total: Int = 20
+    var size: CGFloat = 44
+    var accent: Color = Theme.atlasGold
+    /// A numeral set inside the ring at larger sizes.
+    var numeral: Int? = nil
+    var fills = true
+
+    @State private var shown: Double = 0
+
+    var body: some View {
+        ZStack {
+            // The ring the notches are cut into; without it a full set reads as a spinner.
+            Circle()
+                .inset(by: size * 0.5 / 12)
+                .stroke(Theme.inkFaint.opacity(0.7), lineWidth: max(0.75, size / 44))
+            RingNotches(total: total, from: 0, to: shown, long: true)
+                .stroke(accent, style: StrokeStyle(lineWidth: max(1.2, size / 22), lineCap: .round))
+            RingNotches(total: total, from: shown, to: Double(total), long: false)
+                .stroke(Theme.inkFaint, style: StrokeStyle(lineWidth: max(0.8, size / 36), lineCap: .round))
+            if let numeral {
+                Text("\(numeral)")
+                    .font(.system(size: size * 0.24, weight: .semibold, design: .serif))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.ink)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(carried) of \(total) words carried")
+        .onAppear {
+            let target = Double(min(carried, total))
+            guard shown != target else { return }
+            if reduceMotion || !fills {
+                shown = target
+            } else {
+                withAnimation(.easeInOut(duration: 0.9).delay(0.15)) { shown = target }
+            }
+        }
+    }
+}
+
+/// Radial notches `from ..< to` around a 24-unit ring, starting at twelve o'clock
+/// and running clockwise. Fractional bounds let the fill animate notch by notch.
+private struct RingNotches: Shape {
+    let total: Int
+    var from: Double
+    var to: Double
+    let long: Bool
+
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(from, to) }
+        set { from = newValue.first; to = newValue.second }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let u = min(rect.width, rect.height) / 24
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        // Short notches at the rim read as a cut ring, not rays around a disc.
+        let inner = (long ? 8.2 : 9.3) * u
+        let outer = 11 * u
+        for i in 0..<total where Double(i) >= from.rounded(.down) && Double(i) < to.rounded(.down) {
+            let degrees = (Double(i) + 0.5) * 360 / Double(total)
+            let a = (degrees - 90) * .pi / 180
+            path.move(to: CGPoint(x: c.x + cos(a) * inner, y: c.y + sin(a) * inner))
+            path.addLine(to: CGPoint(x: c.x + cos(a) * outer, y: c.y + sin(a) * outer))
+        }
+        return path
+    }
+}
+
+#Preview("Verdict and carry") {
+    HStack(spacing: 24) {
+        FadaTick(size: 44)
+        RingOfTwenty(carried: 7, size: 64, numeral: 7)
+        RingOfTwenty(carried: 20, size: 24)
+    }
+    .padding()
+    .background(Theme.bg)
+}

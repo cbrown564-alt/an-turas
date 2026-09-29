@@ -286,7 +286,7 @@ struct AtlasCollectionView: View {
                             .font(.system(.title3, design: .serif, weight: .semibold))
                             .foregroundStyle(Theme.ink)
                         Spacer()
-                        Text("20").font(.caption.monospacedDigit()).foregroundStyle(Theme.inkFaint)
+                        RingOfTwenty(carried: group.words.count, size: 30)
                     }
                     .frame(minHeight: 44)
                 }
@@ -294,8 +294,8 @@ struct AtlasCollectionView: View {
             }
             AtlasCard(accent: Theme.inkFaint) {
                 HStack(spacing: 12) {
-                    Text("20")
-                        .font(.system(size: 31, weight: .semibold, design: .serif)).foregroundStyle(Theme.inkFaint)
+                    RingOfTwenty(carried: 0, size: 56, numeral: 20)
+                        .accessibilityHidden(true)
                     Text("Each completed county road carries twenty useful words here for later return.")
                         .font(.system(size: 13)).foregroundStyle(Theme.inkSoft).lineSpacing(3)
                 }
@@ -512,10 +512,11 @@ struct AtlasReturnView: View {
                     AtlasAudioLine(ga: candidate.word.ga, en: candidate.word.en, sound: candidate.word.sound)
 
                     if reviewComplete {
-                        Label(
-                            reviewStruggled ? "Restored. This word will return tomorrow." : "Clear again. The next return will wait longer.",
-                            systemImage: "checkmark"
-                        )
+                        Label {
+                            Text(reviewStruggled ? "Restored. This word will return tomorrow." : "Clear again. The next return will wait longer.")
+                        } icon: {
+                            FadaTick(size: 18)
+                        }
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.moss)
                         Button("Visit the next word") { chooseReview(excluding: candidate.id) }
