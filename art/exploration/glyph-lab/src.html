@@ -1,0 +1,948 @@
+<title>An Turas Glyph Lab</title>
+<style>
+/* Layout: a finds register. A sticky instrument bar, then numbered families of glyph
+   specimens, then motion studies, icons and wordmarks. Tokens come from DESIGN.md. */
+:root{
+  --bg:#ECEDE7; --raised:#F7F7F2; --sunk:#E2E4DB; --ink:#23281F; --soft:#5A6153; --faint:#7D8373;
+  --line:#CBCEC1; --moss:#4C6647; --lichen:#796100; --gold:#9A7618; --rust:#A34D3B;
+  --atlantic:#111C22; --storm:#33464C; --salt:#F2F3EC; --groove:#6C7263;
+  --a-green:#16803A; --a-gold:#B8860B; --a-white:#FFFDF6;
+  --serif:"New York", ui-serif, Georgia, "Times New Roman", serif;
+  --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+  --mono:"SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --sw:1.5; --gs:56px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131714; --raised:#1C211C; --sunk:#0E120F; --ink:#D9DCD1; --soft:#9AA294; --faint:#79816F;
+  --line:#333B33; --moss:#95B28B; --lichen:#D2A93C; --gold:#D7B64D; --rust:#C97A66;
+  --atlantic:#0B1419; --storm:#81969B; --groove:#070907;
+  --a-green:#6CC98B; --a-gold:#F0C654; --a-white:#E9ECE2; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#131714; --raised:#1C211C; --sunk:#0E120F; --ink:#D9DCD1; --soft:#9AA294; --faint:#79816F;
+  --line:#333B33; --moss:#95B28B; --lichen:#D2A93C; --gold:#D7B64D; --rust:#C97A66;
+  --atlantic:#0B1419; --storm:#81969B; --groove:#070907;
+  --a-green:#6CC98B; --a-gold:#F0C654; --a-white:#E9ECE2; color-scheme:dark }
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;text-wrap:balance;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
+
+/* ground presets for specimen areas */
+.lab{--g-bg:var(--bg);--g-cell:var(--raised);--g-ink:var(--ink);--g-soft:var(--soft);--g-faint:var(--faint);--g-moss:var(--moss);--g-lichen:var(--lichen);--g-gold:var(--gold);--g-rust:var(--rust);--g-groove:var(--groove);--g-line:var(--line)}
+.lab.gr-lime{--g-bg:#ECEDE7;--g-cell:#F7F7F2;--g-ink:#23281F;--g-soft:#5A6153;--g-faint:#8B917F;--g-moss:#4C6647;--g-lichen:#796100;--g-gold:#9A7618;--g-rust:#A34D3B;--g-groove:#6C7263;--g-line:#CBCEC1}
+.lab.gr-shore{--g-bg:#131714;--g-cell:#1C211C;--g-ink:#D9DCD1;--g-soft:#9AA294;--g-faint:#6C7466;--g-moss:#95B28B;--g-lichen:#D2A93C;--g-gold:#D7B64D;--g-rust:#C97A66;--g-groove:#070907;--g-line:#333B33}
+.lab.gr-atl{--g-bg:#111C22;--g-cell:#18262D;--g-ink:#F2F3EC;--g-soft:#A9B8BA;--g-faint:#5F7479;--g-moss:#A7C79C;--g-lichen:#D7B64D;--g-gold:#D7B64D;--g-rust:#D98B75;--g-groove:#05090B;--g-line:#2B3B42}
+
+/* header */
+.top{padding-block:40px 18px;display:grid;gap:14px}
+.eyebrow{font:600 12px/1.2 var(--sans);letter-spacing:.12em;color:var(--moss);text-transform:uppercase}
+.top h1{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-.01em}
+.top .lede{max-width:64ch;color:var(--soft);font-size:17px}
+.counts{display:flex;flex-wrap:wrap;gap:6px 18px;font:12px/1.4 var(--mono);color:var(--faint)}
+
+/* control bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-inline:-20px;padding:10px 20px}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.ctl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--soft)}
+.ctl>span{font-weight:600;letter-spacing:.02em}
+.seg{display:inline-flex;background:var(--sunk);border-radius:7px;padding:2px}
+.seg button{border:0;background:transparent;padding:5px 9px;border-radius:5px;font-size:12px;cursor:pointer;color:var(--soft);min-height:28px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+input[type=range]{accent-color:var(--moss);width:96px}
+.picks{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{border:0;border-radius:4px;background:var(--ink);color:var(--bg);padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;min-height:36px;transition:transform .12s,opacity .12s}
+.btn:active{transform:scale(.965);opacity:.82}
+.btn.ghost{background:transparent;color:var(--moss);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.small{padding:6px 11px;font-size:12px;min-height:32px}
+
+/* families */
+section.fam{padding-block:44px 8px;border-top:1px solid var(--line);margin-top:36px;display:grid;gap:18px}
+section.fam:first-of-type{border-top:0;margin-top:8px}
+.fh{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline}
+.fh .no{font:12px var(--mono);color:var(--faint);grid-row:span 2}
+.fh h2{font-size:26px;line-height:1.18}
+.fh h2 small{font:400 17px var(--serif);color:var(--soft);margin-left:8px;font-style:italic}
+.fh p{grid-column:2;color:var(--soft);max-width:68ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;background:var(--g-bg);padding:10px;border-radius:10px;transition:background .3s}
+.cell{position:relative;display:grid;justify-items:center;gap:3px;padding:18px 8px 12px;background:var(--g-cell);border:0;border-radius:8px;cursor:pointer;text-align:center;transition:transform .15s,background .3s;min-width:0}
+.cell:hover{transform:translateY(-1px)}
+.cell:active{transform:scale(.97)}
+.cell svg{width:var(--gs);height:var(--gs);margin-bottom:8px;overflow:visible}
+.cell .cat{font:10.5px var(--mono);color:var(--g-faint)}
+.cell .nm{font:600 14px/1.2 var(--serif);color:var(--g-ink)}
+.cell .en{font-size:11.5px;line-height:1.3;color:var(--g-soft)}
+.cell .star{position:absolute;top:7px;right:9px;font-size:13px;color:var(--g-gold);opacity:0}
+.cell.picked .star{opacity:1}
+
+/* glyph painting */
+.gl{color:var(--g-ink)}
+.gl .g *{fill:none;stroke:currentColor;stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round}
+.term-chisel .gl .g *{stroke-linecap:butt;stroke-linejoin:miter}
+.gl .g .th{stroke-width:calc(var(--sw)*.6)}
+.gl .g .tk{stroke-width:calc(var(--sw)*2.1)}
+.gl .g .dash{stroke-dasharray:1.2 1.6}
+.gl .g .f{fill:currentColor;stroke:none}
+.gl .g .fs{fill:currentColor}
+.gl .g text{fill:currentColor;stroke:none;font-family:var(--serif)}
+.gl .g tspan{fill:currentColor;stroke:none}
+.gl .m{color:var(--g-moss)} .gl .l{color:var(--g-lichen)} .gl .gd{color:var(--g-gold)} .gl .r{color:var(--g-rust)} .gl .ft{color:var(--g-faint)}
+.acc-off .gl .m,.acc-off .gl .l,.acc-off .gl .gd,.acc-off .gl .r{color:var(--g-ink)}
+.mat-carved .gl{color:var(--g-groove)}
+.mat-carved .gl .g{filter:url(#carve1)}
+.mat-chalk .gl .g{filter:url(#chalk1)}
+.mat-carved .grid,.mat-carved .cell{}
+
+/* motion studies */
+.studies{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.study{background:var(--g-cell);border-radius:10px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0;color:var(--g-ink)}
+.study header{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:start}
+.study h3{font-size:19px;line-height:1.25}
+.study h3 small{display:block;font:italic 400 14px var(--serif);color:var(--g-soft)}
+.study .cat{font:10.5px var(--mono);color:var(--g-faint)}
+.study .desc{font-size:13px;color:var(--g-soft);max-width:60ch}
+.study .stage{background:var(--g-bg);border-radius:8px;display:grid;place-items:center;min-height:220px;position:relative;overflow:hidden}
+.study .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.study .readout{font-size:13px;color:var(--g-soft);min-height:1.4em}
+.study .readout b{color:var(--g-ink);font-weight:600}
+.pickbtn{border:0;background:transparent;cursor:pointer;color:var(--g-faint);font-size:12px;padding:6px 8px;border-radius:6px;min-height:32px;white-space:nowrap}
+.pickbtn[aria-pressed="true"]{color:var(--g-gold)}
+.wide{grid-column:1/-1}
+.stage svg{max-width:100%;height:auto;display:block}
+.serifword{font-family:var(--serif)}
+.mono{font-family:var(--mono)}
+
+/* mutation lab */
+.mut{font:600 clamp(34px,7vw,52px)/1.1 var(--serif);position:relative;white-space:nowrap;padding:34px 10px 18px;color:var(--g-ink)}
+.mut span{display:inline-block;position:relative}
+.mut .trig{color:var(--g-soft);font-weight:400}
+.mut .ins{color:var(--g-moss);overflow:hidden;vertical-align:bottom}
+.mut .init.silent{color:var(--g-faint)}
+.mut .ponc{position:absolute;width:.14em;height:.14em;border-radius:50%;background:var(--g-moss);left:0;top:0;opacity:0;pointer-events:none}
+.mut-gloss{font-size:14px;color:var(--g-soft);text-align:center;min-height:1.4em;padding:0 10px 14px}
+
+/* quiz tile */
+.tiles{display:grid;gap:8px;width:100%;max-width:300px;padding:14px}
+.tile{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;border:1px solid var(--g-line);background:var(--g-cell);box-shadow:0 3px 0 var(--g-line);cursor:pointer;font-size:17px;color:var(--g-ink);transition:background .25s,border-color .25s,transform .1s}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--g-line)}
+.tile.ok{background:color-mix(in srgb,var(--g-moss) 22%,var(--g-cell));border-color:var(--g-moss)}
+.tile.no{background:color-mix(in srgb,var(--g-rust) 16%,var(--g-cell));border-color:var(--g-rust)}
+.tile svg{position:absolute;right:14px;width:26px;height:26px}
+.verdict{display:flex;gap:10px;align-items:flex-start;font-size:14px;min-height:40px;padding:0 14px 12px;max-width:300px;color:var(--g-soft)}
+.verdict b{color:var(--g-ink)}
+
+/* half door */
+.door{width:150px;height:220px;position:relative;perspective:600px;margin:18px auto}
+.door .sky{position:absolute;inset:0;background:linear-gradient(#33464C,#8FA3A6 62%,#D8DCD0 62.5%,#6E8388 64%,#27383F);border-radius:2px}
+.door .sun{position:absolute;left:50%;top:52%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#D7B64D;box-shadow:0 0 30px 8px rgba(215,182,77,.35)}
+.door .leaf{position:absolute;left:0;width:100%;height:50%;background:var(--g-cell);border:2px solid var(--g-ink);box-sizing:border-box;transform-origin:left center}
+.door .leaf.top{top:0;transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
+.door .leaf.bot{bottom:0}
+.door .leaf::after{content:"";position:absolute;inset:10px;border:1px solid var(--g-line)}
+.door.open .leaf.top{transform:rotateY(-78deg)}
+.rm .door .leaf.top{transition:opacity .25s}
+.rm .door.open .leaf.top{transform:none;opacity:0}
+.door .latch{position:absolute;right:14px;top:22px;width:7px;height:7px;border-radius:50%;background:var(--g-ink)}
+
+/* icons */
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.icon{display:grid;gap:6px;justify-items:start;min-width:0}
+.icon svg{width:120px;height:120px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.18))}
+.icon .nm{font:600 15px var(--serif)}
+.icon .en{font-size:12px;color:var(--soft)}
+.icon .pickbtn{color:var(--faint);padding:4px 0}
+.icon .pickbtn[aria-pressed="true"]{color:var(--gold)}
+.icon .sm{display:flex;gap:10px;align-items:end}
+.icon .sm svg{filter:none}
+
+/* wordmarks */
+.marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.mark{background:var(--raised);border-radius:10px;padding:26px 22px;display:grid;gap:14px;min-width:0}
+.mark svg{width:100%;height:auto;max-width:360px;color:var(--ink)}
+.mark .en{font-size:12.5px;color:var(--soft)}
+
+/* rules */
+.rules{display:grid;gap:4px;background:var(--g-bg);border-radius:10px;padding:10px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center;background:var(--g-cell);border-radius:8px;padding:12px 16px}
+.rule svg{width:100%;height:30px;overflow:visible}
+.rule .lab2{font-size:12.5px;color:var(--g-soft)}
+.rule .lab2 b{font:600 14px var(--serif);color:var(--g-ink);display:block}
+@media (max-width:560px){.rule{grid-template-columns:1fr}}
+
+/* in context */
+.ctx{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.phone{background:var(--g-cell);border-radius:22px;padding:18px 18px 10px;display:grid;gap:14px;align-content:start;color:var(--g-ink);min-width:0}
+.phone h4{margin:0;font:600 22px/1.2 var(--serif)}
+.phone .lbl{font:600 12px var(--sans);letter-spacing:.08em;color:var(--g-moss)}
+.phone p{font-size:15px;line-height:1.5;color:var(--g-ink)}
+.ev{display:inline-flex;vertical-align:-3px;margin-left:2px;width:20px;height:20px;cursor:pointer;border:0;background:none;padding:0}
+.ev svg{width:20px;height:20px}
+.wrow{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--g-line)}
+.wrow svg{width:30px;height:30px}
+.wrow .w{font:600 17px var(--serif)}
+.wrow .g2{font-size:12.5px;color:var(--g-soft)}
+.wrow .n{font:12px var(--mono);color:var(--g-faint)}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--g-line);padding-top:8px;margin-top:6px}
+.tabbar div{display:grid;justify-items:center;gap:2px;font-size:10.5px;color:var(--g-faint)}
+.tabbar div.on{color:var(--g-moss)}
+.tabbar svg{width:26px;height:26px}
+.tabbar div.on .gl{color:var(--g-moss)}
+.tabbar div:not(.on) .gl{color:var(--g-faint)}
+
+/* dialog */
+dialog{border:0;border-radius:14px;padding:0;background:var(--raised);color:var(--ink);width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 40px)}
+dialog::backdrop{background:rgba(10,14,11,.45)}
+.dlg{padding:22px;display:grid;gap:18px}
+.dlg header{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start}
+.dlg h3{font-size:28px}
+.dlg h3 small{display:block;font:italic 400 16px var(--serif);color:var(--soft)}
+.dlg .note{color:var(--soft);max-width:62ch}
+.dlg .use{font-size:13px;color:var(--ink)}
+.dlg .use b{color:var(--moss)}
+.grounds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grounds .lab{border-radius:10px;background:var(--g-bg);display:grid;place-items:center;padding:18px 6px;gap:6px;font-size:11px;color:var(--g-soft)}
+.grounds svg{width:96px;height:96px;overflow:visible}
+.ladder{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;padding:14px;background:var(--bg);border-radius:10px}
+.ladder figure{margin:0;display:grid;justify-items:center;gap:6px;font:10.5px var(--mono);color:var(--faint)}
+.inline-demo{background:var(--bg);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
+.inline-demo p{font-size:17px}
+.inline-demo svg{width:1.05em;height:1.05em;vertical-align:-.16em}
+.xbtn{border:0;background:var(--sunk);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:18px;color:var(--soft)}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.on{opacity:1}
+.sec-h{display:grid;gap:6px;margin-bottom:6px}
+.sec-h h2{font-size:30px}
+.sec-h p{color:var(--soft);max-width:66ch}
+.big{padding-block:56px 10px;border-top:1px solid var(--line);margin-top:48px;display:grid;gap:18px}
+
+/* loaders */
+.loaders{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;padding:16px}
+.loaders figure{margin:0;display:grid;justify-items:center;gap:8px;font-size:11px;color:var(--g-soft)}
+.loaders svg{width:56px;height:56px;overflow:visible}
+@keyframes wave{to{transform:translateX(-24px)}}
+@keyframes tideup{0%{transform:translateY(8px)}50%{transform:translateY(-6px)}100%{transform:translateY(8px)}}
+@keyframes stonepulse{0%,100%{opacity:.25}30%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ogh{0%{stroke-dashoffset:1;opacity:1}12%{stroke-dashoffset:0}80%{stroke-dashoffset:0;opacity:1}95%,100%{stroke-dashoffset:0;opacity:0}}
+.ld-wave{animation:wave 1.4s linear infinite}
+.ld-tide{animation:tideup 3.2s ease-in-out infinite}
+.ld-stone{animation:stonepulse 1.5s ease-in-out infinite}
+.ld-spin{animation:spin 1.6s cubic-bezier(.55,.1,.45,.9) infinite;transform-origin:12px 12px}
+.ld-ogh{stroke-dasharray:1 1;animation:ogh 3s ease-out infinite}
+.rm .ld-wave,.rm .ld-tide,.rm .ld-stone,.rm .ld-spin,.rm .ld-ogh{animation:none}
+.rm .ld-stone{opacity:.6}
+input.txt{font:17px var(--serif);background:var(--g-bg);color:var(--g-ink);border:1px solid var(--g-line);border-radius:6px;padding:7px 10px;width:170px;min-height:36px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--g-soft)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend svg{width:18px;height:18px}
+.foot{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;display:grid;gap:6px;max-width:80ch}
+@media (max-width:560px){.picks{margin-left:0}.loaders{grid-template-columns:repeat(2,1fr)}.grounds svg{width:72px;height:72px}}
+@media (prefers-reduced-motion: reduce){.cell,.btn{transition:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="fx"></defs></svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">An Turas · marks, glyphs, motion</div>
+    <h1>Glyph Lab</h1>
+    <p class="lede">Open-ended sketches for the marks the app still lacks. Each family starts from something the product already has: the gold fáinne on the icon, the marks of Irish spelling, stones, the survey, evidence, sound, the calendar and the road. Nothing here is decided. Open any glyph to see it at size and on each ground. Star the ones worth keeping.</p>
+    <div class="counts" id="counts"></div>
+  </header>
+
+  <div class="bar">
+    <div class="bar-in">
+      <div class="ctl"><span>Material</span><div class="seg" data-ctl="mat">
+        <button data-v="ink" aria-pressed="true">Ink</button><button data-v="carved">Carved</button><button data-v="chalk">Chalk</button></div></div>
+      <div class="ctl"><span>Ends</span><div class="seg" data-ctl="term">
+        <button data-v="round" aria-pressed="true">Pen</button><button data-v="chisel">Chisel</button></div></div>
+      <div class="ctl"><label for="sw"><span>Weight</span></label><input id="sw" type="range" min="0.9" max="2.6" step="0.1" value="1.5"></div>
+      <div class="ctl"><label for="gs"><span>Size</span></label><input id="gs" type="range" min="24" max="96" step="4" value="56"></div>
+      <div class="ctl"><span>Ground</span><div class="seg" data-ctl="gr">
+        <button data-v="page" aria-pressed="true">Page</button><button data-v="lime">Limestone</button><button data-v="shore">Shore</button><button data-v="atl">Atlantic</button></div></div>
+      <div class="ctl"><span>Accent</span><div class="seg" data-ctl="acc">
+        <button data-v="on" aria-pressed="true">On</button><button data-v="off">Mono</button></div></div>
+      <div class="ctl"><span>Motion</span><div class="seg" data-ctl="motion">
+        <button data-v="full" aria-pressed="true">Full</button><button data-v="reduced">Reduced</button></div></div>
+      <div class="picks"><span class="ctl" id="pickcount">0 starred</span><button class="btn small" id="copypicks">Copy starred</button></div>
+    </div>
+  </div>
+
+  <main id="lab" class="lab">
+    <div id="families"></div>
+
+    <section class="big" id="motion">
+      <div class="sec-h"><div class="eyebrow">Gluaiseacht · Motion</div><h2>Motion studies</h2>
+        <p>Each study tries one idea about arrival, state or carrying. Under Reduce Motion every study jumps to its end state or crossfades. None of them delays the learner.</p></div>
+      <div class="studies" id="studies"></div>
+    </section>
+
+    <section class="big" id="context">
+      <div class="sec-h"><div class="eyebrow">I gcomhthéacs · In context</div><h2>At reading size</h2>
+        <p>The same glyphs inside a paragraph, a word list and a tab bar. Tap an evidence mark to swap the set.</p></div>
+      <div class="ctx" id="ctx"></div>
+    </section>
+
+    <section class="big" id="rules-sec">
+      <div class="sec-h"><div class="eyebrow">Rialacha · Rules and ends</div><h2>Dividers and end marks</h2>
+        <p>Replacements for plain hairlines between story movements, and a mark for the end of a chapter.</p></div>
+      <div class="rules" id="rules"></div>
+    </section>
+  </main>
+
+  <section class="big" id="icons-sec">
+    <div class="sec-h"><div class="eyebrow">Deilbhín · App icon</div><h2>App icon directions</h2>
+      <p>The current icon is a gold ring on slate. These keep the ring or replace it, each shown with a home-screen size beside it.</p></div>
+    <div class="icons" id="icons"></div>
+  </section>
+
+  <section class="big" id="marks-sec">
+    <div class="sec-h"><div class="eyebrow">Ainm · Wordmark</div><h2>Wordmark lockups</h2>
+      <p>The name set in the story serif with one mark each. The Irish is spelled exactly; no invented accents.</p></div>
+    <div class="marks" id="marks"></div>
+  </section>
+
+  <footer class="foot">
+    <p>Source for this lab lives in <span class="mono">art/exploration/glyph-lab/</span>. Mayo shapes come from the app's county boundary data; the 20 words and their sound hints come from the Mayo story pack.</p>
+    <p>Ogham transliteration is approximate: the script predates modern spelling. The 1593 route is schematic because the route itself is not recorded.</p>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title"><div class="dlg" id="dlg-body"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const SHAPES = /*SHAPES*/null;
+const WORDS = [["farraige","sea","far-ig-eh"],["bá","bay","baw"],["long","ship","lung"],["áit","place","awtch"],["as","from","ass"],["caisleán","castle","kash-lawn"],["teaghlach","family","chai-lukh"],["mac","son","mock"],["bean","woman","ban"],["caill","lose","kyle"],["deartháir","brother","djar-hawr"],["iarr","ask","eer"],["téigh","go","tay"],["ainm","name","an-im"],["mise","me / I","mish-eh"],["tar","come","tar"],["freagair","answer",""],["tabhair","give",""],["arís","again",""],["cósta","coast",""]];
+
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const reduced=()=>document.documentElement.classList.contains('rm');
+function pol(cx,cy,r,deg){const a=(deg-90)*Math.PI/180;return [+(cx+r*Math.cos(a)).toFixed(2),+(cy+r*Math.sin(a)).toFixed(2)];}
+function arcD(cx,cy,r,a0,a1){const [x0,y0]=pol(cx,cy,r,a0),[x1,y1]=pol(cx,cy,r,a1);const sweep=((a1-a0)%360+360)%360;return `M${x0} ${y0}A${r} ${r} 0 ${sweep>180?1:0} 1 ${x1} ${y1}`;}
+const C=(cx,cy,r,c='')=>`<circle cx="${cx}" cy="${cy}" r="${r}" class="${c}"/>`;
+const E=(cx,cy,rx,ry,c='',rot=0)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" class="${c}"${rot?` transform="rotate(${rot} ${cx} ${cy})"`:''}/>`;
+const P=(d,c='')=>`<path d="${d}" class="${c}"/>`;
+const L=(a,b,x,y,c='')=>P(`M${a} ${b}L${x} ${y}`,c);
+const A=(cx,cy,r,a0,a1,c='')=>P(arcD(cx,cy,r,a0,a1),c);
+const T=(x,y,s,txt,c='',extra='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" class="${c}" ${extra}>${txt}</text>`;
+const radial=(cx,cy,r0,r1,deg,c='')=>{const [a,b]=pol(cx,cy,r0,deg),[x,y]=pol(cx,cy,r1,deg);return L(a,b,x,y,c);};
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),1800);}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+
+/* filters at three scales: 1 = 24 grid, 4 = mid, 8 = 200 grid */
+function makeFilters(){
+  let s='';
+  for(const k of [1,3,8]){
+    s+=`<filter id="carve${k}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dx="${.5*k}" dy="${.65*k}" result="o"/>
+      <feComposite in="SourceAlpha" in2="o" operator="out" result="e1"/>
+      <feGaussianBlur in="e1" stdDeviation="${.12*k}" result="e1b"/>
+      <feFlood flood-color="#000" flood-opacity=".6"/><feComposite in2="e1b" operator="in" result="sh"/>
+      <feOffset in="SourceAlpha" dx="${-.35*k}" dy="${-.45*k}" result="o2"/>
+      <feComposite in="SourceAlpha" in2="o2" operator="out" result="e2"/>
+      <feFlood flood-color="#fff" flood-opacity=".32"/><feComposite in2="e2" operator="in" result="hl"/>
+      <feOffset in="SourceAlpha" dx="${.3*k}" dy="${.4*k}" result="o3"/>
+      <feComposite in="o3" in2="SourceAlpha" operator="out" result="lip"/>
+      <feFlood flood-color="#fff" flood-opacity=".22"/><feComposite in2="lip" operator="in" result="lipc"/>
+      <feMerge><feMergeNode in="lipc"/><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/><feMergeNode in="hl"/></feMerge></filter>
+    <filter id="chalk${k}" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="${(.8/k).toFixed(3)}" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="${.7*k}" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="${(2.6/k).toFixed(3)}" numOctaves="1" seed="3" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/></filter>`;
+  }
+  s+=`<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
+  s+=`<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.4"/></pattern>`;
+  $('#fx').innerHTML=s;
+}
+
+/* ---------- the glyph register ---------- */
+const island24 = ()=>`<path d="${SHAPES.island24}" class="th"/>`;
+function notched(n){let s=C(12,12,6.2);for(let i=0;i<20;i++){s+=radial(12,12,8,10.3,i*18+9,i<n?'th gd':'th ft');}return s;}
+function yearWheel(){const doy=d=>{const t=new Date(d);return (t-new Date(t.getFullYear(),0,1))/864e5;};const y=new Date().getFullYear();let s=C(12,12,8,'th');
+  for(const m of ['02-01','05-01','08-01','11-01']){s+=radial(12,12,6.5,9.5,doy(`${y}-${m}T12:00`)/365*360);} const now=new Date();const a=(now-new Date(y,0,1))/864e5/365*360;const [x,yy]=pol(12,12,8,a);s+=C(x,yy,1.8,'f gd');return s;}
+function oghamStem(){return L(12,2.5,12,21.5)+L(12,6,17,6)+L(12,8.5,17,8.5)+L(12,11,17,11)+L(12,15.5,7,15.5,'th ft dash')+L(12,18,7,18,'th ft dash');}
+
+const FAMILIES=[
+ {id:'A',ga:'An Fáinne',en:'The ring',thesis:'The app icon is already a gold ring, and the fáinne is the pin Irish speakers wear. A ring can count, close and carry, so it may be the brand’s core shape.',glyphs:[
+  {id:'A1',ga:'Fáinne',en:'Open ring',svg:C(12,12,8),note:'The plain ring. A county still waiting, or a neutral container for a count.',use:'Atlas waiting state; empty progress'},
+  {id:'A2',ga:'Fáinne le fada',en:'Ring with a fada in the gap',svg:A(12,13,7.5,24,336)+P('M11 4.6L13.6 1.8','m'),note:'A ring left open at the top, with the long-vowel mark hovering over the gap. The journey is under way and not yet closed.',use:'Brand mark; in-progress county; app icon'},
+  {id:'A3',ga:'Fáinne na bhfocal',en:'Twelve of twenty words',svg:notched(12),note:'Twenty ticks around the rim, one per county word. Gold ticks are words carried. Counts without numbers, and still reads at 20pt.',use:'Words you carry; county progress'},
+  {id:'A4',ga:'Fáinne óir',en:'Gold ring, county learned',svg:C(12,12,7.4,'tk gd')+C(12,12,7.4,'th ft'),note:'The closed, heavy ring. Only Learning-mode completion earns it, matching the gold county.',use:'County complete; collection header'},
+  {id:'A5',ga:'Dhá fháinne',en:'Read, then learned',svg:C(12,12,9.2,'th')+A(12,12,5.6,0,250,'m')+A(12,12,5.6,250,360,'th ft dash'),note:'Outer ring: the story has been read. Inner arc: how far the Learning path has gone. Two modes, one mark.',use:'County card in Story and Learning mode'},
+  {id:'A6',ga:'Fáinne ar an bhfarraige',en:'Ring on the horizon',svg:A(12,10,6,240,120)+L(2.5,13,21.5,13)+L(8.5,15.6,15.5,15.6,'th ft')+L(10.2,18,13.8,18,'th ft'),note:'The ring half-set into the sea. Atlantic evening, and a ring that is only half visible.',use:'Session end; returning later; icon'},
+  {id:'A7',ga:'Anseo',en:'You are here',svg:C(12,12,8)+C(12,12,2.4,'f m'),note:'A ring with a live centre. Could double as record, since it also reads as a microphone well.',use:'Current county; map pin'},
+  {id:'A8',ga:'Fáinne greanta',en:'Inscribed ring',svg:C(12,12,7.5)+[322,331,340].map(a=>radial(12,12,5.6,9.4,a,'th')).join('')+[12,21].map(a=>radial(12,12,5.6,9.4,a,'th')).join('')+[60,69,78,87].map(a=>radial(12,12,7.5,9.6,a,'th')).join(''),note:'Ogham-style strokes cut across the ring itself, like the current icon’s inscription made legible.',use:'Named ring; personal atlas artifact'},
+ ]},
+ {id:'B',ga:'Síneadh fada agus ponc',en:'Marks from the page',thesis:'Irish spelling has small marks of its own. They can do interface work without dressing anything up, and they teach while they do it.',glyphs:[
+  {id:'B1',ga:'Fada ceart',en:'Fada as correct',svg:P('M5.6 17.7L17 4.1Q18.9 3.7 19 5.9L6.4 18.3Q5.7 18.7 5.6 17.7Z','f m'),note:'A single tapered rising stroke. Risk: alone, it can read as a slash or “cancel”. Test next to B2.',use:'Correct answer; confirmation'},
+  {id:'B2',ga:'Tic le fada',en:'Tick with a fada arm',svg:P('M5.8 12.6L9.6 16.8','m')+P('M9 16.3L17.8 5Q19.4 4.3 19.3 6.3L10.3 17.5Q9.3 18 9 16.3Z','f m'),note:'A familiar check whose long arm is a fada: tapered, leaning and slightly heavier at the top. Recognisable first, Irish second.',use:'Correct; complete; verdict row'},
+  {id:'B3',ga:'Guta fada',en:'Long vowel',svg:T(12,19.5,17,'a')+P('M11.2 7.8L14.4 3.9Q15.6 3.6 15.5 4.9L12.1 8.5Q11.4 8.7 11.2 7.8Z','f m'),note:'A vowel with its fada drawn as a separate, coloured stroke. Could flag “hold this sound” in pronunciation help.',use:'Pronunciation hint; fada keyboard key'},
+  {id:'B4',ga:'Ponc séimhithe',en:'Lenition dot',svg:T(10.8,19.5,17,'b')+C(16.2,6,1.35,'f m'),note:'Before the h spelling, lenition was written as a dot over the letter. A dot can mark “this sound softens”.',use:'Grammar notes; mutation help'},
+  {id:'B5',ga:'Urú',en:'Eclipsis',svg:`<text x="12" y="17" font-size="11.5" text-anchor="middle"><tspan class="m">m</tspan><tspan class="ft">b</tspan></text>`,note:'The new letter in front, the eclipsed one faded because it is written but not heard.',use:'Grammar notes; pattern drill'},
+  {id:'B6',ga:'Agus',en:'Tironian et (⁊)',svg:P('M5.6 6.5H17.6Q13.4 12 10.3 19.2'),note:'The scribal sign for “and”, still seen on Irish road signs. A link mark between language and place, word and source.',use:'Related; connect; brand ligature'},
+  {id:'B7',ga:'Glúais',en:'Interlinear gloss',svg:L(4,16,20,16)+L(9,9.2,17.5,9.2,'th m')+P('M7.3 14L8.8 11.3L10.3 14','th m'),note:'A line of text with a smaller line written above it, as scribes glossed hard words.',use:'Show English; meaning toggle'},
+  {id:'B8',ga:'Béim',en:'Stress falls first',svg:C(6,15,2.2,'f')+C(12,15,1.3,'f ft')+C(17.5,15,1.3,'f ft')+L(5.2,10.4,7.6,7.2,'m'),note:'Three syllable beats, the first heavy with an accent above. Connacht Irish mostly stresses the first syllable.',use:'Pronunciation help; slow playback'},
+ ]},
+ {id:'C',ga:'Clocha',en:'Stones',thesis:'Carrying and collecting, drawn from cairns, dry-stone walls and standing stones. A stone is small, heavy and yours.',glyphs:[
+  {id:'C1',ga:'Cloch',en:'One stone',svg:P('M4.5 16.2C4.5 11.8 8.2 8.5 12.6 8.5C17 8.5 19.6 11.4 19.4 14.6C19.2 17.3 16.6 18.5 12.3 18.5C7.9 18.5 4.5 18.2 4.5 16.2Z'),note:'A single word or find, as an object.',use:'One carried word; collection item'},
+  {id:'C2',ga:'Carn',en:'Cairn',svg:P('M3.5 19.3C3.5 16.6 5.6 14.8 8.2 14.8C10.9 14.8 12.3 16.7 12.2 18.4C12.1 19.6 10.9 20 8.3 20C5.5 20 3.5 20.3 3.5 19.3Z')+P('M12.8 19.2C12.9 16.9 14.6 15 17 15C19.3 15 20.8 16.8 20.6 18.6C20.5 19.8 19.2 20 16.8 20C14.3 20 12.8 20.2 12.8 19.2Z')+P('M7.4 13.2C7.6 10.4 9.6 8.6 12.1 8.6C14.8 8.6 16.4 10.6 16.2 12.6C16 14 14.6 14.3 11.9 14.3C9.2 14.3 7.3 14.4 7.4 13.2Z'),note:'Stones piled by many hands. From the saying “I’ll put a stone on your cairn”.',use:'Collection tab; completion summary'},
+  {id:'C3',ga:'Cloch nua',en:'A stone added',svg:P('M3.5 19.3C3.5 16.6 5.6 14.8 8.2 14.8C10.9 14.8 12.3 16.7 12.2 18.4C12.1 19.6 10.9 20 8.3 20C5.5 20 3.5 20.3 3.5 19.3Z')+P('M12.8 19.2C12.9 16.9 14.6 15 17 15C19.3 15 20.8 16.8 20.6 18.6C20.5 19.8 19.2 20 16.8 20C14.3 20 12.8 20.2 12.8 19.2Z')+P('M7.4 13.2C7.6 10.4 9.6 8.6 12.1 8.6C14.8 8.6 16.4 10.6 16.2 12.6C16 14 14.6 14.3 11.9 14.3C9.2 14.3 7.3 14.4 7.4 13.2Z')+P('M9.6 7.2C9.7 5.3 10.8 4 12.3 4C13.9 4 14.7 5.3 14.6 6.7C14.5 7.6 13.6 7.8 12.2 7.8C10.7 7.8 9.6 7.9 9.6 7.2Z','f gd'),note:'The newest stone in gold on top. Recent, not rewarded.',use:'Newly carried; badge on collection'},
+  {id:'C4',ga:'Gallán',en:'Standing stone',svg:P('M9 20.5L8.2 9.5C8 6.6 9.4 3.8 11.6 3.6C14 3.4 15.6 5.8 15.4 8.6L15 20.5')+L(4,20.5,20,20.5,'th'),note:'An upright stone in a field. A place that has been marked.',use:'Site; monument; evidence in place'},
+  {id:'C5',ga:'Cloch oghaim',en:'Ogham stone',svg:P('M9 20.5L8.2 9.5C8 6.6 9.4 3.8 11.6 3.6C14 3.4 15.6 5.8 15.4 8.6L15 20.5')+L(4,20.5,20,20.5,'th')+[10.5,12.3,14.1].map(y=>L(6.6,y,8.4,y,'th')).join('')+[16.8,18.4].map(y=>L(8.6,y,10.4,y,'th')).join(''),note:'Strokes cut along the stone’s edge, which is where ogham actually runs.',use:'Inscription; name in ogham'},
+  {id:'C6',ga:'Mála',en:'A bag of words',svg:P('M9.6 8.6C6 10.4 4.2 13.6 4.6 16.6C5 19.3 7.6 20.4 12 20.4C16.4 20.4 19 19.3 19.4 16.6C19.8 13.6 18 10.4 14.4 8.6')+P('M9.6 8.6L8.2 4.9Q12 6.1 15.8 4.9L14.4 8.6')+L(9.2,8.6,14.8,8.6,'th')+E(10.6,15.4,2.3,1.4,'f gd',-12)+E(14.3,16.4,1.7,1.1,'f ft',10),note:'A cloth bag with a gold stone in it. What you carry out of each county, without a count on it.',use:'Words you carry tab'},
+  {id:'C7',ga:'Clocha cora',en:'Stepping stones',svg:E(6,18.2,3,1.4)+E(12,13.6,2.6,1.2)+E(17.2,9.6,2.1,1)+C(20.6,6.4,.9,'f ft'),note:'Three stones across water, the next one faint. Continuing, without an arrow.',use:'Continue; next chapter; loading'},
+  {id:'C8',ga:'Claí',en:'Dry-stone wall',svg:L(3,19.5,21,19.5,'th')+P('M3.6 19.5V16.2Q3.6 14.8 5 14.8H8.4Q9.5 14.8 9.5 16V19.5')+P('M9.5 19.5V16.4Q9.5 15 10.9 15H14Q15.2 15 15.2 16.2V19.5')+P('M15.2 19.5V16Q15.2 14.7 16.6 14.7H19.2Q20.4 14.7 20.4 16V19.5')+P('M6.4 14.8V12Q6.4 10.6 7.8 10.6H11.2Q12.3 10.6 12.3 11.8V15')+P('M12.3 15V12.2Q12.3 11 13.6 11H16.4Q17.6 11 17.6 12.2V14.7'),note:'A field wall. Boundaries, townlands, the edges of a place.',use:'Place boundary; townland detail'},
+ ]},
+ {id:'D',ga:'Ogham',en:'The groove',thesis:'One era’s voice, not the whole skin. It works best for carving, drafting and naming, and should stay tied to early stories.',glyphs:[
+  {id:'D1',ga:'Flesc',en:'Stemline, carving',svg:oghamStem(),note:'A stemline with three strokes cut and two still in chalk. Work in progress, in the material of Chapter 1.',use:'Draft state; practice in progress'},
+  {id:'D2',ga:'Siséal',en:'Chisel',svg:P('M5.2 18.8L7.9 15.4L9.9 17.4Z','f')+L(9.2,16.3,17.4,8.1,'tk')+L(17.4,8.1,19.6,5.9,'th')+L(3.5,21,13,21,'th ft'),note:'A chisel at the start of a cut. The verb, where ogham is the noun.',use:'Write it yourself; production task'},
+  {id:'D3',ga:'Aicme',en:'Letter groups',svg:L(3,12,21,12)+[5,6.8].map(x=>L(x,12,x,16.5,'th')).join('')+[10,11.8,13.6].map(x=>L(x,7.5,x,12,'th')).join('')+[17.2,19].map(x=>L(x-1.6,15.5,x+1.6,8.5,'th')).join(''),note:'Strokes below, above and across the line: the three consonant groups side by side.',use:'Ogham chapter teaching card'},
+ ]},
+ {id:'E',ga:'Léarscáil',en:'The survey',thesis:'Ordnance Survey marks, contours and townlands: fixed points and measured claims. This family could carry evidence and the map at once.',glyphs:[
+  {id:'E1',ga:'Marc tagartha',en:'Benchmark',svg:L(6,6.5,18,6.5)+L(12,9,12,19)+L(12,9,7.8,18.2)+L(12,9,16.2,18.2),note:'The surveyor’s arrow cut into walls and gateposts across Ireland: a fixed, measured point.',use:'Recorded source; an anchored claim'},
+  {id:'E2',ga:'Colún triantánachta',en:'Trig pillar',svg:P('M9.2 19.5L10 7H14L14.8 19.5')+L(8.6,7,15.4,7)+C(12,5.1,.9,'f')+L(4.5,19.5,19.5,19.5,'th'),note:'The concrete pillar on a summit. A point everything else is measured from.',use:'Primary source; anchor person'},
+  {id:'E3',ga:'Comhrianta',en:'Contours',svg:P('M4 13.5C4 8.5 8 5 12.5 5C17.5 5 20.5 8.5 20 13C19.6 17 16.4 19.5 12 19.5C7.5 19.5 4 17.8 4 13.5Z','th ft')+P('M7.2 13.2C7.2 10.2 9.6 8.2 12.4 8.2C15.4 8.2 17.2 10.3 16.9 12.9C16.6 15.3 14.8 16.6 12.2 16.6C9.4 16.6 7.2 15.6 7.2 13.2Z','th')+P('M10.2 12.8C10.2 11.5 11.2 10.8 12.4 10.8C13.7 10.8 14.3 11.7 14.2 12.7C14.1 13.6 13.3 14 12.3 14C11.1 14 10.2 13.8 10.2 12.8Z'),note:'Rising ground. Going deeper into a subject, or a place with more below the surface.',use:'Go deeper; optional story depth'},
+  {id:'E4',ga:'Treo',en:'North',svg:P('M12 3.5L15 16L12 14L9 16Z')+P('M12 3.5L12 14L9 16Z','f'),note:'A plain half-filled north needle.',use:'Orient map; recentre'},
+  {id:'E5',ga:'Bealach',en:'Route',svg:P('M4 18.5C7 18.5 7.5 13 11 12.5C14.5 12 15 8 18.5 7','dash')+C(4,18.5,1.6,'f')+C(19.2,6.4,1.9,'m'),note:'A dotted way between two points. Dashed because a route is often inferred.',use:'Journey; directions; chapter path'},
+  {id:'E6',ga:'Baile fearainn',en:'Townland',svg:P('M4.5 7L10 4.5L15.5 6.5L20 5.5L19 12L20.5 18L13 19.5L8 17.5L4 18.5L5.5 12.5Z')+L(9,11.5,15,11.5,'th')+L(10.5,13.9,13.5,13.9,'th ft'),note:'An irregular boundary with a name inside. Ireland’s smallest administrative place.',use:'Place-name; logainm result; personal atlas'},
+  {id:'E7',ga:'Oileáin',en:'A bay of islands',svg:E(6,8,1.8,1,'f ft',-20)+E(10,6.4,1.2,.7,'f ft')+E(14.6,9,2.2,1.1,'f ft',15)+E(8.6,12.6,1.5,.9,'f ft')+E(18,13.4,1.4,.8,'f gd')+E(12.6,15.6,2,1,'f ft',-10)+E(6.5,17.2,1.1,.7,'f ft')+E(17,18.6,1.6,.9,'f ft',20),note:'Drumlin islands scattered like Clew Bay’s. One is gold because you have been there.',use:'Collection of places; visited'},
+  {id:'E8',ga:'Cósta',en:'County on the coast',svg:P('M3 8C5.5 8.5 6 11 8.5 11.5C11 12 10.5 15.5 13.5 16C16 16.4 17 14.2 21 15')+[[4,14],[6.5,17],[9.5,19.5],[4,19.5]].map(([x,y])=>L(x,y,x+2.2,y,'th ft')).join('')+C(14,8.6,2.1,'m')+C(14,8.6,.7,'f m'),note:'A coast line, sea hatching on one side, a ring on the land. A county pin that knows about the sea.',use:'County marker; coastal chapter'},
+  {id:'E9',ga:'Éire',en:'The island',svg:island24(),note:'The app’s own chiselled outline of the island, at glyph size.',use:'Island tab; atlas home'},
+ ]},
+ {id:'F',ga:'Fianaise',en:'Evidence sigla',thesis:'Editors have marks for what a text records, what is supplied and what is lost. These are candidates to replace the provisional SF Symbols in the evidence-mark rule.',glyphs:[
+  {id:'F1',ga:'Taifead',en:'Recorded source',svg:P('M6.5 3.5H14L18 7.5V20.5H6.5Z')+P('M14 3.5V7.5H18','th')+L(9,11,15.5,11,'th')+L(9,13.8,14,13.8,'th')+C(15,17.3,2,'f l'),note:'A document with a seal. The claim rests on something that survives.',use:'Evidence: recorded'},
+  {id:'F2',ga:'Léamh',en:'Interpretation',svg:L(4,7,15,7,'th ft')+P('M4 11.2q1.25 -1.4 2.5 0t2.5 0t2.5 0t2.5 0','m')+L(4,15.2,15,15.2,'th ft')+L(4,19,12,19,'th ft')+L(18.3,9.8,20.5,9.8,'th m')+L(18.3,12.4,20.5,12.4,'th m'),note:'A line underscored with a wavy editor’s mark and a note in the margin. Someone has read this and drawn a conclusion.',use:'Evidence: interpretation'},
+  {id:'F3',ga:'Atógáil',en:'Reconstructed (*)',svg:L(12,4.5,12,15.5,'l')+L(16.76,7.25,7.24,12.75,'l')+L(16.76,12.75,7.24,7.25,'l')+L(5,19.5,19,19.5,'th dash'),note:'The linguist’s asterisk, which marks a form nobody recorded but scholars can rebuild. Exacting, and it rewards curiosity.',use:'Evidence: reconstruction'},
+  {id:'F4',ga:'Bearna',en:'Lost or unknown',svg:P('M8 5H5.5V19H8')+P('M16 5H18.5V19H16')+C(9.5,12,1,'f ft')+C(12,12,1,'f ft')+C(14.5,12,1,'f ft'),note:'Editorial brackets around a gap: something was here and did not survive.',use:'Evidence: unknown; lacuna'},
+  {id:'F5',ga:'Béaloideas',en:'Told in tradition',svg:C(4.5,12,1.4,'f')+A(4.5,12,4,52,128)+A(4.5,12,7.6,58,122,'th')+A(4.5,12,11.2,62,118,'th ft')+C(19.8,12,1.4,'f l'),note:'Sound travelling from one voice to another. Tradition is passed on, not written down.',use:'Evidence: tradition, folklore'},
+  {id:'F6',ga:'Dhá léamh',en:'Two readings',svg:P('M12 20.5V13')+P('M12 13C12 10 7.5 9.5 7.5 6.2')+P('M12 13C12 10 16.5 9.5 16.5 6.2')+C(7.5,4.6,1.5,'f')+C(16.5,4.6,1.5),note:'One claim forking into two conclusions, one held, one open.',use:'Evidence: disputed, competing readings'},
+  {id:'F7',ga:'Crux',en:'Doubtful passage (†)',svg:L(12,3.5,12,20.5)+L(7.5,8.5,16.5,8.5)+L(10,20.5,14,20.5,'th'),note:'The obelus editors use for a corrupt passage. It is precise but may read as a grave marker. Probably a no.',use:'Evidence: doubtful text'},
+  {id:'F8',ga:'Breac',en:'Hatched reconstruction',svg:P('M5 5H19V19H5Z','th')+P('M5 5H12V19H5Z','f ft')+[[12,9,16,5],[12,13,19,6],[12,17,19,10],[14,19,19,14]].map(a=>L(...a,'th l')).join('')+L(12,5,12,19,'th dash'),note:'Solid for what survives, hatched for what is rebuilt. A rule that could apply to images and maps too.',use:'Reconstruction overlays; image captions'},
+ ]},
+ {id:'G',ga:'Fuaim',en:'Sound',thesis:'Listening as water and shoreline instead of speakers and headphones. Spoken Irish is the visual hero, so its controls should look like they belong to this coast.',glyphs:[
+  {id:'G1',ga:'Éist',en:'A word dropped in water',svg:C(12,5.5,1.4,'f')+E(12,15,2.2,.9,'f')+E(12,15,5.6,2.3)+E(12,15,9.4,3.8,'th ft'),note:'A stone falling into still water, rings spreading. Listening as something that arrives.',use:'Play audio; listen prompt'},
+  {id:'G2',ga:'Cruth na fuaime',en:'Word as shoreline',svg:P('M2.5 16C4.5 16 5 14.5 6 12C7 9.5 7.8 8.5 8.8 11C9.6 13 10 7.5 11.2 6.5C12.4 5.5 13 10 14 11.5C15 13 15.8 12 16.8 13.2C17.8 14.4 19 16 21.5 16')+L(2.5,16,21.5,16,'th')+L(6,18.6,10,18.6,'th ft')+L(13,18.6,18,18.6,'th ft'),note:'A spoken word’s loudness drawn as a coastline profile. Every word gets its own headland.',use:'Audio scrubber; record and compare'},
+  {id:'G3',ga:'Go mall',en:'Slow',svg:P('M3 12C6 6.5 9 6.5 12 12C15 17.5 18 17.5 21 12'),note:'One long, easy wave. The same word, stretched.',use:'Slow playback accessory'},
+  {id:'G4',ga:'Taifead',en:'Record',svg:C(12,12,8)+C(12,12,3.4,'f r'),note:'The ring with a live centre in rust. Uses the rust exception for “material emphasis” and should be tested.',use:'Record your voice'},
+  {id:'G5',ga:'Abair é',en:'Say it aloud',svg:P('M4 9H14C16.5 9 16.5 5.5 14.5 5.5')+P('M4 13H18C20.5 13 20.5 16.5 18.5 16.5')+L(4,17,10,17,'th'),note:'Breath leaving, drawn as curling wind lines.',use:'Speaking prompt'},
+  {id:'G6',ga:'Cuir i gcomparáid',en:'Compare',svg:P('M3 8H5.5L7 5L8.5 11L10 6.5L11.5 9.5L13 7.5L14.5 8.8L16 8H21')+P('M3 16H6L7.5 13L9 19L10.5 14.5L12 17.5L13.5 15.5L15 16.8L16.5 16H21','m'),note:'The model voice above, yours below. Ungraded: two shapes you can see side by side.',use:'Record and compare'},
+  {id:'G7',ga:'Arís',en:'Again',svg:A(12,12,7.5,40,340)+P('M7.8 2.6L10.2 4.9L7.9 7.3'),note:'A ring with a gap, heading back to the start.',use:'Replay; hear again'},
+ ]},
+ {id:'H',ga:'Am agus solas',en:'Time and light',thesis:'The quarter days, the tide and the Atlantic horizon, for the real-calendar rituals the product promises instead of streaks.',glyphs:[
+  {id:'H1',ga:'Imbolc',en:'1 February',svg:L(2.5,15.5,21.5,15.5)+L(12,15.5,12,10)+P('M12 12C12 9.5 9.8 8.3 8 8.6C8 10.8 9.8 12 12 12Z','m')+P('M12 10.5C12 8 14.2 6.7 16.2 7C16.2 9.3 14.2 10.5 12 10.5Z','m')+L(7,18.5,17,18.5,'th ft'),note:'The first shoot above the horizon line. Spring’s quarter day.',use:'Calendar ritual'},
+  {id:'H2',ga:'Bealtaine',en:'1 May',svg:L(2.5,17,21.5,17)+C(12,9,3.2,'gd')+[0,45,90,135,180,225,270,315].map(a=>radial(12,9,4.9,6.4,a,'th gd')).join(''),note:'The sun high above the line. Summer’s quarter day.',use:'Calendar ritual'},
+  {id:'H3',ga:'Lúnasa',en:'1 August',svg:L(2.5,17,21.5,17)+P('M8.5 17C8.5 12.5 7.5 9.5 5.5 7.5')+L(12,17,12,5.5)+P('M15.5 17C15.5 12.5 16.5 9.5 18.5 7.5')+E(5.2,6.6,1.1,1.9,'f gd',-40)+E(12,4.4,1.1,1.9,'f gd')+E(18.8,6.6,1.1,1.9,'f gd',40),note:'Three bending stalks with full heads. Harvest’s quarter day.',use:'Calendar ritual'},
+  {id:'H4',ga:'Samhain',en:'1 November',svg:L(2.5,17,21.5,17)+P('M13 3.5A6 6 0 1 0 18.6 11.5A4.6 4.6 0 0 1 13 3.5Z')+[[5,19.6],[9,19.6],[13,19.6],[17,19.6]].map(([x,y])=>L(x,y,x+2,y,'th ft')).join(''),note:'A crescent over the line, and the dark half of the year beginning.',use:'Calendar ritual'},
+  {id:'H5',ga:'Taoide',en:'Tide',svg:P('M3 9.5q2.25 -2 4.5 0t4.5 0t4.5 0t4.5 0')+P('M3 14q2.25 -2 4.5 0t4.5 0t4.5 0t4.5 0','th')+L(3,18.5,21,18.5,'th ft'),note:'Water in two bands. Coming back in, or going out.',use:'Return later; authored return'},
+  {id:'H6',ga:'Breacadh',en:'Dawn on the horizon',svg:A(12,15.5,4.5,270,90,'gd')+L(2.5,15.5,21.5,15.5)+L(8.5,18.2,15.5,18.2,'th ft')+L(10.2,20.6,13.8,20.6,'th ft'),note:'A half sun on the line with its reflection broken below. Also works for the end of a day’s reading.',use:'Begin; session greeting'},
+  {id:'H7',ga:'An bhliain',en:'The year, today',svg:yearWheel(),note:'The year as a ring. The four ticks are the quarter days at their true positions; the gold dot is today.',use:'Calendar home; ritual reminder'},
+ ]},
+ {id:'I',ga:'Turas',en:'Going',thesis:'Boats, roads, doors and returns: the journey in the product’s name.',glyphs:[
+  {id:'I1',ga:'Currach',en:'Currach',svg:P('M2.5 12H18.4L21.6 9.2C20.8 13 18.6 15.6 15 15.6H8C5.4 15.6 3.4 14.2 2.5 12Z','fs')+L(10.5,7.5,7,19,'th')+P('M2 18q1.6 -1 3.2 0t3.2 0M11 18q1.6 -1 3.2 0t3.2 0t3.2 0','th ft'),note:'The west coast’s tarred boat, with oars. Plain and local.',use:'Sea chapters; crossing'},
+  {id:'I2',ga:'Long',en:'Gráinne’s galley',svg:P('M3.5 15.5H20.5L18.5 19H6Z')+L(12,15.5,12,3.2)+P('M7 5H17C17.8 8 17.8 10.5 17 13H7C7.8 10.5 7.8 8 7 5Z','th')+L(5,20.8,19,20.8,'th ft'),note:'A single mast and square sail. Long is also one of the Mayo words.',use:'Mayo story; voyage'},
+  {id:'I3',ga:'Bóithrín',en:'A winding road',svg:P('M3.5 21C8.5 19 12.5 16.5 12 13C11.6 10.4 9.8 9.4 10.4 7.6')+P('M13.5 21C16.2 18.8 17 16 15.9 13.2C15 11 12.2 9.8 11.6 7.6')+P('M2.5 8.2C5.5 6 8 5.8 10.6 7.4M11.6 7.4C14.5 5.4 18 5.2 21.5 7.8','th ft'),note:'A narrow road running to the horizon with a wall beside it.',use:'Continue the journey; next county'},
+  {id:'I4',ga:'Leathdhoras',en:'Half-door',svg:P('M6 21V3.5H18V21')+L(6,12.5,18,12.5)+P('M6 3.5L2.8 5.3V13.4L6 12.5','th')+C(15.6,15.4,.8,'f')+L(9,12.5,9,21,'th ft'),note:'The top half open, the bottom closed: an invitation that is still a boundary.',use:'Begin; enter a county'},
+  {id:'I5',ga:'Ar ais',en:'Return',svg:P('M5 19.5V11C5 7 8 5 11.5 5C15 5 18 7 18 11V16.5')+P('M15.1 13.8L18 16.8L20.9 13.8')+C(5,19.5,1.4,'f'),note:'Out and back to where you started. The authored return, not a streak.',use:'Resume; return to a saved page'},
+  {id:'I6',ga:'Cuaird',en:'The round',svg:C(12,12,7.5,'th dash')+C(12,4.5,1.7,'f')+C(18.5,15.8,1.7,'f')+C(5.5,15.8,1.7,'f gd')+P('M17.5 6.3L18.6 8.6L16.1 8.8','th'),note:'Stations on a round walked clockwise, the way a turas is walked. Handle with care: the word is also devotional.',use:'Chapter list; route through a county'},
+ ]},
+];
+
+function glyphSVG(g,cls=''){return `<svg viewBox="0 0 24 24" class="gl ${cls}" aria-hidden="true"><g class="g">${g.svg}</g></svg>`;}
+const ALL={}; FAMILIES.forEach(f=>f.glyphs.forEach(g=>{g.fam=f;ALL[g.id]=g;}));
+
+/* ---------- picks ---------- */
+let picks=new Set(store('anturas-glyph-picks')||[]);
+const pickLabel={};
+function syncPicks(){store('anturas-glyph-picks',[...picks]);$('#pickcount').textContent=`${picks.size} starred`;
+  $$('.cell').forEach(c=>c.classList.toggle('picked',picks.has(c.dataset.id)));
+  $$('[data-pick]').forEach(b=>{const on=picks.has(b.dataset.pick);b.setAttribute('aria-pressed',on);b.textContent=on?'★ Starred':'☆ Star';});}
+function togglePick(id){picks.has(id)?picks.delete(id):picks.add(id);syncPicks();}
+$('#copypicks').addEventListener('click',()=>{
+  if(!picks.size){toast('Star something first');return;}
+  const txt=[...picks].map(id=>`AT·${id}  ${pickLabel[id]||id}`).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(`Copied ${picks.size} starred`),()=>{toast('Copy blocked. The list is in the console.');console.log(txt);});
+});
+
+/* ---------- render families ---------- */
+function renderFamilies(){
+  $('#families').innerHTML=FAMILIES.map((f,i)=>`<section class="fam" id="fam-${f.id}">
+    <div class="fh"><span class="no">${f.id} · ${String(f.glyphs.length).padStart(2,'0')}</span><h2>${f.ga}<small>${f.en}</small></h2><p>${f.thesis}</p></div>
+    <div class="grid">${f.glyphs.map(g=>{pickLabel[g.id]=`${g.ga} (${g.en})`;return `<button class="cell" data-id="${g.id}" aria-label="${g.ga}, ${g.en}. Open details">
+      <span class="star" aria-hidden="true">★</span>${glyphSVG(g)}<span class="cat">AT·${g.id}</span><span class="nm">${g.ga}</span><span class="en">${g.en}</span></button>`}).join('')}</div></section>`).join('');
+  $$('.cell').forEach(c=>c.addEventListener('click',()=>openGlyph(c.dataset.id)));
+  $('#counts').innerHTML=`<span>${FAMILIES.length} families</span><span>${Object.keys(ALL).length} glyphs</span><span>14 motion studies</span><span>8 icon directions</span><span>3 wordmarks</span>`;
+}
+
+/* ---------- inspector ---------- */
+function openGlyph(id){
+  const g=ALL[id],d=$('#dlg');
+  const labMods=$('#lab').className.replace(/gr-\w+/,'').trim();
+  $('#dlg-body').innerHTML=`<header><div><div class="cat mono" style="font-size:11px;color:var(--faint)">AT·${g.id} · ${g.fam.ga}</div><h3 id="dlg-title">${g.ga}<small>${g.en}</small></h3></div><button class="xbtn" aria-label="Close">×</button></header>
+    <p class="note">${g.note}</p><p class="use"><b>Could live in:</b> ${g.use}</p>
+    <div class="grounds ${labMods}">${[['lime','Limestone'],['shore','Shore at night'],['atl','Atlantic']].map(([k,n])=>`<div class="lab ${labMods} gr-${k}">${glyphSVG(g)}<span>${n}</span></div>`).join('')}</div>
+    <div class="ladder lab ${labMods}">${[12,16,20,24,32,44,64].map(s=>`<figure><svg viewBox="0 0 24 24" class="gl" style="width:${s}px;height:${s}px;overflow:visible"><g class="g">${g.svg}</g></svg><figcaption>${s}</figcaption></figure>`).join('')}</div>
+    <div class="inline-demo lab ${labMods}"><p class="serifword">In July 1593 she answered the court’s questions ${glyphSVG(g)} and her answers survive.</p>
+      <p style="font-size:15px;display:flex;gap:10px;align-items:center">${glyphSVG(g)}<span><b class="serifword">caisleán</b> · castle</span></p></div>
+    <div><button class="btn small" data-pick="${g.id}">☆ Star</button></div>`;
+  $('.xbtn',d).onclick=()=>d.close();
+  $('[data-pick]',d).onclick=()=>togglePick(g.id);
+  syncPicks(); d.showModal();
+}
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')e.target.close();});
+
+/* ---------- controls ---------- */
+function setMode(ctl,v){
+  const lab=$('#lab'),root=document.documentElement;
+  if(ctl==='mat'){lab.classList.remove('mat-carved','mat-chalk');if(v!=='ink')lab.classList.add('mat-'+v);}
+  if(ctl==='term')lab.classList.toggle('term-chisel',v==='chisel');
+  if(ctl==='gr'){lab.classList.remove('gr-lime','gr-shore','gr-atl');if(v!=='page')lab.classList.add('gr-'+v);}
+  if(ctl==='acc')lab.classList.toggle('acc-off',v==='off');
+  if(ctl==='motion')root.classList.toggle('rm',v==='reduced');
+  ['mat','term','acc'].forEach(k=>{});
+  // keep app-icon & wordmark sections honest to material/ends too
+  $$('#icons-sec,#marks-sec').forEach(s=>{s.className='big lab '+[...lab.classList].filter(c=>/^(mat|term|acc)/.test(c)).join(' ');});
+}
+$$('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  $$('button',seg).forEach(x=>x.setAttribute('aria-pressed',x===b));setMode(seg.dataset.ctl,b.dataset.v);}));
+$('#sw').addEventListener('input',e=>document.documentElement.style.setProperty('--sw',e.target.value));
+$('#gs').addEventListener('input',e=>document.documentElement.style.setProperty('--gs',e.target.value+'px'));
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('rm');$$('[data-ctl=motion] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='reduced'));}
+
+/* ---------- motion helpers ---------- */
+function drawIn(el,dur=600,delay=0,ease='cubic-bezier(.3,.6,.2,1)'){
+  el.setAttribute('pathLength','1');el.style.strokeDasharray='1 1';
+  if(reduced()){el.style.strokeDashoffset=0;return Promise.resolve();}
+  el.style.strokeDashoffset=1;
+  return el.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:dur,delay,easing:ease,fill:'forwards'}).finished.then(()=>{el.style.strokeDashoffset=0;});
+}
+function pop(el,from=1.35){if(reduced())return;el.style.transformBox='fill-box';el.style.transformOrigin='center';el.animate([{transform:`scale(${from})`},{transform:'scale(1)'}],{duration:320,easing:'cubic-bezier(.2,1.6,.4,1)'});}
+const wait=ms=>new Promise(r=>setTimeout(r,reduced()?0:ms));
+function study({id,ga,en,desc,stage,controls='',wide=false}){
+  pickLabel['M-'+id]=`${ga} (${en}) motion study`;
+  return `<article class="study ${wide?'wide':''}" id="st-${id}"><header><div><div class="cat">AT·M${id}</div><h3>${ga}<small>${en}</small></h3></div><button class="pickbtn" data-pick="M-${id}">☆ Star</button></header>
+  <p class="desc">${desc}</p><div class="stage">${stage}</div>${controls?`<div class="row">${controls}</div>`:''}</article>`;
+}
+
+/* ---------- studies ---------- */
+const STUDIES=[];
+
+/* M1 — Fáinne of twenty */
+STUDIES.push({id:1,ga:'Fáinne na fiche focal',en:'The ring of twenty words',wide:true,
+ desc:'Each Mayo word you carry cuts one tick into the ring. At twenty the gap closes and the ring turns gold. That is the whole reward: no count-up and no burst.',
+ stage:`<svg viewBox="0 0 520 260" id="r20" width="520" style="width:100%;max-width:640px">
+   <g class="gl" style="color:var(--g-ink)"><g class="g" id="r20g">
+     <path id="r20ring" d="M260 60A70 70 0 1 1 259.99 60" pathLength="360" style="stroke-dasharray:344 16;stroke-dashoffset:-8;stroke-width:calc(var(--sw)*2);transition:color .9s" />
+     <g id="r20ticks"></g></g></g>
+   <text id="r20word" x="260" y="136" text-anchor="middle" font-size="26" style="font-family:var(--serif);font-weight:600;fill:var(--g-ink)"></text>
+   <text id="r20gloss" x="260" y="160" text-anchor="middle" font-size="13" style="fill:var(--g-soft)"></text>
+   <g id="r20fly"></g>
+ </svg>`,
+ controls:`<button class="btn" id="r20add">Carry a word</button><button class="btn ghost" id="r20all">Carry the rest</button><button class="btn ghost" id="r20reset">Reset</button><span class="readout" id="r20read"></span>`});
+
+/* M2 — fada tick */
+STUDIES.push({id:2,ga:'Tic le fada',en:'A fada that says correct',
+ desc:'Tap an answer. The correct one takes a tick whose long arm is drawn like a fada. The wrong one takes a quiet cross and stays repairable.',
+ stage:`<div style="display:grid;justify-items:center;width:100%"><div class="tiles" id="ftiles">${['castle','ship','coast'].map(w=>`<button class="tile" data-w="${w}">${w}</button>`).join('')}</div><div class="verdict" id="fverdict"><span style="color:var(--g-faint)">Which is caisleán?</span></div></div>`});
+
+/* M3 — mutation lab */
+const MUT={seimhiu:[['mo','m','ac','h','mac, son','mo mhac, my son'],['mo','d','eartháir','h','deartháir, brother','mo dheartháir, my brother'],['mo','t','eaghlach','h','teaghlach, family','mo theaghlach, my family']],
+ uru:[['ár','d','eartháir','n','deartháir, brother','ár ndeartháir, our brother'],['ár','t','eaghlach','d','teaghlach, family','ár dteaghlach, our family'],['ár','c','aisleán','g','caisleán, castle','ár gcaisleán, our castle']]};
+STUDIES.push({id:3,ga:'Séimhiú agus urú',en:'Watching a word change',
+ desc:'Irish changes the start of a word after certain words. Séimhiú drops the old dot onto the letter, then the dot becomes the h. Urú slides a new letter in front and fades the one that is no longer heard.',
+ stage:`<div style="display:grid;justify-items:center;width:100%"><div class="mut" id="mut"></div><div class="mut-gloss" id="mutgloss"></div></div>`,
+ controls:`<div class="seg" id="mutmode"><button data-v="seimhiu" aria-pressed="true">Séimhiú</button><button data-v="uru">Urú</button></div><div class="seg" id="mutword"><button data-v="0" aria-pressed="true">1</button><button data-v="1">2</button><button data-v="2">3</button></div><button class="btn small" id="mutplay">Play</button>`});
+
+/* M4 — cairn */
+STUDIES.push({id:4,ga:'Carn',en:'A stone on the cairn',
+ desc:'Each carried word is placed on the cairn. It falls, lands and settles once; there is no bounce loop and no sparkle.',
+ stage:`<svg viewBox="0 0 260 210" id="carn" width="260"><g class="gl"><g class="g"><path d="M20 190H240" class="th ft"/><g id="carnstones"></g></g></g><text id="carnword" x="130" y="30" text-anchor="middle" font-size="18" style="font-family:var(--serif);font-weight:600;fill:var(--g-ink)"></text></svg>`,
+ controls:`<button class="btn" id="carnadd">Place a stone</button><button class="btn ghost" id="carnreset">Clear</button>`});
+
+/* M5 — ogham scribe */
+STUDIES.push({id:5,ga:'Scríobh in ogham',en:'Chalk first, then carve',
+ desc:'Type a name. Guide marks go down in chalk, then each stroke is cut. The chalk-then-carve order could mean draft, then commit, anywhere in the app.',
+ stage:`<svg viewBox="0 0 400 130" id="ogsvg" width="400" style="width:100%"></svg>`,
+ controls:`<label for="ogname" class="readout">Name</label><input id="ogname" class="txt" value="Gráinne" maxlength="14" autocomplete="off"><button class="btn small" id="ogplay">Carve</button>`});
+
+/* M6 — crossing 1593 */
+STUDIES.push({id:6,ga:'An turas go Londain',en:'The 1593 crossing, drawn honestly',wide:true,
+ desc:'Both ends are recorded: Clew Bay, and the meeting at Greenwich in September 1593. The route between them is not. The line stays solid where the record is and dashed where it is not, while the sail travels through both.',
+ stage:`<svg viewBox="0 0 640 190" id="voy" width="640" style="width:100%"><g class="gl"><g class="g">
+   <path id="voyroute" d="M70 120C150 30 250 170 340 100S520 40 570 110" class="dash ft"/>
+   <path id="voysolid" d="M70 120C150 30 250 170 340 100S520 40 570 110" pathLength="100" style="stroke-dasharray:9 82 9 0"/>
+   <circle cx="70" cy="120" r="9"/><circle cx="70" cy="120" r="3" class="f m"/>
+   <circle cx="570" cy="110" r="9"/><circle cx="570" cy="110" r="3" class="f"/>
+   <g id="voyboat"><path d="M-9 4H9L7 8H-7Z" class="fs"/><path d="M0 4V-14"/><path d="M-6 -12H6C6.6 -8 6.6 -4 6 0H-6C-5.4 -4 -5.4 -8 -6 -12Z" class="th"/></g>
+   <path id="voywake" d="" class="th ft"/></g></g>
+   <text x="70" y="152" text-anchor="middle" font-size="15" style="font-family:var(--serif);font-weight:600;fill:var(--g-ink)">Cuan Mó</text>
+   <text x="70" y="170" text-anchor="middle" font-size="12" style="fill:var(--g-soft)">Clew Bay</text>
+   <text x="570" y="142" text-anchor="middle" font-size="15" style="font-family:var(--serif);font-weight:600;fill:var(--g-ink)">Greenwich</text>
+   <text x="570" y="160" text-anchor="middle" font-size="12" style="fill:var(--g-soft)">September 1593</text>
+   <text x="330" y="160" text-anchor="middle" font-size="12" style="fill:var(--g-faint);font-style:italic">route not recorded</text></svg>`,
+ controls:`<button class="btn" id="voygo">Sail</button>`});
+
+/* M7 — loaders */
+STUDIES.push({id:7,ga:'Ag lódáil',en:'Four ways to wait',
+ desc:'Loading marks from the same material: a tide filling a ring, stepping stones, strokes being cut, and one notch travelling round the fáinne.',
+ stage:`<div class="loaders">
+  <figure><svg viewBox="0 0 24 24" class="gl"><defs><clipPath id="ldclip"><circle cx="12" cy="12" r="8.2"/></clipPath></defs><g class="g"><circle cx="12" cy="12" r="9"/><g clip-path="url(#ldclip)"><g class="ld-tide"><path class="ld-wave f m" d="M0 13q3 -2 6 0t6 0t6 0t6 0t6 0t6 0t6 0V30H0Z"/></g></g></g></svg><figcaption>Taoide</figcaption></figure>
+  <figure><svg viewBox="0 0 24 24" class="gl"><g class="g">${E(5,17,3,1.4,'f ld-stone')}${E(12,12.6,2.6,1.2,'f ld-stone" style="animation-delay:.25s')}${E(18.6,8.4,2.2,1,'f ld-stone" style="animation-delay:.5s')}</g></svg><figcaption>Clocha</figcaption></figure>
+  <figure><svg viewBox="0 0 24 24" class="gl"><g class="g"><path d="M3 12H21" class="th ft"/>${[5,8,11,14,17].map((x,i)=>`<path d="M${x} 12V${i<2?17:i<4?7:16}" pathLength="1" class="ld-ogh" style="animation-delay:${i*.35}s"/>`).join('')}</g></svg><figcaption>Ogham</figcaption></figure>
+  <figure><svg viewBox="0 0 24 24" class="gl"><g class="g"><circle cx="12" cy="12" r="8" class="th ft"/><g class="ld-spin"><path d="${arcD(12,12,8,-20,40)}" class="gd"/></g></g></svg><figcaption>Fáinne</figcaption></figure>
+ </div>`});
+
+/* M8 — listen */
+STUDIES.push({id:8,ga:'Éist',en:'Listening as water',
+ desc:'Press play. Rings spread as if a stone fell into still water, and the word draws its own shoreline as it sounds. Silent prototype.',
+ stage:`<svg viewBox="0 0 300 232" id="lis" width="300"><g class="gl"><g class="g">
+   <g id="lisrings"></g>
+   <path id="lisshore" d="" class="m"/><path d="M40 170H260" class="th ft"/>
+   <g id="lisbtn" style="cursor:pointer"><circle cx="150" cy="84" r="30" class="th"/><path d="M142 72L162 84L142 96Z" class="f m"/></g></g></g>
+   <text x="150" y="200" text-anchor="middle" font-size="19" style="font-family:var(--serif);font-weight:600;fill:var(--g-ink)">caisleán</text>
+   <text x="150" y="216" text-anchor="middle" font-size="11.5" style="fill:var(--g-soft)">kash-lawn</text></svg>`,
+ controls:`<button class="btn small" id="lisgo">Play</button>`});
+
+/* M9 — chalk to carve */
+STUDIES.push({id:9,ga:'Cailc go greanadh',en:'Draft, then commit',
+ desc:'An answer you have built but not checked sits in chalk. Checking cuts it in. The same word, two states of certainty.',
+ stage:`<svg viewBox="0 0 320 150" id="cc" width="320" style="width:100%;max-width:380px"><g style="color:var(--g-ink)">
+   <text id="ccchalk" x="160" y="92" text-anchor="middle" font-size="58" style="font-family:var(--serif);font-weight:600;fill:currentColor;filter:url(#chalk3)">caisleán</text>
+   <text id="cccarve" x="160" y="92" text-anchor="middle" font-size="58" style="font-family:var(--serif);font-weight:600;fill:var(--g-groove);filter:url(#carve3);opacity:0">caisleán</text></g>
+   <path d="M40 116H280" style="stroke:var(--g-line);stroke-dasharray:3 4"/></svg>`,
+ controls:`<button class="btn" id="ccgo">Check</button><span class="readout" id="ccread">Draft</span>`});
+
+/* M10 — reconstruction hatch */
+STUDIES.push({id:10,ga:'Atógáil',en:'Showing what was rebuilt',
+ desc:'A torn record. Asking for the reconstruction hatches in the missing corner, so rebuilt material never looks like surviving material. It leaves the same way.',
+ stage:`<svg viewBox="0 0 300 200" id="rc" width="300"><defs><clipPath id="rcclip"><rect id="rcrect" x="150" y="80" width="0" height="120"/></clipPath></defs><g class="gl"><g class="g">
+   <path d="M60 20H240V110L214 118L196 140L170 146L160 180H60Z" class="th" style="fill:var(--g-cell)"/>
+   ${[44,60,76,92,108,124,140,156].map((y,i)=>`<path d="M78 ${y}H${[222,216,224,210,200,170,150,140][i]}" class="th ft"/>`).join('')}
+   <path d="M240 110V180H160L170 146L196 140L214 118Z" class="th ft dash"/>
+   <g clip-path="url(#rcclip)"><path d="M240 110V180H160L170 146L196 140L214 118Z" style="fill:url(#hatch);color:var(--g-lichen);stroke:none"/>
+   ${[124,140,156].map((y,i)=>`<path d="M${[214,196,172][i]} ${y}H${[226,224,222][i]}" class="th l dash"/>`).join('')}</g></g></g></svg>`,
+ controls:`<button class="btn small" id="rcgo">Show reconstruction</button><span class="readout" id="rcread">Surviving text only</span>`});
+
+/* M11 — Mayo arrival */
+STUDIES.push({id:11,ga:'Teacht go Maigh Eo',en:'Arriving in a county',
+ desc:'Tap through the three atlas states. Arrival sends contour lines out from Rockfleet, clipped to the county. Each state has its own mark as well as its colour.',
+ stage:`<svg viewBox="0 0 200 200" id="my" width="240"><defs><clipPath id="myclip"><path d="${'__MAYO__'}"/></clipPath></defs>
+   <path id="mypath" d="__MAYO__" style="fill:var(--a-white);stroke:var(--g-ink);stroke-width:.8;transition:fill .6s"/>
+   <g clip-path="url(#myclip)" id="myrings"></g><g id="mymark" class="gl"><g class="g"></g></g></svg>`,
+ controls:`<button class="btn small" id="mygo">Next state</button><span class="readout" id="myread"><b>Waiting</b></span>`});
+
+/* M12 — island atlas */
+STUDIES.push({id:12,ga:'An t-oileán',en:'The island as progress',wide:true,
+ desc:'Tap a county to move it through waiting, in play and carried. The four launch counties start in play. Colour always travels with a shape: a dot for in play, a ring for carried.',
+ stage:`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:16px;align-items:center;width:100%;padding:14px"><svg viewBox="0 0 240 240" id="isl" style="width:100%;max-width:420px;justify-self:center"></svg>
+   <div style="display:grid;gap:12px"><div class="legend" style="flex-direction:column;gap:8px">
+     <span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" style="fill:var(--a-white);stroke:var(--g-ink);stroke-width:1"/></svg>Waiting</span>
+     <span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" style="fill:var(--a-green)"/><circle cx="12" cy="12" r="2.6" style="fill:var(--a-white)"/></svg>In play</span>
+     <span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" style="fill:var(--a-gold)"/><circle cx="12" cy="12" r="4" style="fill:none;stroke:var(--a-white);stroke-width:1.6"/></svg>Carried</span></div>
+     <p class="readout" id="islread"></p></div></div>`});
+
+/* M13 — year wheel */
+STUDIES.push({id:13,ga:'Roth na bliana',en:'The year as a ring',
+ desc:'Today sits on the ring with the four quarter days. Choose one and the marker walks the ring to it. A calendar ritual without a streak.',
+ stage:`<svg viewBox="0 0 240 240" id="yw" width="240"></svg>`,
+ controls:`<div class="seg" id="ywseg"><button data-v="now" aria-pressed="true">Inniu</button><button data-v="0">Imbolc</button><button data-v="1">Bealtaine</button><button data-v="2">Lúnasa</button><button data-v="3">Samhain</button></div><span class="readout" id="ywread"></span>`});
+
+/* M14 — half door */
+STUDIES.push({id:14,ga:'An leathdhoras',en:'Beginning a county',
+ desc:'The top of the half-door swings open onto the Atlantic. A possible transition from the island into a county opening. Reduce Motion turns it into a crossfade.',
+ stage:`<div class="door" id="door"><div class="sky"></div><div class="sun"></div><div class="leaf bot"><span class="latch"></span></div><div class="leaf top"></div></div>`,
+ controls:`<button class="btn" id="doorgo">Begin in Mayo</button>`});
+
+function renderStudies(){
+  $('#studies').innerHTML=STUDIES.map(study).join('').replaceAll('__MAYO__',SHAPES.mayo);
+  $$('#studies [data-pick]').forEach(b=>b.addEventListener('click',()=>togglePick(b.dataset.pick)));
+}
+
+/* ---- M1 behaviour ---- */
+function initR20(){
+  const ticks=$('#r20ticks'),ring=$('#r20ring');let n=0,busy=false;
+  const tickEls=[];
+  for(let i=0;i<20;i++){const a=i*18+9;const [x0,y0]=pol(260,130,60,a),[x1,y1]=pol(260,130,82,a);
+    const guide=document.createElementNS(NS,'path');guide.setAttribute('d',`M${x0} ${y0}L${x1} ${y1}`);guide.setAttribute('class','th ft dash');ticks.appendChild(guide);
+    const t=document.createElementNS(NS,'path');t.setAttribute('d',`M${x0} ${y0}L${x1} ${y1}`);t.setAttribute('class','gd');t.style.opacity=0;ticks.appendChild(t);tickEls.push([t,guide,x1,y1,a]);}
+  const read=()=>{$('#r20read').innerHTML=n<20?`<b>${n}</b> of 20 carried`:`<b>Maigh Eo</b> · all twenty carried`;};
+  async function carry(fast){
+    if(n>=20||busy)return; busy=true; const [w,en]=WORDS[n];const [t,guide,x,y,a]=tickEls[n];
+    const fly=document.createElementNS(NS,'text');fly.textContent=w;fly.setAttribute('x',260);fly.setAttribute('y',130);fly.setAttribute('text-anchor','middle');fly.setAttribute('font-size','18');fly.style.cssText='font-family:var(--serif);font-weight:600;fill:var(--g-gold)';
+    $('#r20fly').appendChild(fly);
+    if(!reduced()&&!fast){await fly.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${x-260}px,${y-130}px) scale(.3)`,opacity:.2}],{duration:620,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).finished;}
+    fly.remove(); guide.style.opacity=0; t.style.opacity=1;
+    if(!fast) {drawIn(t,260).then(()=>pop(t,1.25));}
+    $('#r20word').textContent=w; $('#r20gloss').textContent=en; n++; read();
+    if(n===20){await wait(fast?0:350);
+      if(reduced()){ring.style.strokeDasharray='360 0';ring.style.strokeDashoffset=0;}
+      else await ring.animate([{strokeDasharray:'344 16',strokeDashoffset:-8},{strokeDasharray:'360 0',strokeDashoffset:0}],{duration:900,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished;
+      ring.style.strokeDasharray='360 0';ring.style.strokeDashoffset=0;
+      $('#r20g').parentNode.style.color='var(--g-gold)';$('#r20word').textContent='Maigh Eo';$('#r20gloss').textContent='all 20 carried';}
+    busy=false;}
+  $('#r20add').onclick=()=>carry(false);
+  $('#r20all').onclick=async()=>{while(n<20){await carry(true);await wait(40);}};
+  $('#r20reset').onclick=()=>{n=0;tickEls.forEach(([t,g])=>{t.style.opacity=0;g.style.opacity=1;t.getAnimations().forEach(a=>a.cancel());});ring.getAnimations().forEach(a=>a.cancel());ring.style.strokeDasharray='344 16';ring.style.strokeDashoffset=-8;$('#r20g').parentNode.style.color='var(--g-ink)';$('#r20word').textContent='';$('#r20gloss').textContent='';read();};
+  read(); carry(true).then(()=>carry(true)).then(()=>carry(true)).then(()=>carry(true)).then(()=>carry(true)).then(()=>carry(true));
+}
+
+/* ---- M2 behaviour ---- */
+function initFada(){
+  const tick=`<svg viewBox="0 0 24 24" class="gl"><g class="g"><path d="M5.8 12.6L9.6 16.8" class="m tkA"/><path d="M9 16.3L17.8 5Q19.4 4.3 19.3 6.3L10.3 17.5Q9.3 18 9 16.3Z" class="f m tkB"/></g></svg>`;
+  const cross=`<svg viewBox="0 0 24 24" class="gl"><g class="g"><path d="M7 7L17 17" class="r"/><path d="M17 7L7 17" class="r"/></g></svg>`;
+  $$('#ftiles .tile').forEach(b=>b.addEventListener('click',()=>{
+    $$('#ftiles .tile').forEach(x=>{x.classList.remove('ok','no');x.querySelector('svg')?.remove();});
+    const ok=b.dataset.w==='castle';b.classList.add(ok?'ok':'no');b.insertAdjacentHTML('beforeend',ok?tick:cross);
+    const s=b.querySelector('svg');
+    if(ok){const a=s.querySelector('.tkA'),f=s.querySelector('.tkB');drawIn(a,140);
+      if(!reduced()){f.style.clipPath='inset(0 100% 0 0)';f.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:260,delay:130,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'});}
+      $('#fverdict').innerHTML=`${tick.replace('class="gl"','class="gl" style="width:22px;height:22px;flex:none"')}<span><b>Correct.</b> <span class="serifword">Caisleán</span> means castle. Your first Irish word belongs to this shore.</span>`;}
+    else{$$('path',s).forEach((p,i)=>drawIn(p,160,i*90));$('#fverdict').innerHTML=`<span style="color:var(--g-rust);font-weight:600;flex:none">Not quite.</span><span>That is ${b.dataset.w==='ship'?'<span class="serifword">long</span>':'<span class="serifword">cósta</span>'}. Try again.</span>`;}
+  }));
+}
+
+/* ---- M3 behaviour ---- */
+function initMut(){
+  let mode='seimhiu',idx=0,playing=false;
+  const stage=$('#mut');
+  function base(){const [trig,init,rest,ins,g1]=MUT[mode][idx];
+    stage.innerHTML=`<span class="trig" style="opacity:0">${trig}&nbsp;</span><span class="pre"></span><span class="init">${init}</span><span class="ins" style="max-width:0;opacity:0">${mode==='seimhiu'?ins:''}</span><span class="rest">${rest}</span><span class="ponc"></span>`;
+    if(mode==='uru'){stage.querySelector('.pre').className='ins pre';stage.querySelector('.pre').textContent=ins;stage.querySelector('.pre').style.cssText='max-width:0;opacity:0';}
+    $('#mutgloss').textContent=g1;}
+  async function play(){
+    if(playing)return;playing=true;base();const [trig,init,rest,ins,g1,g2]=MUT[mode][idx];
+    const tr=stage.querySelector('.trig'),ini=stage.querySelector('.init'),ponc=stage.querySelector('.ponc');
+    await wait(250);
+    if(reduced()){tr.style.opacity=1;} else await tr.animate([{opacity:0,transform:'translateX(-8px)'},{opacity:1,transform:'none'}],{duration:350,fill:'forwards'}).finished; tr.style.opacity=1;
+    const sr=stage.getBoundingClientRect();
+    if(mode==='seimhiu'){
+      const ir=ini.getBoundingClientRect();const px=ir.left-sr.left+ir.width/2-ponc.offsetWidth/2,py=ir.top-sr.top-ponc.offsetHeight*.2;
+      ponc.style.left=px+'px';ponc.style.top=py+'px';
+      if(!reduced()) await ponc.animate([{opacity:0,transform:'translateY(-18px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'}).finished; ponc.style.opacity=1;
+      $('#mutgloss').textContent='The old spelling: a dot over the letter';
+      await wait(900);
+      const h=stage.querySelector('.ins');h.style.maxWidth='1em';h.style.opacity=0;const hr=h.getBoundingClientRect();
+      const tx=hr.left-sr.left+hr.width/2-ponc.offsetWidth/2-px, ty=hr.top-sr.top+hr.height*.55-py;
+      h.style.maxWidth='0';
+      if(!reduced()){h.animate([{maxWidth:'0'},{maxWidth:'1em'}],{duration:420,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'});
+        await ponc.animate([{transform:'none',opacity:1},{transform:`translate(${tx}px,${ty}px) scale(.6)`,opacity:0}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished;}
+      ponc.style.opacity=0;h.style.maxWidth='1em';
+      if(!reduced()) h.animate([{opacity:0},{opacity:1}],{duration:260,fill:'forwards'}); h.style.opacity=1;
+    }else{
+      const m=stage.querySelector('.pre');
+      if(!reduced()){m.animate([{maxWidth:'0',opacity:0,transform:'translateX(-10px)'},{maxWidth:'1em',opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'});await wait(380);}
+      m.style.maxWidth='1em';m.style.opacity=1;ini.classList.add('silent');ini.style.transition='color .5s';
+    }
+    $('#mutgloss').textContent=g2+(mode==='uru'?`. The ${init} is written but not heard.`:'');playing=false;}
+  $('#mutmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#mutmode button').forEach(x=>x.setAttribute('aria-pressed',x===b));mode=b.dataset.v;base();play();};
+  $('#mutword').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#mutword button').forEach(x=>x.setAttribute('aria-pressed',x===b));idx=+b.dataset.v;base();play();};
+  $('#mutplay').onclick=play; base(); setTimeout(play,600);
+}
+
+/* ---- M4 behaviour ---- */
+function stonePath(cx,cy,rx,ry,seed){let s='';const n=9;let r=seed;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};
+  const pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;const k=.88+rnd()*.2;pts.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k*(Math.sin(a)>0?.92:1)]);}
+  s=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;s+=`Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;}
+  return s+'Z';}
+const CARN=[[62,177,22,13],[106,178,21,12],[150,177,22,13],[194,178,20,12],[84,154,20,11.5],[128,153,21,11.5],[172,155,19,11],[106,131,18,10.5],[150,131,18,10.5],[128,109,15,9.5]];
+function initCarn(){let n=0;const g=$('#carnstones');
+  async function add(){if(n>=CARN.length){toast('The cairn is full. Clear it to start again.');return;}
+    const [cx,cy,rx,ry]=CARN[n];const p=document.createElementNS(NS,'path');p.setAttribute('d',stonePath(cx,cy,rx,ry,n*7+3));p.setAttribute('class',n===CARN.length-1?'fs gd':'');p.style.fill=n===CARN.length-1?'':'var(--g-cell)';g.appendChild(p);
+    $('#carnword').textContent=WORDS[n][0];const idx=n;n++;
+    if(reduced())return;
+    await p.animate([{transform:`translateY(${-cy-10}px)`,easing:'cubic-bezier(.55,0,1,.45)'},{transform:'translateY(0)',offset:.72,easing:'cubic-bezier(0,.5,.5,1)'},{transform:'translateY(-3px)',offset:.86,easing:'cubic-bezier(.5,0,1,.5)'},{transform:'translateY(0)'}],{duration:620});
+    for(const s of [-1,1]){const d=document.createElementNS(NS,'circle');d.setAttribute('cx',cx+s*rx*.8);d.setAttribute('cy',cy+ry*.7);d.setAttribute('r',1.4);d.setAttribute('class','f ft');g.appendChild(d);
+      d.animate([{transform:'translate(0,0)',opacity:.9},{transform:`translate(${s*12}px,-5px)`,opacity:0}],{duration:420,easing:'ease-out'}).finished.then(()=>d.remove());}}
+  $('#carnadd').onclick=add;$('#carnreset').onclick=()=>{g.innerHTML='';n=0;$('#carnword').textContent='';};
+  (async()=>{for(let i=0;i<4;i++){await add();}})();
+}
+
+/* ---- M5 behaviour ---- */
+const OG={b:[1,'B'],l:[2,'B'],f:[3,'B'],v:[3,'B'],w:[3,'B'],s:[4,'B'],n:[5,'B'],h:[1,'H'],d:[2,'H'],t:[3,'H'],c:[4,'H'],k:[4,'H'],q:[5,'H'],m:[1,'M'],g:[2,'M'],z:[4,'M'],r:[5,'M'],a:[1,'V'],o:[2,'V'],u:[3,'V'],e:[4,'V'],i:[5,'V'],y:[5,'V'],j:[5,'V'],p:[1,'B'],x:[4,'H']};
+function initOgham(){const svg=$('#ogsvg');let run=0;
+  async function carve(){const my=++run;const raw=$('#ogname').value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+    const letters=[];for(let i=0;i<raw.length;i++){if(raw[i]==='n'&&raw[i+1]==='g'){letters.push(['NG',3,'M']);i++;continue;}const o=OG[raw[i]];if(o)letters.push([raw[i].toUpperCase(),...o]);}
+    const gap=7,lg=16;let x=24;const plan=[];
+    for(const [ch,n,g] of letters){const xs=[];for(let k=0;k<n;k++){xs.push(x);x+=gap;}plan.push([ch,n,g,xs]);x+=lg-gap;}
+    const W=Math.max(x+14,200);svg.setAttribute('viewBox',`0 0 ${W} 130`);
+    let s=`<g class="gl"><g class="g"><path id="ogstem" d="M10 62H${W-10}" class="th" style="stroke:var(--g-soft)"/><g id="ogchalk" style="filter:url(#chalk3)"></g><g id="ogcut" style="filter:url(#carve3);color:var(--g-groove)"></g></g></g><g id="oglab"></g>`;svg.innerHTML=s;
+    const mk=(g,xx)=>g==='B'?`M${xx} 62V88`:g==='H'?`M${xx} 36V62`:g==='M'?`M${xx-7} 86L${xx+7} 38`:`M${xx} 55V69`;
+    await drawIn($('#ogstem'),reduced()?0:500);
+    const chalk=$('#ogchalk'),cut=$('#ogcut'),lab=$('#oglab');
+    for(const [ch,n,g,xs] of plan){for(const xx of xs){const p=document.createElementNS(NS,'path');p.setAttribute('d',mk(g,xx));p.setAttribute('class','th');p.style.color='var(--g-soft)';chalk.appendChild(p);}
+      const t=document.createElementNS(NS,'text');t.textContent=ch;t.setAttribute('x',(xs[0]+xs[xs.length-1])/2);t.setAttribute('y',116);t.setAttribute('text-anchor','middle');t.setAttribute('font-size','11');t.style.cssText='font-family:var(--mono);fill:var(--g-faint)';lab.appendChild(t);}
+    if(!reduced())await chalk.animate([{opacity:0},{opacity:1}],{duration:400,fill:'forwards'}).finished;
+    await wait(300);
+    for(const [ch,n,g,xs] of plan){for(const xx of xs){if(my!==run)return;const p=document.createElementNS(NS,'path');p.setAttribute('d',mk(g,xx));p.setAttribute('class','tk');cut.appendChild(p);
+      if(!reduced()){await drawIn(p,110,0,'ease-in');pop(p,1.12);await wait(40);}}await wait(110);}
+    if(!reduced())chalk.animate([{opacity:1},{opacity:.25}],{duration:600,fill:'forwards'});else chalk.style.opacity=.25;}
+  $('#ogplay').onclick=carve;$('#ogname').addEventListener('keydown',e=>{if(e.key==='Enter')carve();});carve();
+}
+
+/* ---- M6 behaviour ---- */
+function initVoy(){const route=$('#voyroute'),boat=$('#voyboat'),wake=$('#voywake');const len=route.getTotalLength();
+  const place=t=>{const p=route.getPointAtLength(t*len),q=route.getPointAtLength(Math.min(len,t*len+1));const ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;boat.setAttribute('transform',`translate(${p.x} ${p.y-4}) rotate(${ang*.35})`);
+    let d='';for(let k=0;k<=12;k++){const s=Math.max(0,t*len-k*5);const w=route.getPointAtLength(s);d+=(k?'L':'M')+w.x.toFixed(1)+' '+(w.y+4+Math.sin(k*1.4)*1.2).toFixed(1);}wake.setAttribute('d',t>0.01?d:'');};
+  place(0);let raf;
+  $('#voygo').onclick=()=>{cancelAnimationFrame(raf);if(reduced()){place(1);return;}const t0=performance.now(),D=5200;
+    const step=now=>{let t=Math.min(1,(now-t0)/D);const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;place(e);if(t<1)raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);};
+}
+
+/* ---- M8 behaviour ---- */
+function initListen(){const rings=$('#lisrings'),shore=$('#lisshore');
+  const env=[0,.1,.35,.7,.55,.3,.62,.95,1,.82,.6,.72,.5,.28,.12,0];
+  let d='M40 170';env.forEach((v,i)=>{const x=40+i*(220/(env.length-1));const y=170-v*46;d+=`L${x.toFixed(1)} ${y.toFixed(1)}`;});
+  shore.setAttribute('d',d.replace(/L/g,' L'));shore.style.strokeLinejoin='round';
+  async function go(){rings.innerHTML='';
+    for(let i=0;i<3;i++){const e=document.createElementNS(NS,'ellipse');e.setAttribute('cx',150);e.setAttribute('cy',84);e.setAttribute('rx',30);e.setAttribute('ry',30);e.setAttribute('class','th m');rings.appendChild(e);
+      if(!reduced())e.animate([{rx:30,ry:30,opacity:.8},{rx:140,ry:58,opacity:0}],{duration:1600,delay:i*260,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'});else e.style.opacity=0;}
+    drawIn(shore,1300,120,'linear');}
+  $('#lisgo').onclick=go;$('#lisbtn').addEventListener('click',go);drawIn(shore,0);
+}
+
+/* ---- M9 behaviour ---- */
+function initCC(){let carved=false;const a=$('#ccchalk'),b=$('#cccarve');
+  $('#ccgo').onclick=()=>{carved=!carved;$('#ccgo').textContent=carved?'Erase':'Check';$('#ccread').textContent=carved?'Checked and carved':'Draft';
+    if(reduced()){a.style.opacity=carved?0:1;b.style.opacity=carved?1:0;return;}
+    if(carved){a.animate([{opacity:1},{opacity:0}],{duration:380,fill:'forwards'});b.style.transformBox='fill-box';b.style.transformOrigin='center';
+      b.animate([{opacity:0,transform:'scale(1.025)'},{opacity:1,transform:'scale(.99)',offset:.7},{opacity:1,transform:'scale(1)'}],{duration:460,easing:'ease-out',fill:'forwards'});}
+    else{a.animate([{opacity:0},{opacity:1}],{duration:300,fill:'forwards'});b.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});}};
+}
+
+/* ---- M10 behaviour ---- */
+function initRC(){let on=false;const r=$('#rcrect');
+  $('#rcgo').onclick=()=>{on=!on;$('#rcgo').textContent=on?'Hide reconstruction':'Show reconstruction';$('#rcread').innerHTML=on?'<b style="color:var(--g-lichen)">Reconstructed</b> · hatched':'Surviving text only';
+    if(reduced()){r.setAttribute('width',on?100:0);return;}
+    const from=+r.getAttribute('width'),to=on?100:0,t0=performance.now();const step=n=>{const t=Math.min(1,(n-t0)/700),e=1-Math.pow(1-t,3);r.setAttribute('width',from+(to-from)*e);if(t<1)requestAnimationFrame(step);};requestAnimationFrame(step);};
+}
+
+/* ---- M11 behaviour ---- */
+function initMayo(){let st=0;const [px,py]=SHAPES.rockfleet;const path=$('#mypath'),rings=$('#myrings'),mark=$('#mymark .g');
+  const states=[['Waiting','var(--a-white)'],['In play','var(--a-green)'],['Carried','var(--a-gold)']];
+  function set(){const [n,c]=states[st];path.style.fill=c;$('#myread').innerHTML=`<b>${n}</b>${st===1?' · Rockfleet is where the story begins':st===2?' · twenty words carried':''}`;
+    mark.innerHTML=st===1?`<circle cx="${px}" cy="${py}" r="4.5" style="fill:var(--a-white);stroke:var(--g-ink);stroke-width:1"/>`:st===2?`<circle cx="${px}" cy="${py}" r="9" style="fill:none;stroke:var(--a-white);stroke-width:3"/><circle cx="${px}" cy="${py}" r="9" style="fill:none;stroke:var(--g-ink);stroke-width:.6"/>`:'';
+    if(mark.firstChild)pop(mark.firstChild,1.6);
+    if(st===1&&!reduced()){rings.innerHTML='';for(let i=0;i<4;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',px);c.setAttribute('cy',py);c.setAttribute('r',6);c.style.cssText='fill:none;stroke:var(--a-white);stroke-width:1.2';rings.appendChild(c);
+      const endR=26+i*22;c.animate([{r:6,opacity:0},{r:endR*.4,opacity:.9,offset:.25},{r:endR,opacity:.55}],{duration:1500,delay:i*180,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'});}}
+    else if(st===1){rings.innerHTML=[26,48,70,92].map(r=>`<circle cx="${px}" cy="${py}" r="${r}" style="fill:none;stroke:var(--a-white);stroke-width:1.2;opacity:.55"/>`).join('');}
+    else rings.innerHTML='';}
+  $('#mygo').onclick=()=>{st=(st+1)%3;set();};set();
+}
+
+/* ---- M12 behaviour ---- */
+function initIsland(){const svg=$('#isl');const st={};const launch=['Mayo','Dublin','Meath','Offaly'];
+  const names=Object.keys(SHAPES.counties240);names.forEach(n=>st[n]=launch.includes(n)?1:0);st.Mayo=2;
+  svg.innerHTML=names.map(n=>`<g class="cty" data-n="${n}" style="cursor:pointer" tabindex="0" role="button" aria-label="${n}"><title>${n}</title><path d="${SHAPES.counties240[n]}" style="stroke:var(--g-ink);stroke-width:.45;stroke-linejoin:round;transition:fill .5s"/></g>`).join('')+'<g id="islmarks"></g>';
+  const cols=['var(--a-white)','var(--a-green)','var(--a-gold)'];
+  function paint(n,animate){const g=svg.querySelector(`[data-n="${n}"]`);g.querySelector('path').style.fill=cols[st[n]];g.setAttribute('aria-label',`${n}, ${['waiting','in play','carried'][st[n]]}`);
+    const old=svg.querySelector(`#m-${n}`);old&&old.remove();if(!st[n])return;const b=g.getBBox();let cx=b.x+b.width/2,cy=b.y+b.height/2;
+    if(n==='Mayo'){cx=b.x+b.width*.62;cy=b.y+b.height*.55;} if(n==='Galway'){cx=b.x+b.width*.6;}
+    const m=document.createElementNS(NS,'g');m.id='m-'+n;m.innerHTML=st[n]===1?`<circle cx="${cx}" cy="${cy}" r="2.4" style="fill:var(--a-white);stroke:var(--g-ink);stroke-width:.4"/>`:`<circle cx="${cx}" cy="${cy}" r="3.6" style="fill:none;stroke:var(--a-white);stroke-width:1.4"/>`;
+    m.style.pointerEvents='none';$('#islmarks').appendChild(m);if(animate)pop(m,1.8);}
+  function read(){const c=[0,0,0];names.forEach(n=>c[st[n]]++);$('#islread').innerHTML=`<b>${c[2]}</b> carried · <b>${c[1]}</b> in play · <b>${c[0]}</b> waiting`;}
+  names.forEach(n=>paint(n,false));read();
+  const act=g=>{const n=g.dataset.n;st[n]=(st[n]+1)%3;paint(n,true);read();};
+  svg.addEventListener('click',e=>{const g=e.target.closest('.cty');if(g)act(g);});
+  svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.cty')){e.preventDefault();act(e.target.closest('.cty'));}});
+}
+
+/* ---- M13 behaviour ---- */
+function initYear(){const svg=$('#yw');const y=new Date().getFullYear();const doy=d=>(d-new Date(y,0,1))/864e5;
+  const F=[['Imbolc','1 February',new Date(y,1,1)],['Bealtaine','1 May',new Date(y,4,1)],['Lúnasa','1 August',new Date(y,7,1)],['Samhain','1 November',new Date(y,10,1)]];
+  const ang=d=>doy(d)/365*360;const today=new Date();let cur=ang(today);
+  let s=`<g class="gl"><g class="g"><circle cx="120" cy="120" r="80" class="th"/>`;
+  for(let m=0;m<12;m++){s+=radial(120,120,80,84,m/12*360,'th ft');}
+  F.forEach(([n,,d])=>{s+=radial(120,120,72,90,ang(d));});
+  s+=`<g id="ywdot"><circle r="7" class="f gd"/></g></g></g>`;
+  F.forEach(([n,,d])=>{const [x,yy]=pol(120,120,106,ang(d));s+=`<text x="${x}" y="${yy+4}" text-anchor="middle" font-size="12.5" style="font-family:var(--serif);font-weight:600;fill:var(--g-ink)">${n}</text>`;});
+  s+=`<text id="ywc1" x="120" y="118" text-anchor="middle" font-size="20" style="font-family:var(--serif);font-weight:600;fill:var(--g-ink)"></text><text id="ywc2" x="120" y="138" text-anchor="middle" font-size="11.5" style="fill:var(--g-soft)"></text>`;
+  svg.innerHTML=s;const dot=$('#ywdot');
+  const put=a=>{const [x,yy]=pol(120,120,80,a);dot.setAttribute('transform',`translate(${x} ${yy})`);};
+  const fmt=d=>d.toLocaleDateString('en-IE',{day:'numeric',month:'long'});
+  function show(v){let target,t1,t2;
+    if(v==='now'){target=ang(today);t1='Inniu';t2=fmt(today);const next=F.map(f=>[f,(f[2]-today)/864e5]).map(([f,d])=>[f,d<0?d+365:d]).sort((a,b)=>a[1]-b[1])[0];$('#ywread').innerHTML=`<b>${next[0][0]}</b> in ${Math.ceil(next[1])} days`;}
+    else{const f=F[+v];target=ang(f[2]);t1=f[0];t2=f[1];let d=Math.ceil((f[2]-today)/864e5);if(d<0)d+=365;$('#ywread').innerHTML=`<b>${f[0]}</b> · ${f[1]} · in ${d} days`;}
+    $('#ywc1').textContent=t1;$('#ywc2').textContent=t2;
+    if(reduced()){cur=target;put(cur);return;}
+    let from=cur,delta=((target-from)%360+360)%360;const t0=performance.now(),D=500+delta*4;
+    const step=n=>{const t=Math.min(1,(n-t0)/D),e=1-Math.pow(1-t,3);cur=(from+delta*e)%360;put(cur);if(t<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+  put(cur);show('now');
+  $('#ywseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#ywseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(b.dataset.v);};
+}
+
+/* ---- M14 behaviour ---- */
+function initDoor(){$('#doorgo').onclick=()=>{const d=$('#door');d.classList.toggle('open');$('#doorgo').textContent=d.classList.contains('open')?'Close':'Begin in Mayo';};}
+
+/* ---------- in context ---------- */
+const EVSETS={sigla:['F1','F5','F4'],survey:['E1','I3','E5']};
+let evset='sigla';
+function renderCtx(){
+  const e=EVSETS[evset].map(id=>ALL[id]);
+  const eb=(g,label)=>`<button class="ev" aria-label="${label}. Swap evidence set">${glyphSVG(g)}</button>`;
+  $('#ctx').innerHTML=`
+   <div class="phone"><span class="lbl">Maigh Eo · 1593</span><h4>What survives</h4>
+     <p class="serifword">In July 1593 the English court sent her written questions, and her answers survive.${eb(e[0],'Recorded source')} That she refused to bow to the queen is told in later tradition.${eb(e[1],'Tradition')} The route of her voyage is not recorded.${eb(e[2],'Not recorded')}</p>
+     <p style="font-size:12.5px;color:var(--g-soft)">Set: ${evset==='sigla'?'editors’ sigla':'survey marks'} · tap a mark to swap</p></div>
+   <div class="phone"><span class="lbl">Words you carry</span><h4>Maigh Eo</h4>
+     ${[['caisleán','castle','Rockfleet at the tide line',20],['farraige','sea','Clew Bay as a maritime world',12],['bean','woman','A woman recognised as a leader',5]].map(([w,g,a,n])=>`<div class="wrow">${glyphSVG({svg:n>=20?C(12,12,7.4,'tk gd'):notched(n)})}<div><div class="w">${w}</div><div class="g2">${g} · ${a}</div></div><span class="n">${n>=20?'held':n+'/20'}</span></div>`).join('')}
+     <div class="tabbar">${[['E9','Island'],['I4','Story'],['C6','Words'],['C2','Collection']].map(([id,l],i)=>`<div class="${i===2?'on':''}">${glyphSVG(ALL[id])}<span>${l}</span></div>`).join('')}</div></div>
+   <div class="phone"><span class="lbl">Exercise</span><h4>Which is caisleán?</h4>
+     <div style="display:flex;gap:14px;align-items:center">${glyphSVG(ALL.G1).replace('class="gl "','class="gl" style="width:56px;height:56px"')}<div style="display:grid;gap:4px"><span style="font-size:15px">Listen again</span><span style="font-size:12.5px;color:var(--g-soft);display:flex;gap:6px;align-items:center">${glyphSVG(ALL.G3).replace('class="gl "','class="gl" style="width:18px;height:18px"')} Slow</span></div></div>
+     <div style="display:flex;gap:10px;align-items:flex-start;font-size:14px">${glyphSVG(ALL.B2).replace('class="gl "','class="gl" style="width:22px;height:22px;flex:none"')}<span><b>Correct.</b> <span class="serifword">Caisleán</span> means castle.</span></div>
+     <div style="display:flex;gap:10px;align-items:center;font-size:13px;color:var(--g-soft)">${glyphSVG(ALL.I5).replace('class="gl "','class="gl" style="width:20px;height:20px"')} Return here tomorrow ·${glyphSVG(ALL.H4).replace('class="gl "','class="gl" style="width:20px;height:20px"')} Samhain soon</div></div>`;
+  $$('#ctx .ev').forEach(b=>b.onclick=()=>{evset=evset==='sigla'?'survey':'sigla';renderCtx();});
+  $$('#ctx .gl').forEach(s=>{if(!s.style.width){}});
+}
+
+/* ---------- rules ---------- */
+function oghamRule(word,w=600){const letters=[];const raw=word.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();for(const ch of raw){const o=OG[ch];if(o)letters.push(o);}
+  let len=letters.reduce((s,[n])=>s+n*4+6,0)-6;let x=w/2-len/2;let s=`M0 15H${w}`;let marks='';
+  for(const [n,g] of letters){for(let k=0;k<n;k++){marks+=g==='B'?`M${x} 15V22`:g==='H'?`M${x} 8V15`:g==='M'?`M${x-2} 22L${x+2} 8`:`M${x} 12V18`;x+=4;}x+=6;}
+  return P(s,'th ft')+P(marks,'th');}
+function renderRules(){
+  const R=[['Líne taoide','Tide rule',`M0 15H270C282 15 288 21 300 21C312 21 318 15 330 15H600`,''],
+    ['Clocha cora','Stepping-stone rule','',E(282,15,5,2.2,'f')+E(300,15,3.6,1.6,'f ft')+E(314,15,2.4,1.1,'f ft')+P('M0 15H262','th ft')+P('M334 15H600','th ft')],
+    ['Críoch','End, in ogham','',oghamRule('críoch')],
+    ['Fáinne deiridh','End mark','',P('M0 15H284','th ft')+C(300,15,8)+C(300,15,2.2,'f gd')+P('M316 15H600','th ft')],
+    ['Íor','Horizon rule','',P('M0 18H600','th')+A(300,18,8,270,90,'gd')+P('M290 22.5H310','th ft')+P('M295 26.5H305','th ft')],
+    ['Agus','Link rule','',P('M0 15H280','th ft')+P('M292 9H308Q302 16 297.5 24')+P('M320 15H600','th ft')]];
+  $('#rules').innerHTML=R.map(([ga,en,d,inner])=>`<div class="rule"><svg viewBox="0 0 600 30" preserveAspectRatio="xMidYMid meet" class="gl"><g class="g">${d?P(d,'th'):''}${inner}</g></svg><div class="lab2"><b>${ga}</b>${en}</div></div>`).join('');
+}
+
+/* ---------- app icons ---------- */
+function icon(bg,inner,{tex=true}={}){return `<svg viewBox="0 0 180 180" class="gl"><defs><clipPath id="sq${icon.n=(icon.n||0)+1}"><rect width="180" height="180" rx="40"/></clipPath></defs><g clip-path="url(#sq${icon.n})"><rect width="180" height="180" fill="${bg}"/>${inner}${tex?`<rect width="180" height="180" filter="url(#grain)" fill="#fff"/>`:''}</g><rect x=".5" y=".5" width="179" height="179" rx="39.5" fill="none" stroke="rgba(35,40,31,.14)"/></svg>`;}
+const GOLD='#C9A13F',GOLD2='#8E6B1C';
+const ICONS=[
+ ['Fáinne óir','Gold ring on slate, cleaned up from today’s icon',icon('#1B2320',`<circle cx="90" cy="90" r="50" fill="none" stroke="${GOLD2}" stroke-width="22"/><circle cx="90" cy="90" r="50" fill="none" stroke="${GOLD}" stroke-width="17"/><circle cx="90" cy="90" r="57" fill="none" stroke="#F3DC92" stroke-width="1.2" opacity=".6"/>`)],
+ ['Fáinne le fada','The ring left open, a fada in the gap',icon('#ECEDE7',`${P(arcD(90,96,52,22,338)).replace('class=""',`fill="none" stroke="#4C6647" stroke-width="15" stroke-linecap="round"`)}<path d="M80 36L96 20Q103 17 103 24L86 41Q80 43 80 36Z" fill="#4C6647"/>`)],
+ ['Clapsholas','A gold ring half-set in the Atlantic',icon('#111C22',`<rect y="104" width="180" height="76" fill="#0B1419"/><path d="${arcD(90,96,40,258,102)}" fill="none" stroke="${GOLD}" stroke-width="12"/><path d="M20 104H160" stroke="#F2F3EC" stroke-width="3"/><path d="M62 120H118M74 134H106M84 147H96" stroke="${GOLD}" stroke-width="4" stroke-linecap="round" opacity=".55"/>`)],
+ ['Flesc agus fáinne','An ogham stemline running through the ring',icon('#131714',`<circle cx="90" cy="90" r="46" fill="none" stroke="${GOLD}" stroke-width="12"/><path d="M90 22V158" stroke="#D9DCD1" stroke-width="5"/><path d="M90 60H116M90 74H116M90 88H116M64 112H90M64 126H90" stroke="#D9DCD1" stroke-width="5" stroke-linecap="butt"/>`)],
+ ['Carn','Three stones with a gold one on top',icon('#ECEDE7',`<g fill="#23281F"><path d="${stonePath(62,132,30,17,3)}"/><path d="${stonePath(118,133,30,16,11)}"/><path d="${stonePath(90,100,27,15,5)}"/></g><path d="${stonePath(90,72,17,11,8)}" fill="#B8860B"/>`)],
+ ['Agus','The scribal \u201cand\u201d in gold. Most people will read a 7',icon('#1B2320',`<path d="M50 52H132Q104 90 82 138" fill="none" stroke="${GOLD}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`)],
+ ['Éire sa bhfáinne','The island inside the ring',icon('#111C22',`<circle cx="90" cy="90" r="64" fill="none" stroke="${GOLD}" stroke-width="7"/><g transform="translate(40 40) scale(.5)"><path d="${SHAPES.island200}" fill="#F2F3EC"/></g>`)],
+ ['Leathdhoras','The half-door open onto gold light',icon('#ECEDE7',`<rect x="52" y="30" width="76" height="120" fill="#B8860B"/><rect x="52" y="90" width="76" height="60" fill="#23281F"/><path d="M52 30L30 38V96L52 90" fill="#5A6153"/><rect x="52" y="30" width="76" height="120" fill="none" stroke="#23281F" stroke-width="6"/><circle cx="116" cy="106" r="4" fill="#ECEDE7"/>`)],
+];
+function renderIcons(){$('#icons').innerHTML=ICONS.map(([n,en,svg],i)=>{pickLabel['I-'+i]=`${n} app icon`;return `<div class="icon"><div class="sm">${svg}${svg.replace('class="gl"','class="gl" style="width:40px;height:40px;filter:none"')}</div><span class="nm">${n}</span><span class="en">${en}</span><button class="pickbtn" data-pick="I-${i}">☆ Star</button></div>`}).join('');
+  $$('#icons [data-pick]').forEach(b=>b.addEventListener('click',()=>togglePick(b.dataset.pick)));}
+
+/* ---------- wordmarks ---------- */
+function renderMarks(){
+  const og=(()=>{const L=[[3,'H'],[3,'V'],[5,'M'],[1,'V'],[4,'B']];let x=150,s='';for(const [n,g] of L){for(let k=0;k<n;k++){s+=g==='B'?`M${x} 92V100`:g==='H'?`M${x} 84V92`:g==='M'?`M${x-2.5} 100L${x+2.5} 84`:`M${x} 89V95`;x+=5;}x+=7;}return {s,end:x};})();
+  const M=[
+   ['Ogham underline','TURAS in ogham beneath the name, cut on a stemline',`<svg viewBox="0 0 300 110"><text x="10" y="66" font-size="52" style="font-family:var(--serif);font-weight:600;fill:currentColor">An Turas</text><g class="gl"><g class="g"><path d="M140 92H${og.end+6}" class="th"/><path d="${og.s}" class="th"/></g></g></svg>`],
+   ['Fáinne and name','The open ring with its fada, set before the name',`<svg viewBox="0 0 300 110"><g class="gl" transform="translate(6 18) scale(3)"><g class="g">${ALL.A2.svg}</g></g><text x="88" y="70" font-size="42" style="font-family:var(--serif);font-weight:600;fill:currentColor">An Turas</text></svg>`],
+   ['Horizon stack','Two lines of type on a horizon, the ring half-set',`<svg viewBox="0 0 300 130"><text x="150" y="44" text-anchor="middle" font-size="22" style="font-family:var(--serif);font-style:italic;fill:currentColor">An</text><text x="150" y="92" text-anchor="middle" font-size="52" style="font-family:var(--serif);font-weight:600;fill:currentColor">Turas</text><g class="gl"><g class="g"><path d="M30 110H270" class="th"/><path d="${arcD(150,110,9,270,90)}" class="gd"/></g></g></svg>`]];
+  $('#marks').innerHTML=M.map(([n,en,svg],i)=>{pickLabel['W-'+i]=`${n} wordmark`;return `<div class="mark">${svg}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b class="serifword" style="font-size:16px">${n}</b><br><span class="en">${en}</span></span><button class="pickbtn" data-pick="W-${i}">☆ Star</button></div></div>`}).join('');
+  $$('#marks [data-pick]').forEach(b=>b.addEventListener('click',()=>togglePick(b.dataset.pick)));}
+
+/* ---------- boot ---------- */
+makeFilters();renderFamilies();renderStudies();renderCtx();renderRules();renderIcons();renderMarks();
+initR20();initFada();initMut();initCarn();initOgham();initVoy();initListen();initCC();initRC();initMayo();initIsland();initYear();initDoor();
+syncPicks();
+</script>
