@@ -153,6 +153,8 @@ struct CountyStoryExperienceView: View {
                         .padding(.bottom, 108)
                         .frame(maxWidth: .infinity)
                         .id(page.id)
+                        // Remove the previous text immediately so two pages never overlap.
+                        .transition(.asymmetric(insertion: .opacity, removal: .identity))
                     }
                     .scrollDismissesKeyboard(.interactively)
                     .onAppear { scrollToTaskStart(proxy, page: page) }
@@ -270,8 +272,8 @@ struct CountyStoryExperienceView: View {
 
     private func move(to page: CountyStoryPage, animated: Bool = true) {
         Haptics.tap()
-        if animated {
-            withAnimation(reduceMotion ? nil : Motion.settle) {
+        if animated && !reduceMotion {
+            withAnimation(.easeOut(duration: 0.18)) {
                 atlas.setActivePage(page.id, in: pack)
             }
         } else {

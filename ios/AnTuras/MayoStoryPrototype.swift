@@ -447,7 +447,7 @@ enum MayoEvidence: String, CaseIterable, Identifiable {
         case .place:
             return "Rockfleet Castle stands beside a sheltered inlet in Clew Bay. Its position helps explain how boats could reach a defended base. The walls alone cannot tell us who lived there on any given day."
         case .family:
-            return "The 1593 papers name members of Gráinne’s family. They help us trace relationships that mattered to her case, but they do not describe an ordinary day in her household."
+            return "Gráinne’s answers name her children and describe her marriages. A September draft letter from Elizabeth to Bingham also names Tibbott, her son, and Donal, her brother. Neither document tells us who lived at Rockfleet."
         case .pressure:
             return "Gráinne’s petition asks for help securing enough to live on. It tells us how she presented her losses to the Crown. It cannot settle every dispute about what happened."
         case .questions:
@@ -458,7 +458,7 @@ enum MayoEvidence: String, CaseIterable, Identifiable {
     var source: String {
         switch self {
         case .place: return "Heritage Ireland · Rockfleet Castle, County Mayo"
-        case .family: return "The National Archives · SP 63/170, f. 202 · Answers, July 1593"
+        case .family: return "The National Archives · SP 63/170, f. 202 · Answers, July 1593\nSalisbury MSS · NLI MS_UR_010761 · Draft letter, 6 September 1593"
         case .pressure: return "The National Archives · SP 63/170, f. 204 · Petition, July 1593"
         case .questions: return "The National Archives · SP 63/170, ff. 201–202 · July 1593"
         }

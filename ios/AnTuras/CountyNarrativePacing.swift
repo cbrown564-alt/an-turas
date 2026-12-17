@@ -36,27 +36,37 @@ struct CountyNarrativePage: View {
 
     var body: some View {
         Group {
-            switch page.presentation ?? .editorial {
-            case .coastalOpening: coastalOpening
-            case .tidalMeasure: tidalMeasure
-            case .movementLine: movementLine
-            case .languageField: languageField
-            case .relationshipField: relationshipField
-            case .connectedSystem: connectedSystem
-            case .archive:
-                if case .image("SP63170F201") = visual {
-                    GrainneManuscript(page: page, onOpenEvidence: onOpenEvidence, onReveal: onRevealManuscript)
-                } else {
-                    archive
-                }
-            case .evidenceBoundary: evidenceBoundary
-            case .pressureField: pressureField
-            case .closingQuestion: closingQuestion
-            case .editorial: editorial
+            if pack.id == RockfleetMemory.packID, pack.scope == .representativeChapter,
+               page.presentation != .coastalOpening, page.presentation != .archive {
+                rockfleetReading
+            } else {
+                standardReading
             }
         }
         .frame(maxWidth: 760)
         .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder
+    private var standardReading: some View {
+        switch page.presentation ?? .editorial {
+        case .coastalOpening: coastalOpening
+        case .tidalMeasure: editorial
+        case .movementLine: movementLine
+        case .languageField: languageField
+        case .relationshipField: relationshipField
+        case .connectedSystem: connectedSystem
+        case .archive:
+            if case .image("SP63170F201") = visual {
+                GrainneManuscript(page: page, onOpenEvidence: onOpenEvidence, onReveal: onRevealManuscript)
+            } else {
+                archive
+            }
+        case .evidenceBoundary: evidenceBoundary
+        case .pressureField: pressureField
+        case .closingQuestion: closingQuestion
+        case .editorial: editorial
+        }
     }
 }
 
@@ -93,7 +103,7 @@ private extension CountyNarrativePage {
 
             VStack(alignment: .leading, spacing: 24) {
                 NarrativeProse(page: page)
-                evidence("Why this place can support the claim")
+                evidence(pack.id == RockfleetMemory.packID ? "Where is Rockfleet?" : "Why this place can support the claim")
             }
             .padding(.horizontal, EditorialLayout.pageInset)
             .padding(.top, 32)
@@ -138,66 +148,64 @@ private extension CountyNarrativePage {
     }
 }
 
-// MARK: - Explanation: tide, route and connected system
+// MARK: - Rockfleet
 
 private extension CountyNarrativePage {
-    var tidalMeasure: some View {
-        VStack(alignment: .leading, spacing: 32) {
-            heading(Theme.storm)
-            .padding(.horizontal, EditorialLayout.pageInset)
+    // Lead with the shore on the approach and return to Gráinne at the close.
+    // Keep each account and its source together in the reading order.
+    var rockfleetReading: some View {
+        let openingImage = page.presentation == .tidalMeasure || page.presentation == .closingQuestion
+        let dark = page.presentation == .pressureField
+        let inset = EditorialLayout.pageInset
+        return VStack(alignment: .leading, spacing: 20) {
+            if openingImage { scene }
 
-            TideInstrument(items: items)
+            Text(page.title)
+                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .foregroundStyle(dark ? Theme.salt : Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, inset)
 
-            VStack(alignment: .leading, spacing: 24) {
-                NarrativeProse(page: page)
-                evidence("Inspect the place evidence")
-            }
-            .padding(.horizontal, EditorialLayout.pageInset)
-        }
-        .padding(.top, 32)
-    }
-}
+            if !openingImage, visual != nil { scene }
 
-private struct TideInstrument: View {
-    let items: [CountyNarrativeDisplayItem]
-
-    private let levels: [CGFloat] = [0.34, 0.58, 0.82]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .bottom, spacing: 8) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    VStack(spacing: 8) {
-                        Image(systemName: item.symbol)
-                            .font(.title3)
-                            .foregroundStyle(Theme.weatheredGold)
-                        Rectangle()
-                            .fill(Theme.storm.opacity(0.34 + Double(index) * 0.16))
-                            .frame(height: 118 * levels[min(index, levels.count - 1)])
-                        Text(item.title)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.salt)
+            VStack(alignment: .leading, spacing: 14) {
+                NarrativeProse(page: page, inverted: dark, detailStyle: .turn)
+                if page.presentation == .languageField {
+                    ForEach(items) { item in
+                        SpokenWordRow(irish: item.title, meaning: item.detail)
                     }
-                    .frame(maxWidth: .infinity)
                 }
+                evidence(rockfleetSource, inverted: dark)
             }
-            .frame(height: 174, alignment: .bottom)
-
-            Text("The usable threshold moves. Reading it is part of the stronghold.")
-                .font(.system(.title3, design: .serif, weight: .semibold))
-                .foregroundStyle(Theme.salt)
-
-            ForEach(items) { item in
-                Text("\(item.title): \(item.detail)")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.salt.opacity(0.78))
-            }
+            .padding(.horizontal, inset)
         }
-        .padding(.horizontal, EditorialLayout.pageInset)
-        .padding(.vertical, 24)
-        .background(Theme.atlantic)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(items.map { "\($0.title), \($0.detail)" }.joined(separator: ". "))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, openingImage ? 0 : 24)
+        .padding(.bottom, 24)
+        .background(dark ? Theme.atlantic : Color.clear)
+    }
+
+    var scene: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            image(height: dynamicTypeSize.isAccessibilitySize ? 146 : 176)
+            Text(page.visualCaption ?? "")
+                .font(.footnote)
+                .foregroundStyle(Theme.inkSoft)
+                .padding(.horizontal, EditorialLayout.pageInset)
+                .accessibilityHidden(true)
+        }
+    }
+
+    var rockfleetSource: String {
+        switch page.presentation {
+        case .tidalMeasure, .movementLine: "The inlet at Rockfleet"
+        case .relationshipField: "Gráinne’s family in the record"
+        case .connectedSystem: "The castle and the family"
+        case .evidenceBoundary: "The walls and the papers"
+        default: page.resourceIDs.contains(MayoEvidence.pressure.id)
+            ? "Gráinne’s July petition" : "Her family in the July papers"
+        }
     }
 }
 
@@ -306,22 +314,17 @@ private extension CountyNarrativePage {
 
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    if page.id == "mayo.rockfleet.household" {
-                        SpokenWordRow(irish: item.title, meaning: item.detail)
-                            .padding(.vertical, 10)
-                    } else {
-                        VStack(alignment: index.isMultiple(of: 2) ? .leading : .trailing, spacing: 5) {
-                            Text(item.title)
-                                .font(.system(.title, design: .serif, weight: .semibold))
-                                .foregroundStyle(index == 0 ? Theme.moss : Theme.ink)
-                            Text(item.detail)
-                                .font(.subheadline)
-                                .foregroundStyle(Theme.inkSoft)
-                        }
-                        .frame(maxWidth: .infinity, alignment: index.isMultiple(of: 2) ? .leading : .trailing)
-                        .multilineTextAlignment(index.isMultiple(of: 2) ? .leading : .trailing)
-                        .padding(.vertical, 16)
+                    VStack(alignment: index.isMultiple(of: 2) ? .leading : .trailing, spacing: 5) {
+                        Text(item.title)
+                            .font(.system(.title, design: .serif, weight: .semibold))
+                            .foregroundStyle(index == 0 ? Theme.moss : Theme.ink)
+                        Text(item.detail)
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.inkSoft)
                     }
+                    .frame(maxWidth: .infinity, alignment: index.isMultiple(of: 2) ? .leading : .trailing)
+                    .multilineTextAlignment(index.isMultiple(of: 2) ? .leading : .trailing)
+                    .padding(.vertical, 16)
                     if index < items.count - 1 { EditorialRule() }
                 }
             }
@@ -430,8 +433,8 @@ private struct GrainneManuscript: View {
                     Text("The published calendar of state papers calls her “Grany Ne Malley”. In Irish, she is Gráinne Ní Mháille.")
                     OpeningSound(irish: "Gráinne Ní Mháille", english: nil, tint: Theme.rust)
                 }
-                EvidenceTextLink(title: "Open this source and its limits", action: onOpenEvidence)
-                NarrativeProse(page: page, detailStyle: .limit)
+                NarrativeProse(page: page)
+                EvidenceTextLink(title: "About the July questions", action: onOpenEvidence)
             }
             .foregroundStyle(Theme.ink)
             .padding(EditorialLayout.pageInset)
