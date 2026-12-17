@@ -114,6 +114,11 @@ struct CountyExerciseView: View {
     private var isHouseholdMatch: Bool { page.id == "mayo.rockfleet.match-household" }
     private var isRockfleetListening: Bool { page.id == "mayo.rockfleet.listen-caislean" }
 
+    private var listeningExercise: CountyExercise? {
+        let target = exercise.family == .contextualReview ? resolvedReviewCandidate?.exercise : exercise
+        return target?.family == .listenChoose ? target : nil
+    }
+
     /// C3: the deterministic target for this run's contextual review.
     private var resolvedReviewCandidate: CountyReviewCandidate? {
         CountyContextualReviewTargeting.candidate(
@@ -255,7 +260,7 @@ struct CountyExerciseView: View {
     /// first viewport.
     private var supportCopy: String {
         // The listening objective names the answer. Keep it out of the spoken prompt.
-        if exercise.family == .listenChoose { return exercise.prompt }
+        if let listeningExercise { return listeningExercise.prompt }
         if isCastleRecall { return page.body }
         return [exercise.prompt, exercise.objective]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -280,7 +285,7 @@ struct CountyExerciseView: View {
                     .accessibilityFocused($a11yFocus, equals: .prompt)
                     .accessibilityHint(supportCopy)
 
-                if presentationPhase == .unanswered, !exercise.hint.isEmpty, !isRockfleetListening || heardWord {
+                if presentationPhase == .unanswered, !exercise.hint.isEmpty, listeningExercise == nil || heardWord {
                     Button {
                         withAnimation(feedbackAnimation) {
                             engine.requestHint()
@@ -308,6 +313,19 @@ struct CountyExerciseView: View {
                         .font(.body)
                         .foregroundStyle(Theme.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+            } else if let listeningExercise {
+                if locksResponse, let transcript = listeningExercise.audioText {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(transcript)
+                            .font(.system(.title2, design: .serif, weight: .semibold))
+                            .foregroundStyle(Theme.ink)
+                        Text(listeningExercise.translation ?? listeningExercise.answer)
+                            .font(.body).foregroundStyle(Theme.inkSoft)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(listeningExercise.prompt).font(.body).foregroundStyle(Theme.inkSoft)
                 }
             } else if isCastleRecall && !locksResponse {
                 Text(page.body).font(.body).foregroundStyle(Theme.inkSoft)
@@ -357,7 +375,8 @@ struct CountyExerciseView: View {
             // view still brings the focused field into view.
             // Matching and builder keep fixed surface heights — pin under the
             // prompt so banks stay above the bar inset.
-            if isRockfleetListening, let text = exercise.audioText {
+            if let listeningExercise {
+                let text = listeningExercise.audioText ?? ""
                 CountyAudioPromptControl(text: text, compact: true, disabled: false, onPlayed: {
                     heardWord = true
                     playbackFailed = false
@@ -368,8 +387,14 @@ struct CountyExerciseView: View {
                 }
                 EditorialRule()
                 if !locksResponse {
-                    CountyChoiceSurface(exercise: exercise, locked: !heardWord, onPick: grade,
-                                        demoted: !heardWord)
+                    CountyChoiceSurface(
+                        exercise: listeningExercise, locked: !heardWord,
+                        onPick: { option in
+                            guard heardWord else { return }
+                            grade(option, reviewFeedback: exercise.family == .contextualReview ? listeningExercise.feedback : nil)
+                        },
+                        showsSentenceTemplate: false, demoted: !heardWord
+                    )
                         .disabled(!heardWord)
                 }
                 feedbackPanel
@@ -413,6 +438,7 @@ struct CountyExerciseView: View {
         .task { syncBarState() }
         .onAppear { syncBarState() }
         .onChange(of: engine.phase) { _, _ in syncBarState() }
+        .onChange(of: heardWord) { _, _ in syncBarState() }
         .onChange(of: playbackFailed) { _, _ in syncBarState() }
         .onChange(of: checkReady) { _, _ in syncBarState() }
         .onChange(of: presentationPhase) { old, new in
@@ -473,7 +499,7 @@ struct CountyExerciseView: View {
     private var responseSurface: some View {
         switch exercise.family {
         case .listenChoose:
-            CountyListenChoiceSurface(exercise: exercise, locked: locksResponse, onPick: grade)
+            EmptyView() // The listening task owns both playback and choices above.
         case .sentenceConstruction:
             CountyBuilderSurface(
                 exercise: exercise,
@@ -762,8 +788,8 @@ struct CountyExerciseView: View {
             return
         }
 
-        if isRockfleetListening && !heardWord &&
-            (playbackFailed || !SpeechService.shared.canSpeak(exercise.audioText ?? "")) {
+        if let listeningExercise, !heardWord,
+           playbackFailed || !SpeechService.shared.canSpeak(listeningExercise.audioText ?? "") {
             // Moving on without a playable clip must never record listening success.
             onBarUpdate(CountyExerciseBarState(title: "Skip listening", isEnabled: true, isCheck: false), nil)
             return
@@ -852,53 +878,6 @@ struct SpokenWordRow: View {
     }
 }
 
-private struct CountyListenChoiceSurface: View {
-    let exercise: CountyExercise
-    let locked: Bool
-    let onPick: (CountyExerciseOption) -> Void
-    /// When false, the parent owns the audio instrument (review remap).
-    var includeAudio: Bool = true
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// True after the learner plays the clip or touches a choice — either
-    /// lifts the demoted choice stack (F1: audio leads, meanings follow).
-    @State private var hasEngaged = false
-
-    private var offersAudio: Bool {
-        guard includeAudio, let audioText = exercise.audioText else { return false }
-        return SpeechService.shared.canSpeak(audioText)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if includeAudio, let text = exercise.audioText {
-                CountyAudioPromptControl(text: text, disabled: locked, onPlayed: { hasEngaged = true })
-            }
-
-            if offersAudio {
-                Spacer(minLength: ExerciseSurface.zoneGap)
-            }
-
-            CountyChoiceSurface(
-                exercise: exercise,
-                locked: locked,
-                onPick: { option in
-                    hasEngaged = true
-                    onPick(option)
-                },
-                demoted: offersAudio && !hasEngaged && !locked
-            )
-            .animation(reduceMotion ? nil : Motion.settle, value: hasEngaged)
-            .accessibilityHint(
-                offersAudio && !hasEngaged
-                    ? "You can listen first or choose an answer."
-                    : ""
-            )
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    }
-}
-
 /// Keep the Irish hidden until the learner has heard the recording.
 private struct CountyAudioPromptControl: View {
     let text: String
@@ -922,6 +901,7 @@ private struct CountyAudioPromptControl: View {
             MissingAudioNotice()
         } else if compact {
             compactRippleRow
+                .onDisappear { if isPlaying { speech.stop() } }
         } else {
             heroRippleColumn
                 .onDisappear { if isPlaying { speech.stop() } }
@@ -1741,16 +1721,6 @@ private struct CountyContextualReviewSurface: View {
                     incorrectPresented: incorrectPresented,
                     onCheck: onCheck,
                     onCheckReadyChange: onCheckReadyChange
-                )
-            case .listenChoose:
-                if let text = embedded.audioText {
-                    CountyAudioPromptControl(text: text, disabled: locked)
-                }
-                CountyListenChoiceSurface(
-                    exercise: embedded,
-                    locked: locked,
-                    onPick: onPick,
-                    includeAudio: false
                 )
             default:
                 CountyChoiceSurface(

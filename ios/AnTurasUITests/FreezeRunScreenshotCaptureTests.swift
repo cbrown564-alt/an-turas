@@ -72,6 +72,7 @@ final class FreezeRunScreenshotCaptureTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Tap what you hear"].waitForExistence(timeout: 5))
         shot("01-listen-cold", from: app)
 
+        app.buttons["Listen"].tap()
         tapButton("island", in: app)
         shot("01-listen-wrong", from: app)
 
@@ -268,6 +269,7 @@ final class FreezeRunScreenshotCaptureTests: XCTestCase {
         let review = launch(["--page", "mayo.clew-bay.review-struggle", "--appearance", "light"])
         XCTAssertTrue(review.staticTexts["Quick review"].waitForExistence(timeout: 5))
         shot("09-review-cold", from: review)
+        review.buttons["Listen"].tap()
         tapButton("sea", in: review)
         review.swipeDown()
         shot("09-review-complete", from: review)

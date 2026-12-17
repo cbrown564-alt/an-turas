@@ -25,11 +25,11 @@ final class FreezeRunUITests: XCTestCase {
         ]
         app.launch()
 
-        // Step 1 — F1 listen and choose: answerable cold open, repair window,
+        // Step 1 — F1 listen and choose: playback before answering, repair window,
         // struggle on the second wrong, next-touch repair (D1/D3/F1).
         XCTAssertTrue(app.staticTexts["Tap what you hear"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Farraige · sea"].exists)
-        XCTAssertTrue(app.staticTexts["The word belongs to the water you are looking at."].exists)
+        XCTAssertFalse(app.staticTexts["Farraige · sea"].exists)
+        app.buttons["Listen"].tap()
         tapChoice("island", in: app)
         XCTAssertTrue(app.staticTexts["That's land, not water."].waitForExistence(timeout: 2))
         XCTAssertFalse(app.staticTexts["Not quite"].exists)
@@ -143,6 +143,7 @@ final class FreezeRunUITests: XCTestCase {
         // word, re-entered from its original sound (C3).
         XCTAssertTrue(app.staticTexts["Quick review"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Listen"].exists)
+        app.buttons["Listen"].tap()
         tapChoice("sea", in: app)
         finishExercise(in: app, continueLabel: "Complete this chapter path")
 
@@ -236,6 +237,7 @@ final class FreezeRunUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Quick review"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Listen"].exists)
+        app.buttons["Listen"].tap()
         tapChoice("sea", in: app)
         // The review is the run's last page, so completing it promotes the bar
         // to the chapter-path label.

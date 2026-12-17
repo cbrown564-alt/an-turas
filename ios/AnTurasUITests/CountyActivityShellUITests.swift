@@ -26,6 +26,7 @@ final class CountyActivityShellUITests: XCTestCase {
         // Step 1 — one wrong selection opens the D27 repair window without
         // escalating the panel.
         XCTAssertTrue(app.staticTexts["Tap what you hear"].waitForExistence(timeout: 5))
+        app.buttons["Listen"].tap()
         tapChoice("island", in: app)
         XCTAssertTrue(app.staticTexts["That's land, not water."].waitForExistence(timeout: 2))
         XCTAssertFalse(app.staticTexts["Not quite"].exists)
@@ -38,6 +39,7 @@ final class CountyActivityShellUITests: XCTestCase {
         // Return and answer cleanly; the struggle record must survive.
         jumpToPage("Tap what you hear", in: app)
         XCTAssertTrue(app.staticTexts["Tap what you hear"].waitForExistence(timeout: 5))
+        app.buttons["Listen"].tap()
         tapChoice("sea", in: app)
         finishExercise(in: app)
 
@@ -45,6 +47,7 @@ final class CountyActivityShellUITests: XCTestCase {
         jumpToPage("Quick review", in: app)
         XCTAssertTrue(app.staticTexts["Quick review"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Listen"].waitForExistence(timeout: 3))
+        app.buttons["Listen"].tap()
         tapChoice("sea", in: app)
         let completeButton = app.buttons["Complete this chapter path"]
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: completeButton)
