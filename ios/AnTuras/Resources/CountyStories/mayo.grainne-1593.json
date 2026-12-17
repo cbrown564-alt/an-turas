@@ -274,8 +274,8 @@
             "legacyBeatIndex": 3,
             "title": "A castle where the road is water",
             "context": "Rockfleet · the tide line",
-            "body": "To understand what was at stake for Gráinne, begin with a place: Rockfleet. The inlet comes close to the castle walls, where boats can arrive, shelter and leave again.",
-            "detail": "Look at how close the water comes. Boats, family and livelihood meet on this shore.",
+            "body": "At Rockfleet, a boat could come close to the castle walls. From here, Gráinne’s household had shelter and a way out to sea.",
+            "detail": "Look at the narrow strip of shore between the tower and the water.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
@@ -340,7 +340,7 @@
             "legacyBeatIndex": 5,
             "title": "Listen, then choose",
             "context": "Rockfleet · your first Irish word",
-            "body": "The building at the water’s edge. Replay whenever you like.",
+            "body": "Which part of Rockfleet do you hear?",
             "detail": null,
             "visibility": "learningOnly",
             "requirement": "learningRequired",
@@ -360,19 +360,19 @@
                   "id": "castle",
                   "text": "castle",
                   "isCorrect": true,
-                  "rationale": "Caisleán means castle. Your first Irish word belongs to this shore."
+                  "rationale": "Caisleán means castle. Boats could come close to its walls at Rockfleet."
                 },
                 {
                   "id": "ship",
                   "text": "ship",
                   "isCorrect": false,
-                  "rationale": "Long is the word for ship; the sound is different."
+                  "rationale": "Long means ship. Listen again for the building beside the water."
                 },
                 {
                   "id": "coast",
                   "text": "coast",
                   "isCorrect": false,
-                  "rationale": "Cósta means coast; this word names the building."
+                  "rationale": "Cósta means coast. Which word names the building?"
                 }
               ],
               "tokens": [],
@@ -381,9 +381,9 @@
               "translation": "castle",
               "audioText": "caisleán",
               "modelText": null,
-              "feedback": "Caisleán means castle. Your first Irish word belongs to this shore.",
-              "hint": "Listen for the broad final sound: cash-lawn.",
-              "recovery": "That answer names a different part of the coast. Replay caisleán and try again.",
+              "feedback": "Caisleán means castle. Boats could come close to its walls at Rockfleet.",
+              "hint": "Listen slowly. Look for the stone tower beside the water.",
+              "recovery": "Listen again and look at the tower. What kind of building is it?",
               "lexemeIDs": [
                 "lex.caislean"
               ],
@@ -440,8 +440,8 @@
             "legacyBeatIndex": 4,
             "title": "The stronghold held people as well as stone",
             "context": "Castle · fleet · kin",
-            "body": "A teaghlach is a household or family. The 1593 papers name children and a brother inside Gráinne's political crisis. Mac names a son; bean names a woman. Together they make clear that pressure on one person could reach a wider household.",
-            "detail": "The documents give these relationships political weight without giving us a private family portrait.",
+            "body": "Gráinne’s son was in prison. Her brother was being held too. The Irish word teaghlach can mean the family or the whole household.",
+            "detail": "The July papers name members of her family. They do not tell us who lived at Rockfleet on any given day.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
@@ -464,25 +464,25 @@
               {
                 "id": "caislean",
                 "title": "caisleán",
-                "detail": "castle · the defended place",
+                "detail": "castle",
                 "symbol": "building.2"
               },
               {
                 "id": "teaghlach",
                 "title": "teaghlach",
-                "detail": "family / household · the wider unit",
+                "detail": "family / household",
                 "symbol": "house"
               },
               {
                 "id": "mac",
                 "title": "mac",
-                "detail": "son · a named relationship",
+                "detail": "son",
                 "symbol": "person"
               },
               {
                 "id": "bean",
                 "title": "bean",
-                "detail": "woman · a person in her own right",
+                "detail": "woman",
                 "symbol": "person.crop.circle"
               }
             ]
@@ -538,7 +538,7 @@
               "translation": null,
               "audioText": null,
               "modelText": null,
-              "feedback": "The household and the stronghold now have separate names.",
+              "feedback": "Caisleán names the castle. Teaghlach names the household.",
               "hint": "Replay the Irish words. Caisleán is the place; the other three name people or relationships.",
               "recovery": "Those two do not belong together. Keep the first word selected and try another meaning.",
               "lexemeIDs": [
@@ -549,6 +549,46 @@
               ],
               "operatesOnSentence": false,
               "recognitionMultipleChoice": false
+            }
+          },
+          {
+            "id": "mayo.rockfleet.recall-caislean",
+            "legacyBeatIndex": null,
+            "title": "What’s the Irish for castle?",
+            "context": "Rockfleet",
+            "body": "Think back to the tower at the water’s edge.",
+            "detail": null,
+            "visibility": "learningOnly",
+            "requirement": "optional",
+            "kind": "exercise",
+            "estimatedSeconds": 35,
+            "introducedLexemeIDs": [],
+            "resourceIDs": [
+              "audio.caislean"
+            ],
+            "exercise": {
+              "family": "freeTyping",
+              "objective": "Write the Irish word for castle from memory.",
+              "prompt": "Type the word you heard at Rockfleet.",
+              "answer": "caisleán",
+              "options": [],
+              "tokens": [],
+              "pairs": [],
+              "sentenceTemplate": null,
+              "translation": null,
+              "audioText": null,
+              "modelText": "caisleán",
+              "feedback": "Caisleán. The fada goes on the last vowel.",
+              "hint": "The word starts with c. Listen again if you need to.",
+              "recovery": "The word is caisleán. Try writing it again, including the á.",
+              "lexemeIDs": [
+                "lex.caislean"
+              ],
+              "operatesOnSentence": false,
+              "recognitionMultipleChoice": false,
+              "phraseFamilyMemberIDs": [
+                "caislean.citation"
+              ]
             }
           },
           {
@@ -869,11 +909,11 @@
           {
             "id": "mayo.rockfleet.record-detail",
             "legacyBeatIndex": null,
-            "title": "The papers show a political household, not a private scene",
+            "title": "Her name above eighteen questions",
             "context": "1593 · questions and claims",
-            "body": "The State Papers name parents, marriages, children, lands and maintenance because those facts matter to a case before government. The questions shape what becomes visible.",
-            "detail": "A document made for state business cannot be treated as an intimate account simply because it names family relationships.",
-            "visibility": "storyOnly",
+            "body": "In July 1593, the English Crown asked Gráinne about her parents, marriages, children and lands. Her answers explain how she supported her household.",
+            "detail": "These papers tell us what mattered to her case. They cannot tell us what an ordinary day at home was like.",
+            "visibility": "both",
             "requirement": "storyRequired",
             "kind": "narrative",
             "estimatedSeconds": 100,
@@ -887,7 +927,7 @@
             "presentation": "archive",
             "advanceLabel": "Read against the record",
             "visualResourceID": "image.sp63-170",
-            "visualCaption": "TNA SP 63/170 · a surviving state paper, shown as evidence",
+            "visualCaption": "The National Archives · SP 63/170, f. 201 · July 1593\nCrown copyright · Educational use",
             "displayItems": null
           },
           {

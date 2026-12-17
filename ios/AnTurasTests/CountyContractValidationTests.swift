@@ -312,7 +312,7 @@ final class CountyContractValidationTests: XCTestCase {
         XCTAssertTrue(envelope.pack.enforceLearningQuality)
         let report = try CountyStoryPackValidator.validate(envelope)
         XCTAssertEqual(report.contractAuthoredCount, 0)
-        XCTAssertEqual(report.contractAdaptedCount, 12)
+        XCTAssertEqual(report.contractAdaptedCount, 13)
     }
 }
 
