@@ -308,7 +308,7 @@ struct CountyStoryExperienceView: View {
         }
         #endif
         if !pack.isReleaseCleared {
-            return "You can revisit these words in the chapter. This preview does not yet add words to your collection."
+            return "This chapter is a preview. These words stay out of scheduled reviews."
         }
         return "Finish the learning path to add these words to your collection."
     }
@@ -323,49 +323,60 @@ struct CountyStoryExperienceView: View {
             || pack.id == CountyFarraigeFamilyCFixture.packID
     }
 
-    private func completionView(_ mode: CountyStoryMode) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                EditorialScreenHeader(
-                    context: "\(pack.presentation.countyGa) · \(mode.title) mode",
-                    title: completionTitle,
-                    detail: completionDetail(for: mode),
-                    accent: Theme.moss
-                )
+    private func standardCompletion(_ mode: CountyStoryMode) -> some View {
+        VStack(alignment: .leading, spacing: 28) {
+            EditorialScreenHeader(
+                context: "\(pack.presentation.countyGa) · \(mode.title) mode",
+                title: completionTitle,
+                detail: completionDetail(for: mode),
+                accent: Theme.moss
+            )
 
-                if mode == .learning, !isInternalFixture, !collectionWords.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Words you practised")
-                            .font(.headline)
-                            .foregroundStyle(Theme.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        ForEach(Array(collectionWords.prefix(4)), id: \.ga) { word in
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(word.ga)
-                                    .font(.system(.title2, design: .serif, weight: .semibold))
-                                    .foregroundStyle(Theme.ink)
-                                Text(word.en)
-                                    .font(.body)
-                                    .foregroundStyle(Theme.inkSoft)
-                            }
-                            .accessibilityElement(children: .combine)
+            if mode == .learning, !isInternalFixture, !collectionWords.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Words you practised")
+                        .font(.headline)
+                        .foregroundStyle(Theme.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(Array(collectionWords.prefix(4)), id: \.ga) { word in
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(word.ga)
+                                .font(.system(.title2, design: .serif, weight: .semibold))
+                                .foregroundStyle(Theme.ink)
+                            Text(word.en)
+                                .font(.body)
+                                .foregroundStyle(Theme.inkSoft)
                         }
+                        .accessibilityElement(children: .combine)
                     }
                 }
-
-                Text("Your place is saved. Come back whenever you like.")
-                    .font(.body)
-                    .foregroundStyle(Theme.inkSoft)
-
-                Text(isInternalFixture ? completionStatus : completionEffectLabel)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, EditorialLayout.pageInset)
-            .padding(.vertical, 30)
-            .frame(maxWidth: EditorialLayout.readingWidth)
-            .frame(maxWidth: .infinity)
+
+            Text("Your place is saved. Come back whenever you like.")
+                .font(.body)
+                .foregroundStyle(Theme.inkSoft)
+
+            Text(isInternalFixture ? completionStatus : completionEffectLabel)
+                .font(.footnote)
+                .foregroundStyle(Theme.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, EditorialLayout.pageInset)
+        .padding(.vertical, 30)
+        .frame(maxWidth: EditorialLayout.readingWidth)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func completionView(_ mode: CountyStoryMode) -> some View {
+        ScrollView {
+            if let memory = RockfleetMemory(atlas: atlas, pack: pack) {
+                RockfleetMemoryView(memory: memory, completing: true)
+                    .padding(.horizontal, EditorialLayout.pageInset)
+                    .padding(.bottom, 30)
+                    .frame(maxWidth: EditorialLayout.readingWidth)
+            } else {
+                standardCompletion(mode)
+            }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 4) {

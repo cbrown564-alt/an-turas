@@ -495,6 +495,7 @@ enum MayoEvidence: String, CaseIterable, Identifiable {
 }
 
 struct MayoPageEvidenceView: View {
+    @EnvironmentObject private var atlas: AtlasPrototypeModel
     let page: CountyStoryPage
     let showManuscript: () -> Void
 
@@ -512,6 +513,7 @@ struct MayoPageEvidenceView: View {
                             .foregroundStyle(Theme.ink)
                             .lineSpacing(4)
                         SourceFooter(source: record.source)
+                            .onAppear { atlas.markEvidenceInspected(record.id) }
                     }
                 }
                 EvidenceTextLink(title: "See the July 1593 questions", action: showManuscript)

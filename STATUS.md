@@ -9,6 +9,21 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Rockfleet memory — 2026-12-17
+
+The chapter ending and An Cnuasach now share a Rockfleet preview. Leaving
+early keeps what the learner encountered. Completed exercises contribute
+their words, and finishing the household reading adds its four displayed
+words in either mode. Opening a source guide or revealing Gráinne’s name
+makes the relevant source available again. The preview uses saved chapter
+progress and source identifiers. It awards no county, artwork or scheduled
+vocabulary. Earlier visits cannot recover source details that were never saved.
+
+All 154 unit tests and three focused iPhone 17 simulator tests passed.
+The Learning path covered replay, the manuscript and return to Collection.
+Story mode reached the memory in dark mode. A partial visit at the largest
+Dynamic Type size kept only *caisleán* and no unopened sources.
+
 ### Rockfleet listening and recall — 2026-12-17
 
 Learning mode now connects the sound of *caisleán* with the tower at
@@ -38,7 +53,7 @@ from the portrait. Checks covered the map, audio playback, answer repair,
 manuscript reveal and return, chapter resume, the recap and Collection.
 At the largest text size the chapter uses a compact progress bar and
 returns to the image when the reader enlarges the handwriting.
-The Rockfleet preview still keeps words in the recap until county clearance.
+At this stage, the Rockfleet preview kept words in the recap until county clearance.
 
 The bundled Mayo pack passes validation. Three checks in the wider Python
 suite fail on unchanged Dublin and Meath drafts. Generated media references

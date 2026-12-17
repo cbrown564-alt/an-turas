@@ -158,6 +158,45 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Source guide"].waitForExistence(timeout: 5))
     }
 
+    func testPartialRockfleetMemoryAtLargestTextSize() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--fresh-county-pack",
+            "--mode", "learning", "--page", "mayo.rockfleet.listen-caislean",
+            "--transient-test-state", "-UIPreferredContentSizeCategoryName",
+            UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue,
+        ]
+        app.launch()
+        let listen = app.buttons["Listen"]
+        XCTAssertTrue(listen.waitForExistence(timeout: 5))
+        let bar = app.buttons["Continue"]
+        for _ in 0..<5 where listen.frame.maxY > bar.frame.minY || !listen.isHittable {
+            app.swipeUp(velocity: .slow)
+        }
+        listen.tap()
+        let castle = app.buttons["castle"]
+        XCTAssertTrue(castle.isEnabled)
+        for _ in 0..<5 where !castle.isHittable || castle.frame.maxY > bar.frame.minY {
+            app.swipeUp(velocity: .slow)
+        }
+        castle.tap()
+        XCTAssertTrue(waitForPrimaryBar("Continue", in: app).isEnabled)
+        tapButton("Chapter menu", in: app)
+        tapButton("Return to the island", in: app)
+        tapButton("An Cnuasach", in: app)
+        tapButton("Revisit Rockfleet", in: app)
+        XCTAssertTrue(app.staticTexts["Your Rockfleet memory"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Partial memory largest text", from: app)
+        tapButton("Hear caisleán, castle", in: app)
+        XCTAssertEqual(app.buttons["Hear caisleán, castle"].value as? String, "Played")
+        XCTAssertFalse(app.buttons["Hear mac, son"].exists)
+        XCTAssertFalse(app.staticTexts["Sources you opened"].exists)
+        keepScreenshot(named: "Partial replay largest text", from: app)
+        tapButton("Done", in: app)
+        XCTAssertTrue(app.buttons["Revisit Rockfleet"].exists)
+    }
+
     func testPauseOnIslandThenContinueAtSavedLearningPage() {
         let app = XCUIApplication()
         app.launchArguments = [
@@ -408,8 +447,8 @@ final class AtlasFlowUITests: XCTestCase {
             tapButton(action, in: app)
         }
 
-        XCTAssertTrue(app.staticTexts["You’ve reached the end of Rockfleet"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["You explored how the castle, boats and household connected Rockfleet to the water."].exists)
+        XCTAssertTrue(app.staticTexts["Saved in An Cnuasach"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Hear mac, son"].exists)
         keepScreenshot(named: "Rockfleet Story completion — dark", from: app)
         tapButton("Try the Irish", in: app)
         XCTAssertTrue(app.buttons["Chapter menu"].waitForExistence(timeout: 5))
@@ -563,8 +602,8 @@ final class AtlasFlowUITests: XCTestCase {
         tapButton("Check answer from keyboard", in: app)
         finishExercise(in: app, continueLabel: "Complete this chapter path")
 
-        XCTAssertTrue(app.staticTexts["You’ve reached the end of Rockfleet"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "You practised Irish for the places and people around Rockfleet")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Saved in An Cnuasach"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Hear caisleán, castle"].exists)
         keepScreenshot(named: "Rockfleet Learning completion — light", from: app)
         tapButton("Return to the island", in: app)
         let storyTab = app.tabBars.buttons["An Scéal"]
@@ -573,7 +612,20 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Revisit the chapter"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Completed chapter in Story tab", from: app)
         app.tabBars.buttons["An Cnuasach"].tap()
-        XCTAssertTrue(app.staticTexts["Evidence, making, language."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Revisit Rockfleet"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Memory in Collection", from: app)
+        tapButton("Revisit Rockfleet", in: app)
+        tapButton("Hear caisleán, castle", in: app)
+        XCTAssertEqual(app.buttons["Hear caisleán, castle"].value as? String, "Played")
+        keepScreenshot(named: "Memory replay", from: app)
+        XCTAssertFalse(app.buttons["What Gráinne asked for"].exists)
+        tapButton("The questions and answers", in: app)
+        keepScreenshot(named: "Memory sources", from: app)
+        tapButton("See the July 1593 questions", in: app)
+        XCTAssertTrue(app.staticTexts["The July 1593 questions and answers"].waitForExistence(timeout: 5))
+        app.navigationBars["Source guide"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["Your Rockfleet memory"].waitForExistence(timeout: 5))
+        tapButton("Done", in: app)
         app.segmentedControls.buttons["Words"].tap()
         keepScreenshot(named: "Collection after Rockfleet", from: app)
     }

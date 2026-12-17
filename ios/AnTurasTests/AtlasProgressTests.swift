@@ -4,6 +4,31 @@ import UIKit
 
 final class AtlasProgressTests: XCTestCase {
     @MainActor
+    func testRockfleetMemoryRestoresOnlyEncounteredWordsAndOpenedSources() throws {
+        let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: RockfleetMemory.packID))
+        let model = AtlasPrototypeModel()
+        XCTAssertNil(RockfleetMemory(atlas: model, pack: pack))
+        model.markPageComplete("mayo.rockfleet.arrival", in: pack)
+        XCTAssertEqual(RockfleetMemory(atlas: model, pack: pack)?.words.count, 0)
+        model.markPageComplete("mayo.rockfleet.listen-caislean", in: pack)
+        model.markEvidenceInspected(MayoEvidence.place.id)
+        let saved = try JSONEncoder().encode(model.progressSnapshot)
+        let restored = AtlasPrototypeModel()
+        restored.restore(try JSONDecoder().decode(AppState.AtlasProgress.self, from: saved))
+        let memory = try XCTUnwrap(RockfleetMemory(atlas: restored, pack: pack))
+        XCTAssertEqual(memory.words.map(\.title), ["caisleán"])
+        XCTAssertEqual(memory.sources, [.place])
+        XCTAssertFalse(restored.isCountyComplete(pack.id))
+        XCTAssertFalse(restored.hasInspectedEvidence(pack.id))
+        XCTAssertTrue(restored.progressSnapshot.atlasReviews.isEmpty)
+        restored.markPageComplete("mayo.rockfleet.household", in: pack)
+        XCTAssertEqual(RockfleetMemory(atlas: restored, pack: pack)?.words.map(\.title),
+                       ["caisleán", "teaghlach", "mac", "bean"])
+        restored.clearRunRecords(for: pack)
+        XCTAssertFalse(restored.hasInspectedEvidence(MayoEvidence.place.id))
+    }
+
+    @MainActor
     func testRecapOnlyListsWordsFromPractisedPages() throws {
         let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "mayo.grainne-1593"))
         let model = AtlasPrototypeModel()

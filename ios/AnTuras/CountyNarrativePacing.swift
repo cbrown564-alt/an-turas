@@ -379,6 +379,7 @@ private extension CountyNarrativePage {
 // MARK: - Record and evidence boundary
 
 private struct GrainneManuscript: View {
+    @EnvironmentObject private var atlas: AtlasPrototypeModel
     let page: CountyStoryPage
     let onOpenEvidence: () -> Void
     let onReveal: () -> Void
@@ -440,7 +441,10 @@ private struct GrainneManuscript: View {
     private func toggle() {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.32)) { revealed.toggle() }
         // At larger text sizes the reader may have scrolled past the image.
-        if revealed { onReveal() }
+        if revealed {
+            atlas.markEvidenceInspected(MayoEvidence.questions.id)
+            onReveal()
+        }
     }
 }
 

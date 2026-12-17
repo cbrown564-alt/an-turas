@@ -74,6 +74,7 @@ private enum CollectionShelf: String, CaseIterable, Identifiable {
     }
 }
 
+    @State private var showingMemory = false
 struct AtlasCollectionView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     @EnvironmentObject private var appState: AppState
@@ -87,7 +88,44 @@ struct AtlasCollectionView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                AtlasScreenHeader("AN CNUASACH · THE COLLECTION", "Evidence, making, language.", detail: "What survived is never confused with what you made. Saved names and places sit apart under what matters to you.")
+                if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
+                   let memory = RockfleetMemory(atlas: atlas, pack: pack) {
+                    Text("An Cnuasach").font(.system(.title, design: .serif, weight: .semibold))
+                        .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+                    Button { showingMemory = true } label: {
+                        VStack(alignment: .leading, spacing: 12) {
+                            RockfleetCover()
+                            HStack {
+                                Text("Revisit Rockfleet").font(.headline)
+                                Spacer()
+                                Image(systemName: "arrow.right")
+                            }
+                            .frame(minHeight: 44)
+                            .foregroundStyle(Theme.moss)
+                        }
+                        .multilineTextAlignment(.leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Revisit Rockfleet")
+                    .accessibilityHint("Opens your chapter preview with Gráinne Ní Mháille. Generated illustration.")
+                    .sheet(isPresented: $showingMemory) {
+                        NavigationStack {
+                            ScrollView {
+                                RockfleetMemoryView(memory: memory, completing: false)
+                                    .padding(.horizontal, EditorialLayout.pageInset)
+                                    .padding(.bottom, 32)
+                                    .frame(maxWidth: EditorialLayout.readingWidth)
+                            }
+                            .background(Theme.bg.ignoresSafeArea())
+                            .navigationTitle("An Cnuasach")
+                            .navigationBarTitleDisplayMode(.inline)
+                            .toolbar { Button("Done") { showingMemory = false } }
+                        }
+                    }
+                } else {
+                    AtlasScreenHeader("AN CNUASACH · THE COLLECTION", "Evidence, making, language.", detail: "What survived is never confused with what you made. Saved names and places sit apart under what matters to you.")
+                }
 
                 Picker("Collection shelf", selection: $shelf) {
                     ForEach(CollectionShelf.allCases) { Text($0.rawValue).tag($0) }
@@ -677,6 +715,104 @@ struct AtlasReturnView: View {
                 .clipShape(Capsule())
                 Button(pennyRestored ? "Legend restored" : "Preview the return interaction") {
                     pennyRestored = true
+
+// A preview is a view of existing progress. It never seeds reviews or awards a county.
+struct RockfleetMemory {
+    static let packID = "mayo.grainne-1593"
+    let words: [CountyNarrativeDisplayItem]
+    let sources: [MayoEvidence]
+
+    @MainActor
+    init?(atlas: AtlasPrototypeModel, pack: CountyStoryPack) {
+        guard pack.id == Self.packID, !pack.isReleaseCleared, !atlas.demoMode else { return nil }
+        let household = pack.page(id: "mayo.rockfleet.household")
+        let readHousehold = atlas.isPageComplete("mayo.rockfleet.household", in: pack.id)
+        let practised = Set(atlas.practisedWords(in: pack, pages: pack.pages(for: .learning)).map(\.ga))
+        words = (household?.displayItems ?? []).filter { readHousehold || practised.contains($0.title) }
+        sources = MayoEvidence.allCases.filter { atlas.hasInspectedEvidence($0.id) }
+        guard !words.isEmpty || !sources.isEmpty || atlas.isPageComplete("mayo.rockfleet.arrival", in: pack.id) else { return nil }
+    }
+}
+
+private struct RockfleetCover: View {
+    var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            GeometryReader { proxy in
+                StoryArtImage(name: "mayo-rockfleet-sea-surge")
+                    .scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped()
+                    .accessibilityHidden(true)
+            }
+            LinearGradient(colors: [.clear, .black.opacity(0.92)], startPoint: .top, endPoint: .bottom)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Rockfleet")
+                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text("Gráinne Ní Mháille · Mayo").font(.headline)
+                Text("Chapter preview · Generated illustration").font(.footnote)
+            }
+            .foregroundStyle(.white)
+            .padding(20)
+        }
+        .frame(minHeight: 225, alignment: .bottom)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct RockfleetMemoryView: View {
+    let memory: RockfleetMemory
+    let completing: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            RockfleetCover().padding(.horizontal, -EditorialLayout.pageInset)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(completing ? "Saved in An Cnuasach" : "Your Rockfleet memory")
+                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text("At Rockfleet, a boat could come close to the castle walls. Gráinne’s household had a way out to sea.")
+                    .foregroundStyle(Theme.inkSoft)
+            }
+
+            if !memory.words.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(memory.words) { item in
+                        EditorialRule()
+                        SpokenWordRow(irish: item.title, meaning: item.detail)
+                    }
+                }
+            }
+            if !memory.sources.isEmpty {
+                Text("Sources you opened").font(.headline).accessibilityAddTraits(.isHeader)
+                ForEach(memory.sources) { record in
+                    DisclosureGroup {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(record.account).foregroundStyle(Theme.ink)
+                            Text(record.source).font(.footnote).foregroundStyle(Theme.inkSoft)
+                            if record == .questions {
+                                NavigationLink {
+                                    PetitionEvidenceView()
+                                } label: {
+                                    Text("See the July 1593 questions")
+                                        .font(.headline).frame(minHeight: 44)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 10)
+                    } label: {
+                        Text(record.title).frame(minHeight: 44, alignment: .leading)
+                    }
+                    .tint(Theme.moss)
+                }
+            }
+            Text("This preview stays on your device. It doesn’t mark Mayo complete or add words to your reviews.")
+                .font(.footnote).foregroundStyle(Theme.inkSoft)
+        }
+        .foregroundStyle(Theme.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
                     Haptics.tick()
                 }
                 .font(.system(size: 12.5, weight: .semibold))

@@ -909,6 +909,9 @@ final class AtlasPrototypeModel: ObservableObject {
     /// Debug resets (`--fresh-county-pack`) clear every run-scoped record for
     /// one pack alongside its page progress.
     func clearRunRecords(for pack: CountyStoryPack) {
+        if pack.id == RockfleetMemory.packID {
+            inspectedEvidenceIDs.removeAll { MayoEvidence(rawValue: $0) != nil }
+        }
         countyExerciseStruggles.removeValue(forKey: pack.id)
         fixtureCollections.removeValue(forKey: pack.id)
         let pageIDs = Set(pack.pages.map(\.id))
