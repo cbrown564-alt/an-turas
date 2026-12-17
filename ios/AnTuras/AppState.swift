@@ -164,14 +164,19 @@ final class AppState: ObservableObject {
         didSet { persist() }
     }
 
-    private let defaults: UserDefaults
+    private let defaults: UserDefaults?
     private static let key = "turas_atlas_progress"
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults store: UserDefaults = .standard) {
+        var defaults: UserDefaults? = store
+        #if DEBUG
+        // Search history and bookmarks also need isolation during atlas UI tests.
+        if ProcessInfo.processInfo.arguments.contains("--transient-test-state") { defaults = nil }
+        #endif
         self.defaults = defaults
         // Read earlier saves in place. Leave retired chapter progress untouched.
         let saved = [Self.key, "turas_progress", "turas_c1"].lazy.compactMap { key -> Saved? in
-            guard let data = defaults.data(forKey: key) else { return nil }
+            guard let data = defaults?.data(forKey: key) else { return nil }
             return try? JSONDecoder().decode(Saved.self, from: data)
         }.first ?? Saved()
         var name = saved.name
@@ -192,6 +197,7 @@ final class AppState: ObservableObject {
     }
 
     private func persist() {
+        guard let defaults else { return }
         var saved = Saved()
         saved.name = learnerName
         saved.savedPersonalSubjects = savedPersonalSubjects

@@ -25,12 +25,6 @@ struct PersonalAtlasSearchView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                AtlasScreenHeader(
-                    focus.eyebrow,
-                    focus.title,
-                    detail: searchModel.coverageNote
-                )
-
                 if let message = searchModel.loadErrorMessage {
                     contentError(message)
                 } else {
@@ -56,6 +50,7 @@ struct PersonalAtlasSearchView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Theme.bg.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(focus.navTitle)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -97,7 +92,7 @@ struct PersonalAtlasSearchView: View {
                 .font(.body)
                 .foregroundStyle(Theme.ink)
                 .submitLabel(.search)
-                .onSubmit { recordSearchOutcome() }
+                .onSubmit { fieldFocused = false; recordSearchOutcome() }
             if !query.isEmpty {
                 Button {
                     query = ""
@@ -111,7 +106,7 @@ struct PersonalAtlasSearchView: View {
             }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 13)
+        .frame(minHeight: 52)
         .background(Theme.raised)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(
@@ -122,10 +117,6 @@ struct PersonalAtlasSearchView: View {
 
     private var invitation: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Give us a name or a place that matters to you. We’ll follow its forms through time.")
-                .font(.system(.body, design: .serif))
-                .foregroundStyle(Theme.ink)
-                .lineSpacing(4)
 
             if focus == .either || focus == .name {
                 suggestionRow(title: "A name you carry", examples: ["Gráinne", "Ó Briain", "Walsh", "Smith"])
@@ -170,6 +161,7 @@ struct PersonalAtlasSearchView: View {
                 }
             }
 
+            Text(searchModel.coverageNote).font(.footnote).foregroundStyle(Theme.inkSoft)
             Toggle("Remember opened atlas pages on this device", isOn: $appState.savePersonalSearchHistory)
                 .font(.footnote)
                 .tint(Theme.moss)
@@ -182,23 +174,24 @@ struct PersonalAtlasSearchView: View {
     private func suggestionRow(title: String, examples: [String]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.inkSoft)
-            FlowWrap(items: examples) { example in
-                Button {
-                    query = example
-                    Haptics.tap()
-                } label: {
-                    Text(example)
-                        .font(.system(.callout, design: .serif, weight: .medium))
-                        .foregroundStyle(Theme.moss)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(Theme.mossTint)
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
-                        .frame(minHeight: 44)
+                .font(.system(.title2, design: .serif, weight: .semibold))
+                .foregroundStyle(Theme.ink)
+            FlowLayout(spacing: 8) {
+                ForEach(examples, id: \.self) { example in
+                    Button {
+                        fieldFocused = false
+                        query = example
+                        Haptics.tap()
+                    } label: {
+                        Text(example)
+                            .font(.system(.body, design: .serif, weight: .medium))
+                            .foregroundStyle(Theme.moss)
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 44)
+                            .background(Theme.mossTint, in: RoundedRectangle(cornerRadius: 6))
+                            .contentShape(Rectangle())
+                    }
                 }
-                .buttonStyle(CarvePress())
             }
         }
     }
@@ -212,9 +205,8 @@ struct PersonalAtlasSearchView: View {
                 .font(.callout)
                 .foregroundStyle(Theme.inkSoft)
                 .lineSpacing(3)
-            Text("We won’t guess at an origin.")
-                .font(.system(.callout, design: .serif))
-                .foregroundStyle(Theme.inkSoft)
+            Button("Clear and try again") { query = ""; fieldFocused = true }
+                .frame(minHeight: 44).foregroundStyle(Theme.moss)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -286,14 +278,11 @@ struct PersonalAtlasSearchView: View {
                 .foregroundStyle(Theme.inkFaint)
                 .padding(.top, 6)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.raised)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(Theme.line.opacity(0.8), lineWidth: 0.8)
-        )
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+        .multilineTextAlignment(.leading)
+        .overlay(alignment: .bottom) { EditorialRule() }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityResultLabel(entry))
     }
@@ -348,7 +337,8 @@ struct PersonalAtlasSearchView: View {
     private func resultContext(_ entry: PersonalIndexEntry) -> String? {
         if entry.kind == .place { return nil }
         guard let nameKind = entry.nameKind else { return nil }
-        return nameKind == .given ? "Given name" : "Surname"
+        let kind = nameKind == .given ? "Given name" : "Surname"
+        return entry.subtitle.localizedCaseInsensitiveContains(kind) ? nil : kind
     }
 
     private func accessibilityResultLabel(_ entry: PersonalIndexEntry) -> String {
@@ -512,22 +502,6 @@ private final class PersonalAtlasSearchModel: ObservableObject {
 enum PersonalSearchFocus: Hashable {
     case either, name, place
 
-    var eyebrow: String {
-        switch self {
-        case .either: return "PERSONAL ATLAS"
-        case .name: return "BEHIND A NAME"
-        case .place: return "BEHIND A PLACE"
-        }
-    }
-
-    var title: String {
-        switch self {
-        case .either: return "A name or a place that matters."
-        case .name: return "Which name shall we look at?"
-        case .place: return "Which place shall we open?"
-        }
-    }
-
     var placeholder: String {
         switch self {
         case .either: return "Name, surname, or place"
@@ -541,21 +515,6 @@ enum PersonalSearchFocus: Hashable {
         case .either: return "Search"
         case .name: return "A name"
         case .place: return "A place"
-        }
-    }
-}
-
-/// Simple wrapping chip row without a third-party layout dependency.
-struct FlowWrap<Item: Hashable, Content: View>: View {
-    let items: [Item]
-    @ViewBuilder let content: (Item) -> Content
-
-    var body: some View {
-        // Flexible wrap via LazyVGrid of adaptive columns.
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 8)], alignment: .leading, spacing: 8) {
-            ForEach(items, id: \.self) { item in
-                content(item)
-            }
         }
     }
 }

@@ -42,7 +42,7 @@ struct PersonalSubjectResultView: View {
                         Image(systemName: appState.isPersonalSubjectSaved(subject.id) ? "bookmark.fill" : "bookmark")
                             .foregroundStyle(Theme.moss)
                     }
-                    .accessibilityLabel(appState.isPersonalSubjectSaved(subject.id) ? "Remove from what matters to you" : "Save to what matters to you")
+                    .accessibilityLabel(appState.isPersonalSubjectSaved(subject.id) ? "Remove from Saved" : "Save to Collection")
                 }
             }
         }
@@ -68,10 +68,18 @@ struct PersonalSubjectResultView: View {
 
                 learningChapter(subject)
 
-                etymologyChapter(subject)
-
-                if let place = subject.placeProfile {
-                    placeGround(place, subject: subject)
+                if hasHistoricalForms(subject) || hasEtymologyBranches(subject) || subject.placeProfile != nil {
+                    DisclosureGroup("History and records") {
+                        VStack(alignment: .leading, spacing: 16) {
+                            historicalForms(subject)
+                            etymologyChapter(subject)
+                            if let place = subject.placeProfile {
+                                placeGround(place, subject: subject)
+                            }
+                        }
+                    }
+                    .font(.headline).tint(Theme.moss).foregroundStyle(Theme.ink)
+                    .padding(20)
                 }
 
                 closingChapter(subject)
@@ -85,6 +93,7 @@ struct PersonalSubjectResultView: View {
         VStack(alignment: .leading, spacing: 24) {
             header(subject)
             shortAnswer(subject)
+            familyBoundary(subject)
         }
         .padding(.horizontal, 20)
         .padding(.top, 18)
@@ -94,10 +103,9 @@ struct PersonalSubjectResultView: View {
 
     @ViewBuilder
     private func learningChapter(_ subject: OriginSubject) -> some View {
-        if hasPronunciationGuides(subject) || hasHistoricalForms(subject) {
+        if hasPronunciationGuides(subject) {
             VStack(alignment: .leading, spacing: 28) {
                 pronunciations(subject)
-                historicalForms(subject)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 28)
@@ -121,8 +129,6 @@ struct PersonalSubjectResultView: View {
         VStack(alignment: .leading, spacing: 0) {
             languageMoment(subject)
                 .padding(.bottom, 30)
-            familyBoundary(subject)
-                .padding(.bottom, 24)
             deeperOrHandoff(subject)
                 .padding(.bottom, 26)
             people(subject)
@@ -143,9 +149,6 @@ struct PersonalSubjectResultView: View {
 
     private func header(_ subject: OriginSubject) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(subject.kind == .name ? "A name you carry" : "A place you know")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.moss)
             Text(subject.canonicalDisplay)
                 .font(.system(.largeTitle, design: .serif, weight: .semibold))
                 .foregroundStyle(Theme.ink)
@@ -601,7 +604,7 @@ struct PersonalSubjectResultView: View {
         let links = subject.nameProfile?.peopleLinks ?? []
         if !links.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("A bearer, not a celebrity list")
+                sectionLabel("People with this name")
                 ForEach(links, id: \.resolvedId) { link in
                     if let route = link.route {
                         Button {
