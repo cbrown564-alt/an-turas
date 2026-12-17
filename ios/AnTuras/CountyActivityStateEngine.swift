@@ -356,6 +356,16 @@ struct CountyActivityStateEngine: Equatable {
             return reject(.beginRecovery, from: from)
         }
     }
+    /// A microphone opt-out advances the chapter without claiming a spoken response.
+    mutating func skipRecording() -> CountyActivityTransition {
+        let from = phase
+        guard completionEvidence == .completedRecordCompare, !isComplete else {
+            return reject(.complete, from: from)
+        }
+        phase = .complete
+        return accept(.complete, from: from)
+    }
+
 
     /// diagnostic → retry, hint → retry, recovery → retry: the response
     /// becomes editable again with the diagnostic or chosen support reachable.

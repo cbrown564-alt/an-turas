@@ -33,6 +33,18 @@ final class CountyActivityStateEngineTests: XCTestCase {
 
     // MARK: Legal transitions
 
+    func testSkippingRecordingAdvancesWithoutGivingSpeakingCredit() {
+        var speaking = selectionEngine(evidence: .completedRecordCompare)
+        let skip = speaking.skipRecording()
+        XCTAssertTrue(skip.accepted)
+        XCTAssertTrue(speaking.isComplete)
+        XCTAssertTrue(skip.memoryEvents.isEmpty)
+        XCTAssertNil(speaking.lastResponseKind)
+        XCTAssertFalse(speaking.skipRecording().accepted)
+        var choice = selectionEngine()
+        XCTAssertFalse(choice.skipRecording().accepted)
+    }
+
     func testUnansweredToAttempt() {
         var engine = selectionEngine()
         let transition = engine.updateResponse(CountyActivityResponse(.selection, marker: "opt-1"))

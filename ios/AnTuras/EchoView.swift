@@ -246,9 +246,11 @@ final class EchoRecorder: NSObject, ObservableObject {
             AVNumberOfChannelsKey: 1,
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue,
         ]
-        guard let r = try? AVAudioRecorder(url: url, settings: settings) else { return }
+        guard let r = try? AVAudioRecorder(url: url, settings: settings), r.record() else {
+            state = .idle
+            return
+        }
         recorder = r
-        r.record()
         state = .recording
     }
 }

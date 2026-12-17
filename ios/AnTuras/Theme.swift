@@ -455,30 +455,35 @@ struct FlowLayout: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY
-        for row in computeRows(proposal: proposal, subviews: subviews) {
+        for row in computeRows(proposal: ProposedViewSize(width: bounds.width, height: nil), subviews: subviews) {
             var x = bounds.minX
             for item in row.items {
-                let size = item.sizeThatFits(.unspecified)
-                item.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
-                x += size.width + spacing
+                item.view.place(at: CGPoint(x: x, y: y), proposal: item.proposal)
+                x += item.width + spacing
             }
             y += row.height + spacing
         }
     }
 
-    private struct Row { var items: [LayoutSubview] = []; var height: CGFloat = 0 }
+    private struct Item { let view: LayoutSubview; let proposal: ProposedViewSize; let width: CGFloat }
+    private struct Row { var items: [Item] = []; var height: CGFloat = 0 }
 
     private func computeRows(proposal: ProposedViewSize, subviews: Subviews) -> [Row] {
         let maxWidth = proposal.width ?? .infinity
         var rows: [Row] = [Row()]
         var x: CGFloat = 0
         for sub in subviews {
-            let size = sub.sizeThatFits(.unspecified)
+            // A sentence can exceed a whole row. Measure and place it with
+            // the same constrained width so the row includes every wrapped line.
+            let ideal = sub.sizeThatFits(.unspecified)
+            let constraint = ideal.width > maxWidth
+                ? ProposedViewSize(width: maxWidth, height: nil) : .unspecified
+            let size = ideal.width > maxWidth ? sub.sizeThatFits(constraint) : ideal
             if x + size.width > maxWidth, !rows[rows.count - 1].items.isEmpty {
                 rows.append(Row())
                 x = 0
             }
-            rows[rows.count - 1].items.append(sub)
+            rows[rows.count - 1].items.append(Item(view: sub, proposal: constraint, width: size.width))
             rows[rows.count - 1].height = max(rows[rows.count - 1].height, size.height)
             x += size.width + spacing
         }
