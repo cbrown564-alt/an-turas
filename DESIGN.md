@@ -261,7 +261,7 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
 - Use `NavigationStack` for hierarchy, native back behavior, sheets for self-contained tasks, and a tab bar only if the product stabilizes around two to five true top-level destinations.
 - Preserve edge-swipe back, safe areas, large-title conventions where appropriate, and native sheet dismissal. Full-screen covers are reserved for genuinely immersive story encounters.
 - Open on Gráinne’s labelled imagined portrait. Offer her spoken name and “Follow Gráinne”. Show the whole island next, then move into Clew Bay when the learner selects Mayo. Keep name and place search in the header. At the July questions, let the reader enlarge the handwriting, hear the Irish name again and open the source guide.
-- Keep Rockfleet in view when the learner first hears *caisleán*. Enable the choices once playback starts at either speed. If playback fails, offer another attempt or a skip without credit. Keep corrections beside the choice and bring the meaning into view after success, including at accessibility text sizes.
+- Keep Rockfleet in view when the learner first hears *caisleán*. Keep corrections beside the choice and bring the meaning into view after success, including at accessibility text sizes.
 - Let the learner replay the household words after matching them. Then ask for the Irish for “castle” without showing the spelling or offering tiles. Make the sound available as a hint. If only the fada is missing, point to the vowel and leave the answer editable. Bring back the coast and the spoken word after recall.
 - Show the same Rockfleet memory at the chapter ending and in An Cnuasach. Lead with the labelled coastal illustration, offer each encountered word as a replay button and let readers reopen the source notes they saw. Keep the chapter preview separate from the Words shelf.
 - Offer “Try the Irish” after Story mode and “Return to the island” after Learning mode. The Story tab offers the saved page or a clearly labelled revisit.
@@ -315,6 +315,9 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
   record and compare; matching; comprehension; or progressive reveal. A container—
   conversation, radio, mistake review, word practice, or completion—arranges families
   across turns or segments; it does not invent a new page composition either.
+- For every listen-and-choose task, enable answers and hints once playback starts at either speed. If playback fails, offer another attempt or a skip without credit. Reveal the Irish and its meaning together after a correct answer.
+- Write plausible alternatives that test the same distinction. Check whether length alone gives away the correct answer across the pack.
+- Count the same visible pages in the chapter and its menu. Label optional pages in the selected mode and keep completion requirements separate.
 - Listening may begin with a word, but phrase and sentence work becomes the default
   after introduction. Recognition formats provide entry and diagnosis; the county
   sequence must later require retrieval or production.

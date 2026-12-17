@@ -3,7 +3,6 @@ import SwiftUI
 // MARK: - Mayo editorial dossier
 
 struct MayoDossierView: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onMeetGrainne: () -> Void
     let onBegin: () -> Void
     let onFieldNote: () -> Void
@@ -14,7 +13,7 @@ struct MayoDossierView: View {
             VStack(alignment: .leading, spacing: 0) {
                 MayoDossierHero()
 
-                Label("Clew Bay editorial landscape · interpretive image", systemImage: "photo")
+                Label("Clew Bay · Generated illustration", systemImage: "photo")
                     .font(.caption)
                     .foregroundStyle(Theme.inkFaint)
                     .padding(.horizontal, EditorialLayout.pageInset)
@@ -41,24 +40,25 @@ struct MayoDossierView: View {
                     .buttonStyle(CarvePress())
 
                     EditorialSectionHeader(
-                        context: "The historical question",
+                        context: "July 1593",
                         title: "What did Gráinne actually ask for?",
-                        detail: "Begin with the state record. Only then compare the famous image of the ‘pirate queen’ with what can be supported."
+                        detail: "Gráinne asked the queen for enough to live on. At Rockfleet, her livelihood depended on land and sea."
                     )
 
-                    Group {
-                        if dynamicTypeSize.isAccessibilitySize {
-                            VStack(spacing: 12) { dossierPromises }
-                        } else {
-                            HStack(alignment: .top, spacing: 12) { dossierPromises }
-                        }
+                    SourceFooter(source: MayoEvidence.pressure.source, onOpen: onOpenEvidence)
+
+                    EditorialRule()
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Irish at Rockfleet")
+                            .font(.system(.title2, design: .serif, weight: .semibold))
+                            .foregroundStyle(Theme.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        SpokenWordRow(irish: "caisleán", meaning: "castle")
+                        SpokenWordRow(irish: "teaghlach", meaning: "family / household")
                     }
 
+                    PrimaryButton(title: "Open the Rockfleet chapter", fullWidth: true, action: onBegin)
                     routeSection
-
-                    SourceFooter(source: "The National Archives · SP 63/170 · July 1593", onOpen: onOpenEvidence)
-
-                    PrimaryButton(title: "Begin · What did she ask for?", fullWidth: true, action: onBegin)
 
                     AtlasRule()
 
@@ -99,30 +99,24 @@ struct MayoDossierView: View {
 
     private var headlinePersonText: some View {
         EditorialSectionHeader(
-            context: "The headline person",
+            context: "Her story",
             title: "Gráinne Ní Mháille",
             detail: "A Mayo leader whose family, livelihood and authority were under pressure in 1593.",
             accent: Theme.atlasGreen
         )
     }
 
-    @ViewBuilder
-    private var dossierPromises: some View {
-        DossierPromise(icon: "doc.text.magnifyingglass", eyebrow: "WHAT SURVIVES", text: "A 1593 state-paper trail concerning Gráinne and members of her family.", accent: Theme.lichen)
-        DossierPromise(icon: "quote.bubble", eyebrow: "WHAT YOU CAN SAY", text: "Identify yourself: Is mise… Then say your name and where you are from.", accent: Theme.moss)
-    }
-
     private var routeSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Eyebrow(text: "THE STORY GEOGRAPHY")
+            Eyebrow(text: "Places in Gráinne’s story")
             HStack(spacing: 0) {
                 RoutePlace(name: "Oileán Chliara", en: "Clare Island", first: true)
                 RouteLine()
                 RoutePlace(name: "Cill Damhnait", en: "Kildavnet")
                 RouteLine()
-                RoutePlace(name: "Carraig an Chabhlaigh", en: "Rockfleet")
+                RoutePlace(name: "Carraig a Chabhlaigh", en: "Rockfleet")
             }
-            Text("These places locate a Mayo life. The route is editorial and not a claim that every movement shown is documented.")
+            Text("These places feature in Gráinne’s story. Her exact route is unknown.")
                 .font(.caption)
                 .foregroundStyle(Theme.inkFaint)
                 .lineSpacing(3)
@@ -131,7 +125,7 @@ struct MayoDossierView: View {
         .background(Theme.sunk)
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Story geography: Oileán Chliara, Clare Island; Cill Damhnait, Kildavnet; Carraig an Chabhlaigh, Rockfleet. This is an editorial route, not a documented movement map.")
+        .accessibilityLabel("Story geography: Oileán Chliara, Clare Island; Cill Damhnait, Kildavnet; Carraig a Chabhlaigh, Rockfleet. This is an editorial route, not a documented movement map.")
     }
 }
 
@@ -170,7 +164,7 @@ private struct MayoDossierHero: View {
         }
         .clipped()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Mayo, Maigh Eo, in Connacht. Clew Bay editorial landscape. Listen: Maigh Eo, plain of the yew trees.")
+        .accessibilityLabel("Mayo in Connacht. Maigh Eo means plain of the yew trees.")
     }
 
     private func coast(height: CGFloat) -> some View {
@@ -185,38 +179,15 @@ private struct MayoDossierHero: View {
 
     private var copy: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text("CONNACHT · MAIGH EO")
+            Text("Connacht")
                 .font(.caption.weight(.semibold))
                 .kerning(1.05)
             Text("Mayo")
                 .font(.system(.largeTitle, design: .serif, weight: .semibold))
-            Text("Listen: Maigh Eo · ‘plain of the yew trees’")
+            Text("Maigh Eo · ‘plain of the yew trees’")
                 .font(.body)
         }
         .foregroundStyle(dynamicTypeSize.isAccessibilitySize ? Theme.salt : imageInk)
-    }
-}
-
-private struct DossierPromise: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let icon: String
-    let eyebrow: String
-    let text: String
-    let accent: Color
-    var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Image(systemName: icon).font(.system(size: 23, weight: .light)).foregroundStyle(accent)
-            Eyebrow(text: eyebrow, color: accent)
-            Text(text)
-                .font(.system(.body, design: .serif))
-                .foregroundStyle(Theme.ink)
-                .lineSpacing(3)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: dynamicTypeSize.isAccessibilitySize ? nil : 170, alignment: .topLeading)
-        .background(Theme.raised)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(accent.opacity(0.35), lineWidth: 0.8))
     }
 }
 

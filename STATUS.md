@@ -9,6 +9,21 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Listening and chapter progress — 2026-12-17
+
+All seven listening choices across the four bundled counties require
+playback. The Irish and English appear together after a correct answer.
+Unavailable audio permits a skip without credit. Of 41 three-option
+questions, seven have a uniquely longest correct answer and seven a
+uniquely shortest one. The revised alternatives are drafts pending
+Irish-language and teaching review. Three dialogue prompts use existing
+written questions in place of unrelated audio cues.
+
+The Rockfleet chapter and menu count the same 20 Learning pages, including
+two marked optional. The requirements for county credit have not changed.
+The Mayo dossier previews the castle and household words and links the
+question about Gráinne’s request to her July petition.
+
 ### Wider atlas — 2026-12-17
 
 An tOileán shows all 32 counties. Its four story labels open Mayo, Offaly,

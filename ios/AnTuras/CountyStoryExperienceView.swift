@@ -73,7 +73,7 @@ struct CountyStoryExperienceView: View {
             }
         }
         .sheet(isPresented: $showingChapterMenu) {
-            CountyChapterMenuView(pack: pack) { selectedMode in
+            CountyChapterMenuView(pack: pack, visiblePages: visiblePages(for:)) { selectedMode in
                 _ = atlas.switchMode(in: pack, to: selectedMode)
                 finishedMode = nil
                 showingChapterMenu = false
@@ -795,6 +795,7 @@ private struct CountyChapterMenuView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     @Environment(\.dismiss) private var dismiss
     let pack: CountyStoryPack
+    let visiblePages: (CountyStoryMode) -> [CountyStoryPage]
     let onSelectMode: (CountyStoryMode) -> Void
     let onSelectPage: (String) -> Void
     let onReturnToIsland: () -> Void
@@ -821,14 +822,21 @@ private struct CountyChapterMenuView: View {
                     }
                 }
 
+                let visibleIDs = Set(visiblePages(mode).map(\.id))
+                let required = Set(pack.requiredPageIDs(for: mode))
                 ForEach(pack.chapters) { chapter in
                     Section(chapter.title) {
-                        ForEach(chapter.pages.filter { $0.visibility.includes(mode) }) { page in
+                        ForEach(chapter.pages.filter { visibleIDs.contains($0.id) }) { page in
                             Button { onSelectPage(page.id) } label: {
                                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                                     Image(systemName: atlas.isPageComplete(page.id, in: pack.id) ? "checkmark.circle.fill" : "circle")
                                         .foregroundStyle(atlas.isPageComplete(page.id, in: pack.id) ? Theme.moss : Theme.inkFaint)
-                                    Text(page.title).foregroundStyle(Theme.ink)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(page.title).foregroundStyle(Theme.ink)
+                                        if !required.contains(page.id) {
+                                            Text("Optional").font(.subheadline).foregroundStyle(Theme.inkSoft)
+                                        }
+                                    }
                                     Spacer()
                                     if page.kind == .exercise { Image(systemName: "text.book.closed").foregroundStyle(Theme.inkFaint) }
                                 }
@@ -839,6 +847,7 @@ private struct CountyChapterMenuView: View {
                                 [
                                     atlas.resumePageID(for: pack, mode: mode) == page.id ? "Current page" : nil,
                                     atlas.isPageComplete(page.id, in: pack.id) ? "Completed" : nil,
+                                    required.contains(page.id) ? nil : "Optional",
                                     page.kind == .exercise ? "Practice" : nil
                                 ].compactMap { $0 }.joined(separator: ", ")
                             )
@@ -865,8 +874,9 @@ private struct CountyChapterMenuView: View {
     }
 
     private func modeDetail(_ mode: CountyStoryMode) -> String {
-        let completed = atlas.completedRequiredPages(in: pack, mode: mode)
-        let total = pack.requiredPageIDs(for: mode).count
+        let pages = visiblePages(mode)
+        let completed = pages.filter { atlas.isPageComplete($0.id, in: pack.id) }.count
+        let total = pages.count
         return "\(completed) of \(total) pages complete"
     }
 }

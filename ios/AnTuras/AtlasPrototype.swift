@@ -236,7 +236,9 @@ struct AtlasPrototypeView: View {
                 onMeetGrainne: { path.append(.grainnePerson) },
                 onBegin: beginStory,
                 onFieldNote: { path.append(.fieldNote) },
-                onOpenEvidence: { path.append(.evidence) }
+                onOpenEvidence: {
+                    path.append(.pageEvidence(packID: RockfleetMemory.packID, pageID: "mayo.rockfleet.pressure"))
+                }
             )
         case .grainnePerson:
             GrainnePersonView(

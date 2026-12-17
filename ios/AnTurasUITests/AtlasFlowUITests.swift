@@ -2,6 +2,74 @@ import XCTest
 import UIKit
 
 final class AtlasFlowUITests: XCTestCase {
+    func testCountyListeningRequiresPlayback() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        let lines = [
+            ("dublin.sihtric-penny", "dublin.port-before-mint.hear-port", "A city and settlement are at the dark pool; a ship is on the river."),
+            ("dublin.sihtric-penny", "dublin.first-penny.hear-coin-movement", "The design came. The penny went from the mint."),
+            ("meath.trim-de-lacy", "meath.before-the-grant.hear-existing-place", "The old land has a name and a settlement is there."),
+            ("meath.trim-de-lacy", "meath.first-fortification.hear-fortification", "People live in the house. Stand in the castle."),
+            ("offaly.cross-of-the-scriptures", "offaly.river-road.hear-river", "A river, boat and road are here."),
+            ("offaly.cross-of-the-scriptures", "offaly.carved-cross.hear-looking", "Stand here and look at the stone cross.")
+        ]
+        for (index, line) in lines.enumerated() {
+            let (pack, page, answer) = line
+            app.launchArguments = ["--county-pack", pack, "--mode", "learning", "--page", page,
+                                   "--fresh-county-pack", "--transient-test-state", "--appearance",
+                                   index.isMultiple(of: 2) ? "light" : "dark"]
+            app.launch()
+            let choice = app.buttons[answer]
+            XCTAssertTrue(choice.waitForExistence(timeout: 6), page)
+            XCTAssertFalse(choice.isEnabled, page)
+            XCTAssertFalse(app.buttons["Show a hint"].exists)
+            XCTAssertFalse(app.buttons["Continue"].isEnabled)
+            if index == 0 {
+                XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'linn dubh'")).firstMatch.exists)
+            }
+            keepScreenshot(named: "Listen before \(index)", from: app)
+            tapButton(index.isMultiple(of: 2) ? "Listen" : "Play slowly", in: app)
+            XCTAssertTrue(choice.isEnabled, page)
+            tapButton(answer, in: app)
+            XCTAssertTrue(app.buttons["Continue"].isEnabled, page)
+            XCTAssertTrue(app.staticTexts[answer].exists, page)
+            keepScreenshot(named: "Listen after \(index)", from: app)
+        }
+    }
+
+    func testRockfleetMenuAndDossier() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--mayo-dossier", "--transient-test-state", "--appearance", "light"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Irish at Rockfleet"].waitForExistence(timeout: 6))
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Listen: Maigh Eo'")).firstMatch.exists)
+        keepScreenshot(named: "Dossier", from: app)
+        app.swipeUp()
+        tapButton("Hear teaghlach, family / household", in: app)
+        XCTAssertEqual(app.buttons["Hear teaghlach, family / household"].value as? String, "Played")
+        keepScreenshot(named: "Dossier Irish", from: app)
+        let petition = app.buttons.matching(NSPredicate(format: "label CONTAINS 'f. 204'")).firstMatch
+        XCTAssertTrue(petition.waitForExistence(timeout: 5))
+        if !petition.isHittable { app.swipeDown() }
+        petition.tap()
+        XCTAssertTrue(app.staticTexts["What Gráinne asked for"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["See the July 1593 questions"].exists)
+        keepScreenshot(named: "Petition", from: app)
+        app.navigationBars.buttons.firstMatch.tap()
+        tapButton("Open the Rockfleet chapter", in: app)
+        let mode = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Learning mode'")).firstMatch
+        XCTAssertTrue(mode.waitForExistence(timeout: 5))
+        if !mode.isHittable { app.swipeUp() }
+        mode.tap()
+        tapButton("Follow the tide", in: app)
+        tapButton("Chapter menu", in: app)
+        let learning = app.buttons.matching(NSPredicate(format: "label CONTAINS '1 of 20 pages complete'")).firstMatch
+        XCTAssertTrue(learning.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["What’s the Irish for castle?"].value as? String == "Optional, Practice")
+        keepScreenshot(named: "Learning pages", from: app)
+    }
+
     func testFirstListeningTaskAccessibilityInBothAppearances() throws {
         for appearance in ["light", "dark"] {
             let app = XCUIApplication()
@@ -461,6 +529,7 @@ final class AtlasFlowUITests: XCTestCase {
     func testReviewDraftOpensThePackBackedRecoveryModel() throws {
         let app = XCUIApplication()
         app.launchArguments = [
+            "--transient-test-state",
             "--county-pack", "offaly.cross-of-the-scriptures",
             "--fresh-county-pack",
             "--mode", "learning",
@@ -475,13 +544,13 @@ final class AtlasFlowUITests: XCTestCase {
 
         // First wrong selection: the diagnostic attaches to the row and the
         // attempt stays open — no struggle chrome yet (D27 repair window).
-        app.buttons["Every letter survives clearly and scholars agree on one translation."].tap()
+        app.buttons["Enough letters survive to settle how the prayer names Flann and Colmán and who commissioned the cross."].tap()
         XCTAssertTrue(app.staticTexts["The inscription is damaged and debated."].waitForExistence(timeout: 2))
         XCTAssertFalse(app.staticTexts["Not quite"].exists)
         XCTAssertFalse(next.isEnabled)
 
         // A second wrong without self-correcting fires the struggle signal.
-        app.buttons["It records Flann's spoken instructions to the carvers."].tap()
+        app.buttons["The prayer preserves the words Flann used when he asked the carvers to make the cross for the monastery."].tap()
         XCTAssertTrue(app.staticTexts["Not quite"].waitForExistence(timeout: 2))
         XCTAssertFalse(next.isEnabled)
 
@@ -813,6 +882,7 @@ final class AtlasFlowUITests: XCTestCase {
     func testRockfleetWrongAnswerStaysRepairableInPlace() throws {
         let app = XCUIApplication()
         app.launchArguments = [
+            "--transient-test-state",
             "--county-pack", "mayo.grainne-1593",
             "--mode", "learning",
             "--page", "mayo.rockfleet.listen-caislean",
@@ -822,7 +892,7 @@ final class AtlasFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Which part of Rockfleet do you hear?")).firstMatch.waitForExistence(timeout: 5))
 
-        let options = ["castle", "ship", "coast"].map { app.buttons[$0] }
+        let options = ["castle", "ship", "shoreline"].map { app.buttons[$0] }
         let initial = options.sorted { $0.frame.minY < $1.frame.minY }.map(\.label)
         keepScreenshot(named: "Choice order", from: app)
         XCTAssertFalse(app.staticTexts["Caisleán"].exists)
@@ -841,7 +911,7 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "First repair", from: app)
 
         // A second wrong without self-correcting fires the struggle signal (D27).
-        tapChoice("coast", in: app)
+        tapChoice("shoreline", in: app)
         XCTAssertTrue(app.staticTexts["Not quite"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Listen again and look at the tower. What kind of building is it?")).firstMatch.exists)
         XCTAssertFalse(app.buttons["Continue"].isEnabled)
