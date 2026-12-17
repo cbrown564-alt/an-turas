@@ -40,7 +40,7 @@ struct FirstEncounterTakeawayView: View {
                         .lineSpacing(4)
                 }
 
-                PrimaryButton(title: "Continue the authored road", fullWidth: true) {
+                PrimaryButton(title: "Explore the island", fullWidth: true) {
                     Haptics.tap()
                     onContinue()
                 }
@@ -58,8 +58,8 @@ struct FirstEncounterTakeawayView: View {
 // MARK: - An Cnuasach
 
 private enum CollectionShelf: String, CaseIterable, Identifiable {
-    case matters = "Matters"
-    case survives = "Survives"
+    case saved = "Saved"
+    case sources = "Sources"
     case made = "Made"
     case words = "Words"
     var id: String { rawValue }
@@ -73,16 +73,17 @@ struct AtlasCollectionView: View {
     let onOpenFieldNote: () -> Void
     var onOpenPersonalSubject: (String) -> Void = { _ in }
     var onOpenPersonalSearch: () -> Void = {}
-    @State private var shelf: CollectionShelf = .survives
+    @State private var shelf: CollectionShelf = .sources
     @State private var showingMemory = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                Text("An Cnuasach").font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
                 if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
                    let memory = RockfleetMemory(atlas: atlas, pack: pack) {
-                    Text("An Cnuasach").font(.system(.title, design: .serif, weight: .semibold))
-                        .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
                     Button { showingMemory = true } label: {
                         VStack(alignment: .leading, spacing: 12) {
                             RockfleetCover()
@@ -114,19 +115,18 @@ struct AtlasCollectionView: View {
                             .toolbar { Button("Done") { showingMemory = false } }
                         }
                     }
-                } else {
-                    AtlasScreenHeader("AN CNUASACH · THE COLLECTION", "Evidence, making, language.", detail: "What survived is never confused with what you made. Saved names and places sit apart under what matters to you.")
                 }
 
-                Picker("Collection shelf", selection: $shelf) {
-                    ForEach(CollectionShelf.allCases) { Text($0.rawValue).tag($0) }
+                if typeSize.isAccessibilitySize {
+                    shelfPicker.pickerStyle(.menu)
+                } else {
+                    shelfPicker.pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
 
                 Group {
                     switch shelf {
-                    case .matters: mattersShelf
-                    case .survives: survivesShelf
+                    case .saved: savedShelf
+                    case .sources: sourcesShelf
                     case .made: madeShelf
                     case .words: wordsShelf
                     }
@@ -140,27 +140,21 @@ struct AtlasCollectionView: View {
         .background(Theme.bg.ignoresSafeArea())
     }
 
-    private var mattersShelf: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ShelfIntroduction(
-                number: appState.savedPersonalSubjects.isEmpty ? "WAITING" : "\(appState.savedPersonalSubjects.count) SAVED",
-                text: "Names and places you chose to keep. Separate from historical evidence and from learner-made objects."
-            )
+    private var shelfPicker: some View {
+        Picker("Collection shelf", selection: $shelf) {
+            ForEach(CollectionShelf.allCases) { Text($0.rawValue).tag($0) }
+        }
+        .tint(Theme.moss)
+    }
 
+    private var savedShelf: some View {
+        VStack(alignment: .leading, spacing: 14) {
             if appState.savedPersonalSubjects.isEmpty {
+                Text("Bookmark a name or place to find it here.").foregroundStyle(Theme.inkSoft)
                 Button(action: onOpenPersonalSearch) {
-                    AtlasCard(accent: Theme.moss) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Nothing saved yet")
-                                .font(.system(size: 18, weight: .semibold, design: .serif))
-                                .foregroundStyle(Theme.ink)
-                            Text("Open the personal atlas and save a name or place that matters.")
-                                .font(.system(size: 13.5))
-                                .foregroundStyle(Theme.inkSoft)
-                        }
-                    }
-                }
-                .buttonStyle(CarvePress())
+                    Label("Search a name or place", systemImage: "magnifyingglass")
+                        .font(.headline).frame(minHeight: 44)
+                }.tint(Theme.moss)
             } else {
                 ForEach(appState.savedPersonalSubjects, id: \.self) { id in
                     if let subject = PersonalAtlasLoader.subject(id: id) {
@@ -170,10 +164,10 @@ struct AtlasCollectionView: View {
                             HStack(spacing: 12) {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(subject.canonicalDisplay)
-                                        .font(.system(size: 17, weight: .semibold, design: .serif))
+                                        .font(.system(.headline, design: .serif))
                                         .foregroundStyle(Theme.ink)
                                     Text(subject.subtitle)
-                                        .font(.system(size: 12.5))
+                                        .font(.subheadline)
                                         .foregroundStyle(Theme.inkSoft)
                                 }
                                 Spacer()
@@ -191,15 +185,13 @@ struct AtlasCollectionView: View {
         }
     }
 
-    private var survivesShelf: some View {
+    private var sourcesShelf: some View {
         VStack(alignment: .leading, spacing: 14) {
-            let evidenceCount = (atlas.progress.evidenceInspected ? 1 : 0) + atlas.evidenceStories().count
-            ShelfIntroduction(number: evidenceCount > 0 ? "\(evidenceCount) ENCOUNTERED" : "A SHELF WAITING", text: "Documents, objects, places and recordings retain provenance, certainty and the question they answered.")
-
-            Button(action: onOpenEvidence) {
-                EvidenceCollectionCard(unlocked: atlas.progress.evidenceInspected)
-            }
-            .buttonStyle(CarvePress())
+            sourceLink("The July 1593 questions", detail: "Gráinne Ní Mháille · The National Archives",
+                       icon: "doc.text", action: onOpenEvidence)
+            EditorialRule()
+            sourceLink("Breastagh Ogham stone", detail: "Mayo · Inscription and reconstruction",
+                       icon: "line.diagonal", action: onOpenFieldNote)
 
             ForEach(atlas.evidenceStories()) { story in
                 Button { onOpenLaunchEvidence(story.id) } label: {
@@ -224,55 +216,40 @@ struct AtlasCollectionView: View {
                 EditorialRule()
             }
 
-            Button(action: onOpenFieldNote) {
-                AtlasCard(accent: Theme.stone) {
-                    HStack(spacing: 14) {
-                        Image(systemName: "line.diagonal")
-                            .font(.system(size: 30, weight: .light))
-                            .foregroundStyle(Theme.stone)
-                            .frame(width: 48)
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack { Text("Breastagh Ogham stone").font(.system(size: 17, weight: .semibold, design: .serif)); CertaintyPill(certainty: .material) }
-                            Text(atlas.progress.fieldNoteVisited ? "Field note visited · damaged marks and their limits" : "A field note remains available on the island")
-                                .font(.system(size: 12.5)).foregroundStyle(Theme.inkSoft)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(Theme.inkFaint)
-                    }
-                }
-            }
-            .buttonStyle(CarvePress())
-
-            futureEvidence
         }
+    }
+
+    private func sourceLink(_ title: String, detail: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: icon).font(.title2).frame(width: 30).foregroundStyle(Theme.moss)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.system(.headline, design: .serif)).foregroundStyle(Theme.ink)
+                    Text(detail).font(.subheadline).foregroundStyle(Theme.inkSoft)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(Theme.moss)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: 54)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var madeShelf: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ShelfIntroduction(number: "YOURS, CLEARLY LABELLED", text: "Traces, recordings, maps and crafted responses belong here — beside evidence, never disguised as it.")
-            AtlasCard(accent: Theme.moss) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Image(systemName: "signature").font(.system(size: 32, weight: .light)).foregroundStyle(Theme.moss)
-                        Spacer()
-                        Text("MADE BY YOU").font(.system(size: 9, weight: .bold)).kerning(1.1).foregroundStyle(Theme.moss)
-                    }
-                    Text(atlas.learnerName.isEmpty ? "Your first Irish introduction" : "Is mise \(atlas.learnerName).")
-                        .font(.system(size: 25, weight: .semibold, design: .serif))
-                        .foregroundStyle(Theme.ink)
-                    Text(atlas.progress.storyCompleted ? "Carried from the Mayo story · reusable anywhere" : "Complete the Mayo story to carry your introduction here.")
-                        .font(.system(size: 12.5)).foregroundStyle(Theme.inkSoft)
-                }
+            if atlas.progress.storyCompleted, !atlas.learnerName.isEmpty {
+                Text("Is mise \(atlas.learnerName).")
+                    .font(.system(.title2, design: .serif)).foregroundStyle(Theme.ink)
             }
-            AtlasCard(accent: Theme.stone) {
-                HStack(spacing: 13) {
-                    Image(systemName: "hand.draw").font(.system(size: 27, weight: .light)).foregroundStyle(Theme.stone)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Ogham tracing study").font(.system(size: 17, weight: .semibold, design: .serif)).foregroundStyle(Theme.ink)
-                        Text(atlas.progress.fieldNoteVisited ? "Made during the Breastagh reconstruction register." : "Available inside the Breastagh field note.")
-                            .font(.system(size: 12.5)).foregroundStyle(Theme.inkSoft)
-                    }
-                }
+            if atlas.progress.fieldNoteVisited {
+                sourceLink("Ogham tracing study", detail: "Revisit the Breastagh reconstruction",
+                           icon: "hand.draw", action: onOpenFieldNote)
+            } else if atlas.progress.madeArtifactIDs.isEmpty && (!atlas.progress.storyCompleted || atlas.learnerName.isEmpty) {
+                Text("You haven’t made anything yet.").foregroundStyle(Theme.inkSoft)
+                sourceLink("Explore the Breastagh stone", detail: "Follow the surviving marks in the inscription.",
+                           icon: "hand.draw", action: onOpenFieldNote)
             }
             ForEach(LaunchCountyCatalog.stories.filter { atlas.progress.madeArtifactIDs.contains($0.id) }) { story in
                 HStack(spacing: 14) {
@@ -297,15 +274,28 @@ struct AtlasCollectionView: View {
         VStack(alignment: .leading, spacing: 14) {
             let countyWords = atlas.carriedWordsByCounty()
             let wordCount = countyWords.reduce(0) { $0 + $1.words.count }
-            ShelfIntroduction(number: wordCount > 0 ? "\(wordCount) WORDS · \(countyWords.count) COUNTIES" : "WORDS BEGIN IN STORIES", text: "Vocabulary is a growing personal map: first encounter, later uses, pronunciation and return state.")
-
-            tegProgress(countyCount: countyWords.count)
+            if wordCount == 0 {
+                Text("Words from completed counties will appear here.")
+                    .foregroundStyle(Theme.inkSoft)
+                if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
+                   let memory = RockfleetMemory(atlas: atlas, pack: pack), !memory.words.isEmpty {
+                    Button("Replay the Rockfleet words") { showingMemory = true }
+                        .font(.headline).foregroundStyle(Theme.moss).frame(minHeight: 44)
+                }
+            } else {
+                Text("\(wordCount) WORDS · \(countyWords.count) COUNTIES")
+                    .font(.subheadline).foregroundStyle(Theme.inkSoft)
+                tegProgress(countyCount: countyWords.count)
+            }
 
             ForEach(Array(countyWords.enumerated()), id: \.offset) { _, group in
                 DisclosureGroup {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(group.words) { word in
-                            WordCarryCard(word: word, unlocked: true)
+                            SpokenWordRow(irish: word.ga, meaning: word.en)
+                            Text("Say it like · \(word.sound)").font(.subheadline).foregroundStyle(Theme.moss)
+                            Text(word.anchor).font(.footnote).foregroundStyle(Theme.inkSoft)
+                            EditorialRule()
                         }
                     }
                     .padding(.top, 10)
@@ -320,14 +310,6 @@ struct AtlasCollectionView: View {
                     .frame(minHeight: 44)
                 }
                 .tint(Theme.moss)
-            }
-            AtlasCard(accent: Theme.inkFaint) {
-                HStack(spacing: 12) {
-                    RingOfTwenty(carried: 0, size: 56, numeral: 20)
-                        .accessibilityHidden(true)
-                    Text("Each completed county road carries twenty useful words here for later return.")
-                        .font(.system(size: 13)).foregroundStyle(Theme.inkSoft).lineSpacing(3)
-                }
             }
         }
     }
@@ -362,124 +344,6 @@ struct AtlasCollectionView: View {
         }
     }
 
-    private var futureEvidence: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            let pending = LaunchCountyCatalog.stories.filter { !atlas.isCountyComplete($0.id) }
-            Eyebrow(text: "STILL AHEAD")
-            if pending.isEmpty {
-                Text("The four launch-road evidence records are in hand. The remaining counties stay white while their stories are researched and reviewed.")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.inkSoft)
-                    .lineSpacing(3)
-            } else {
-                HStack(spacing: 10) {
-                    ForEach(pending) { story in
-                        FutureObject(
-                            icon: story.objectKind == .cross ? "plus" : (story.objectKind == .penny ? "circle" : "building.columns"),
-                            title: story.sourceTitle,
-                            place: "\(story.countyEn) · \(story.era)"
-                        )
-                    }
-                }
-            }
-        }
-        .padding(.top, 8)
-    }
-}
-
-private struct ShelfIntroduction: View {
-    let number: String
-    let text: String
-    var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Eyebrow(text: number)
-            Text(text).font(.system(size: 14)).foregroundStyle(Theme.inkSoft).lineSpacing(3)
-        }
-        .padding(.vertical, 4)
-    }
-}
-
-private struct EvidenceCollectionCard: View {
-    let unlocked: Bool
-    var body: some View {
-        AtlasCard(accent: unlocked ? Theme.lichen : Theme.stone) {
-            HStack(spacing: 15) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 4).fill(Color(light: 0xD9C99E, dark: 0x76694C))
-                    VStack(spacing: 5) {
-                        ForEach(0..<6, id: \.self) { i in
-                            Rectangle().fill(Theme.ink.opacity(0.35)).frame(width: CGFloat(28 + (i % 2) * 7), height: 1)
-                        }
-                    }
-                }
-                .frame(width: 70, height: 92)
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack { CertaintyPill(certainty: .documented); Spacer() }
-                    Text("1593 state-paper record")
-                        .font(.system(size: 19, weight: .semibold, design: .serif)).foregroundStyle(Theme.ink)
-                    Text(unlocked ? "Mayo · Gráinne Ní Mháille · original State Paper inspected" : "Encounter it inside the Mayo documentary")
-                        .font(.system(size: 12.5)).foregroundStyle(Theme.inkSoft).lineSpacing(3)
-                    Text("Question · What did she ask for?")
-                        .font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Theme.lichen)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(Theme.inkFaint)
-            }
-        }
-    }
-}
-
-private struct FutureObject: View {
-    let icon: String
-    let title: String
-    let place: String
-    var body: some View {
-        VStack(spacing: 7) {
-            Image(systemName: icon).font(.system(size: 25, weight: .ultraLight)).foregroundStyle(Theme.stone)
-            Text(title).font(.system(size: 13, weight: .semibold, design: .serif)).foregroundStyle(Theme.ink)
-            Text(place).font(.system(size: 8.5)).foregroundStyle(Theme.inkFaint).multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity, minHeight: 110)
-        .background(Theme.sunk)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.line, style: StrokeStyle(lineWidth: 0.8, dash: [3, 4])))
-    }
-}
-
-private struct WordCarryCard: View {
-    let word: AtlasWord
-    let unlocked: Bool
-    @State private var expanded = false
-    var body: some View {
-        Button {
-            guard unlocked else { return }
-            Haptics.tap()
-            withAnimation(Motion.settle) { expanded.toggle() }
-        } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(unlocked ? word.ga : "••••")
-                        .font(.system(size: 22, weight: .semibold, design: .serif)).foregroundStyle(unlocked ? Theme.moss : Theme.inkFaint)
-                    Text(unlocked ? word.en : "carried after the story")
-                        .font(.system(size: 12.5)).foregroundStyle(Theme.inkSoft)
-                    Spacer()
-                    Image(systemName: unlocked ? (expanded ? "chevron.up" : "chevron.down") : "lock")
-                        .font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.inkFaint)
-                }
-                if expanded && unlocked {
-                    AtlasRule()
-                    Text("Say it like · \(word.sound)").font(.system(size: 11.5, weight: .medium)).foregroundStyle(Theme.inkFaint)
-                    Label(word.anchor, systemImage: "mappin.and.ellipse")
-                        .font(.system(size: 12.5)).foregroundStyle(Theme.inkSoft)
-                }
-            }
-            .padding(15)
-            .background(Theme.raised)
-            .clipShape(RoundedRectangle(cornerRadius: 9))
-            .overlay(RoundedRectangle(cornerRadius: 9).stroke(Theme.line, lineWidth: 0.8))
-        }
-        .buttonStyle(CarvePress())
-    }
 }
 
 // MARK: - Ar Ais
@@ -487,8 +351,10 @@ private struct WordCarryCard: View {
 struct AtlasReturnView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     let onOpenEvidence: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var answer = ""
-    @State private var pennyRestored = false
+    @State private var revealed = false
+    @State private var wordIndex = 0
     @State private var reviewCandidate: AtlasReviewCandidate?
     @State private var reviewComplete = false
     @State private var reviewStruggled = false
@@ -496,25 +362,70 @@ struct AtlasReturnView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                AtlasScreenHeader("AR AIS · RETURN", atlas.progress.returnAnswered ? "The groove is clear again." : "Return to meaning, not task debt.", detail: "People, places, phrases and sources reappear when a new connection can make them sharper.")
-
+                Text("Ar Ais")
+                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
                 reviewReturn
-
-                if atlas.progress.storyCompleted {
-                    phraseReturn
-                } else {
-                    AtlasCard(accent: Theme.atlasGreen) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Nothing is overdue.")
-                                .font(.system(size: 24, weight: .semibold, design: .serif)).foregroundStyle(Theme.ink)
-                            Text("Complete the Mayo documentary and this place will remember the phrase, question and evidence you carried out.")
-                                .font(.system(size: 14.5)).foregroundStyle(Theme.inkSoft).lineSpacing(4)
+                if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
+                   let memory = RockfleetMemory(atlas: atlas, pack: pack) {
+                    RockfleetCover()
+                    if !memory.words.isEmpty {
+                        let word = memory.words[wordIndex % memory.words.count]
+                        Text("What’s the Irish for “\(word.detail)”?")
+                            .font(.system(.title2, design: .serif, weight: .semibold))
+                            .foregroundStyle(Theme.ink)
+                        if revealed {
+                            SpokenWordRow(irish: word.title, meaning: word.detail).id(word.id)
+                        }
+                        Button {
+                            if revealed { wordIndex = (wordIndex + 1) % memory.words.count }
+                            revealed.toggle()
+                        } label: {
+                            Text(revealed ? (memory.words.count > 1 ? "Next word" : "Try again") : "Show the word")
+                                .font(.headline).foregroundStyle(Theme.moss)
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .background(Theme.mossTint, in: RoundedRectangle(cornerRadius: 9))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        Button("Open your story") { atlas.tab = .story }
+                            .frame(minHeight: 44).foregroundStyle(Theme.moss)
+                    }
+                    if memory.sources.contains(.questions) {
+                        Button(action: onOpenEvidence) {
+                            Label("Reopen the July 1593 questions", systemImage: "doc.text")
+                                .frame(minHeight: 44).foregroundStyle(Theme.moss)
                         }
                     }
+                } else if !atlas.progress.storyCompleted && reviewCandidate == nil {
+                    Text("Return to the shore at Rockfleet with Gráinne.")
+                        .font(.system(.title2, design: .serif)).foregroundStyle(Theme.ink)
+                    Button("Open your story") { atlas.tab = .story }
+                        .frame(minHeight: 44).foregroundStyle(Theme.moss)
                 }
-
-                evidenceReturn
-                futureReturn
+                if atlas.progress.storyCompleted { phraseReturn }
+                EditorialRule()
+                NavigationLink {
+                    AtlasCalendarView()
+                        .navigationTitle("An Féilire")
+                        .navigationBarTitleDisplayMode(.inline)
+                } label: {
+                    HStack(spacing: 12) {
+                        if !typeSize.isAccessibilitySize { Image(systemName: "calendar").font(.title2) }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("An Féilire").font(.headline)
+                            Text(AtlasCalendarRitual.current().context).font(.subheadline).foregroundStyle(Theme.inkSoft)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                    }
+                    .foregroundStyle(Theme.moss)
+                    .frame(minHeight: 54)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityLabel("An Féilire")
             }
             .padding(20)
             .padding(.bottom, 34)
@@ -531,18 +442,29 @@ struct AtlasReturnView: View {
             AtlasCard(accent: Theme.moss) {
                 VStack(alignment: .leading, spacing: 13) {
                     HStack {
-                        EditorialContextLabel(text: "A word asks from \(candidate.county)", color: Theme.moss)
+                        EditorialContextLabel(text: "A word from \(candidate.county)", color: Theme.moss)
                         Spacer()
                         Text(reviewDueLabel(candidate)).font(.caption).foregroundStyle(Theme.inkFaint)
                     }
                     Text(candidate.word.anchor)
                         .font(.system(.title3, design: .serif, weight: .semibold))
                         .foregroundStyle(Theme.ink)
-                    AtlasAudioLine(ga: candidate.word.ga, en: candidate.word.en, sound: candidate.word.sound)
+                    if reviewComplete {
+                        SpokenWordRow(irish: candidate.word.ga, meaning: candidate.word.en)
+                        Text("Say it like · \(candidate.word.sound)").font(.subheadline).foregroundStyle(Theme.moss)
+                    } else {
+                        Button {
+                            SpeechService.shared.speak(candidate.word.ga)
+                        } label: {
+                            Label("Hear the word", systemImage: "speaker.wave.2.fill").frame(minHeight: 44)
+                        }
+                        .disabled(!SpeechService.shared.canSpeak(candidate.word.ga))
+                        .foregroundStyle(Theme.moss)
+                    }
 
                     if reviewComplete {
                         Label {
-                            Text(reviewStruggled ? "Restored. This word will return tomorrow." : "Clear again. The next return will wait longer.")
+                            Text(reviewStruggled ? "You’ll see this word again tomorrow." : "That’s right.")
                         } icon: {
                             FadaTick(size: 18)
                         }
@@ -579,24 +501,11 @@ struct AtlasReturnView: View {
                             .buttonStyle(CarvePress())
                         }
                         if reviewStruggled {
-                            Label("Not that meaning here. Listen or read once more, then recover it.", systemImage: "arrow.counterclockwise")
+                            Label("Listen again and try another meaning.", systemImage: "arrow.counterclockwise")
                                 .font(.subheadline)
                                 .foregroundStyle(Theme.rust)
                         }
                     }
-                }
-            }
-        } else {
-            AtlasCard(accent: Theme.stone) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("No word is asking yet.")
-                        .font(.system(.title3, design: .serif, weight: .semibold))
-                        .foregroundStyle(Theme.ink)
-                    Text(atlas.completedLaunchCountyCount == 0
-                         ? "Complete the Mayo documentary and its language will return through place and meaning."
-                         : "The words already carried are resting. There is no overdue count and nothing to clear.")
-                        .font(.body)
-                        .foregroundStyle(Theme.inkSoft)
                 }
             }
         }
@@ -664,56 +573,6 @@ struct AtlasReturnView: View {
         }
     }
 
-    private var evidenceReturn: some View {
-        Button(action: onOpenEvidence) {
-            AtlasCard(accent: Theme.lichen) {
-                HStack(spacing: 14) {
-                    Image(systemName: "doc.text.magnifyingglass")
-                        .font(.system(size: 30, weight: .light)).foregroundStyle(Theme.lichen).frame(width: 46)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Eyebrow(text: "SOURCE RETURN", color: Theme.lichen)
-                        Text("Which claim did the 1593 record support?")
-                            .font(.system(size: 17, weight: .semibold, design: .serif)).foregroundStyle(Theme.ink)
-                        Text("Open the evidence beside the later account again.")
-                            .font(.system(size: 12.5)).foregroundStyle(Theme.inkSoft)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(Theme.inkFaint)
-                }
-            }
-        }
-        .buttonStyle(CarvePress())
-    }
-
-    private var futureReturn: some View {
-        AtlasCard(accent: Theme.stone) {
-            VStack(alignment: .leading, spacing: 11) {
-                HStack {
-                    Eyebrow(text: "A FUTURE CONNECTION")
-                    Spacer()
-                    CertaintyPill(certainty: .material)
-                }
-                Text("Sihtric’s penny has lost part of its legend.")
-                    .font(.system(size: 19, weight: .semibold, design: .serif)).foregroundStyle(Theme.ink)
-                HStack(spacing: 3) {
-                    ForEach(Array("SITRIC REX DUBLIN".enumerated()), id: \.offset) { index, character in
-                        Text(pennyRestored || index % 5 != 2 ? String(character) : "·")
-                            .font(.system(size: 11, weight: .semibold, design: .monospaced)).foregroundStyle(Theme.inkSoft)
-                    }
-                }
-                .padding(12)
-                .background(Theme.sunk)
-                .clipShape(Capsule())
-                Button(pennyRestored ? "Legend restored" : "Preview the return interaction") {
-                    pennyRestored = true
-                    Haptics.tick()
-                }
-                .font(.system(size: 12.5, weight: .semibold))
-                .foregroundStyle(Theme.moss)
-                .buttonStyle(CarvePress())
-            }
-        }
-    }
 }
 
 // A preview is a view of existing progress. It never seeds reviews or awards a county.
@@ -734,29 +593,45 @@ struct RockfleetMemory {
     }
 }
 
-private struct RockfleetCover: View {
+struct RockfleetCover: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            GeometryReader { proxy in
-                StoryArtImage(name: "mayo-rockfleet-sea-surge")
-                    .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height)
-                    .clipped()
-                    .accessibilityHidden(true)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                coast.frame(height: 160)
+                caption.foregroundStyle(Theme.ink).padding(16)
             }
-            LinearGradient(colors: [.clear, .black.opacity(0.92)], startPoint: .top, endPoint: .bottom)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Rockfleet")
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
-                    .accessibilityAddTraits(.isHeader)
-                Text("Gráinne Ní Mháille · Mayo").font(.headline)
-                Text("Chapter preview · Generated illustration").font(.footnote)
+            .background(Theme.raised)
+        } else {
+            ZStack(alignment: .bottomLeading) {
+                coast
+                LinearGradient(colors: [.clear, .black.opacity(0.92)], startPoint: .top, endPoint: .bottom)
+                caption.foregroundStyle(.white).padding(20)
             }
-            .foregroundStyle(.white)
-            .padding(20)
+            .frame(minHeight: 225, alignment: .bottom)
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(minHeight: 225, alignment: .bottom)
-        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var coast: some View {
+        GeometryReader { proxy in
+            StoryArtImage(name: "mayo-rockfleet-sea-surge")
+                .scaledToFill()
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .clipped()
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var caption: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Rockfleet")
+                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
+            Text("Gráinne Ní Mháille · Mayo").font(.headline)
+            Text("Chapter preview · Generated illustration").font(.footnote)
+        }
     }
 }
 

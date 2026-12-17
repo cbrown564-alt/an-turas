@@ -21,12 +21,12 @@ struct AtlasCalendarRitual {
         .init(month: 3, context: "March · Irish in public", title: "Strength is shared", ga: "Ní neart go cur le chéile.", en: "There is no strength without joining together.", sound: "nee nyart guh kur leh khay-leh", invitation: "Use one familiar Irish line beyond the lesson today."),
         .init(month: 4, context: "April · longer light", title: "A word returns", ga: "Is buaine focal ná toice an tsaoil.", en: "A word outlasts the wealth of the world.", sound: "iss boo-in-eh fuk-ul naw tuk-eh un tay-il", invitation: "Open an evidence record and notice the word it made memorable."),
         .init(month: 5, context: "May · Bealtaine", title: "Meet the road together", ga: "Ní neart go cur le chéile.", en: "There is no strength without joining together.", sound: "nee nyart guh kur leh khay-leh", invitation: "Return to a county and say one place word aloud."),
-        .init(month: 6, context: "June · midsummer light", title: "Shelter is something we do", ga: "Ar scáth a chéile a mhaireann na daoine.", en: "People live in one another’s shelter.", sound: "er skaw a khay-leh a wir-en na dee-neh", invitation: "Think of who made language feel possible rather than performative."),
+        .init(month: 6, context: "June · midsummer light", title: "Shelter is something we do", ga: "Ar scáth a chéile a mhaireann na daoine.", en: "People live in one another’s shelter.", sound: "er skaw a khay-leh a wir-en na dee-neh", invitation: "Who helped you speak your first words of Irish?"),
         .init(month: 7, context: "July · the road between stories", title: "Let one word last", ga: "Is buaine focal ná toice an tsaoil.", en: "A word outlasts the wealth of the world.", sound: "iss boo-in-eh fuk-ul naw tuk-eh un tay-il", invitation: "Choose one county word and use it somewhere new."),
         .init(month: 8, context: "August · Lúnasa", title: "Work becomes shared memory", ga: "Ní neart go cur le chéile.", en: "There is no strength without joining together.", sound: "nee nyart guh kur leh khay-leh", invitation: "Return to a word for work, making or exchange."),
         .init(month: 9, context: "September · gathering in", title: "Carry what another person gave", ga: "Ar scáth a chéile a mhaireann na daoine.", en: "People live in one another’s shelter.", sound: "er skaw a khay-leh a wir-en na dee-neh", invitation: "Name one person, source or place behind what you learned."),
         .init(month: 10, context: "October · Samhain approaches", title: "Words cross the dark", ga: "Is buaine focal ná toice an tsaoil.", en: "A word outlasts the wealth of the world.", sound: "iss boo-in-eh fuk-ul naw tuk-eh un tay-il", invitation: "Return to a surviving inscription, name or document."),
-        .init(month: 11, context: "November · the darker road", title: "Nobody carries the language alone", ga: "Ní neart go cur le chéile.", en: "There is no strength without joining together.", sound: "nee nyart guh kur leh khay-leh", invitation: "Let a familiar phrase return without turning it into debt."),
+        .init(month: 11, context: "November · the darker road", title: "Nobody carries the language alone", ga: "Ní neart go cur le chéile.", en: "There is no strength without joining together.", sound: "nee nyart guh kur leh khay-leh", invitation: "Say a familiar phrase to someone you know."),
         .init(month: 12, context: "December · shortest light", title: "Stay in one another’s shelter", ga: "Ar scáth a chéile a mhaireann na daoine.", en: "People live in one another’s shelter.", sound: "er skaw a khay-leh a wir-en na dee-neh", invitation: "Close the year with one story you want to carry forward."),
     ]
 }
@@ -44,15 +44,11 @@ struct AtlasCalendarView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: EditorialLayout.sectionGap) {
-                EditorialScreenHeader(
-                    context: "An Féilire · the real calendar",
-                    title: ritual.title,
-                    detail: "A small invitation to return, with the changing seasons.",
-                    accent: Theme.lichen
-                )
-
                 VStack(alignment: .leading, spacing: 14) {
-                    EditorialContextLabel(text: ritual.context, color: Theme.lichen)
+                    Text(ritual.title)
+                        .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                        .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+                    Text(ritual.context).font(.body).foregroundStyle(Theme.inkSoft)
                     AtlasAudioLine(ga: ritual.ga, en: ritual.en, sound: ritual.sound)
                     Text(ritual.invitation)
                         .font(.body)
@@ -78,15 +74,10 @@ struct AtlasCalendarView: View {
                     .buttonStyle(CarvePress())
                     .disabled(atlas.hasVisitedCalendarDay(dayKey))
                 }
-                .padding(18)
-                .background(Theme.raised)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                EditorialSectionHeader(
-                    context: "The year ahead",
-                    title: "Through the year",
-                    detail: "A few dates that bring people back to Irish."
-                )
+                EditorialRule()
+                Text("Through the year")
+                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
 
                 YearWheel(today: now)
                     .frame(maxWidth: .infinity)

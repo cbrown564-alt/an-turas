@@ -196,10 +196,7 @@ struct AtlasPrototypeView: View {
             IslandAtlasView(
                 onOpenMayo: { path.append(.mayoDossier) },
                 onOpenCounty: { path.append(.county($0)) },
-                onOpenFieldNote: { path.append(.fieldNote) },
-                onOpenPersonalSearch: { path.append(.personalSearch(.either)) },
-                onOpenName: { path.append(.personalSearch(.name)) },
-                onOpenPlace: { path.append(.personalSearch(.place)) }
+                onOpenPersonalSearch: { path.append(.personalSearch(.either)) }
             )
             .tag(AtlasTab.island)
             .tabItem { Label("An tOileán", systemImage: "map") }
@@ -226,10 +223,6 @@ struct AtlasPrototypeView: View {
             AtlasReturnView(onOpenEvidence: { path.append(.evidence) })
                 .tag(AtlasTab.returning)
                 .tabItem { Label("Ar Ais", systemImage: "arrow.uturn.backward") }
-
-            AtlasCalendarView()
-                .tag(AtlasTab.calendar)
-                .tabItem { Label("An Féilire", systemImage: "calendar") }
         }
         .tint(Theme.moss)
         .toolbarBackground(Theme.bg, for: .tabBar)
@@ -294,7 +287,9 @@ struct AtlasPrototypeView: View {
             if let story = LaunchCountyCatalog.story(county: name) {
                 dossier(for: story)
             } else {
-                AtlasCountyPreviewView(countyName: name)
+                AtlasCountyPreviewView(countyName: name) {
+                    path.append(.personalSearch(.place))
+                }
             }
         case .launchCountyDossier(let id):
             if let story = LaunchCountyCatalog.story(id: id) {
@@ -327,7 +322,6 @@ struct AtlasPrototypeView: View {
         atlas.progress.hasOpenedAtlas = true
         atlas.progress.storyInProgress = false
         atlas.tab = .island
-        atlas.shouldFocusOpeningRoad = true
         path.removeAll()
     }
 
@@ -394,7 +388,7 @@ private extension Array where Element == String {
 #endif
 
 enum AtlasTab: Hashable {
-    case island, story, collection, returning, calendar
+    case island, story, collection, returning
 }
 
 enum AtlasRoute: Hashable {
@@ -419,7 +413,6 @@ final class AtlasPrototypeModel: ObservableObject {
     @Published var tab: AtlasTab = .island
     @Published var progress = AppState.AtlasProgress()
     @Published var learnerName = ""
-    @Published var shouldFocusOpeningRoad = false
     /// DEBUG-only bounded recording route. This never enters the persisted
     /// atlas contract and only changes which already-authored pages are shown.
     @Published var demoMode = false
@@ -440,7 +433,6 @@ final class AtlasPrototypeModel: ObservableObject {
         tab = .island
         progress.hasOpenedAtlas = false
         demoMode = true
-        shouldFocusOpeningRoad = false
     }
     #endif
 
@@ -466,7 +458,14 @@ final class AtlasPrototypeModel: ObservableObject {
         return names
     }
 
+    var savedStory: LaunchCountyStory? {
+        guard let id = progress.activeCountyStoryID, mode(for: id) != nil,
+              progress.activeCountyPageIDs[id] != nil else { return nil }
+        return LaunchCountyCatalog.story(id: id)
+    }
+
     var currentCountyName: String {
+        if let savedStory { return savedStory.countyEn }
         if !progress.storyCompleted { return "Mayo" }
         return LaunchCountyCatalog.stories.first(where: { !isCountyComplete($0.id) })?.countyEn ?? "Meath"
     }
