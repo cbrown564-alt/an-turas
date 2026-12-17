@@ -9,6 +9,19 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Rockfleet story — 2026-12-17
+
+Both modes follow Gráinne from the shore at Rockfleet to her appeal to
+Elizabeth in 1593. Story gives more room to the inlet, the boats and
+Gráinne’s marriages. Learning asks what a landing might have looked like
+and what we can learn from the family names in the papers. The family
+guide distinguishes the July answers from the September draft letter.
+The four additional illustrations come from the existing generated art.
+
+This pass covers the representative chapter. The nine-chapter draft and
+the other counties retain their own text. Historical review remains open.
+Ask readers why Gráinne left Mayo and what the papers leave unanswered.
+
 ### Listening and chapter progress — 2026-12-17
 
 All seven listening choices across the four bundled counties require

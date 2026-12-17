@@ -126,7 +126,7 @@ final class AtlasFlowUITests: XCTestCase {
             learn.tap()
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "At Rockfleet, a boat could come close")).firstMatch.waitForExistence(timeout: 3))
             keepScreenshot(named: "Gráinne’s shore — \(appearance)", from: app)
-            let evidence = app.buttons["Why this place can support the claim"]
+            let evidence = app.buttons["Where is Rockfleet?"]
             XCTAssertTrue(evidence.waitForExistence(timeout: 3))
             // A scroll child can report hittable beneath the fixed bottom action.
             for _ in 0..<5 where evidence.frame.maxY > app.frame.maxY - 130 { app.swipeUp() }
@@ -155,7 +155,7 @@ final class AtlasFlowUITests: XCTestCase {
             XCTAssertTrue(waitForPrimaryBar("Continue", in: app).isHittable)
             keepScreenshot(named: "First Irish discovery — \(appearance)", from: app)
             finishExercise(in: app)
-            XCTAssertTrue(app.staticTexts["The stronghold held people as well as stone"].waitForExistence(timeout: 3))
+            XCTAssertTrue(app.staticTexts["Gráinne’s household"].waitForExistence(timeout: 3))
         }
     }
 
@@ -219,10 +219,10 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Manuscript largest text", from: app)
         tapButton("opening-sound", in: app)
         XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
-        let source = app.buttons["Open this source and its limits"]
+        let source = app.buttons["About the July questions"]
         for _ in 0..<4 where source.frame.maxY > app.frame.maxY - 136 { app.swipeUp() }
         keepScreenshot(named: "Source link largest text", from: app)
-        tapButton("Open this source and its limits", in: app)
+        tapButton("About the July questions", in: app)
         XCTAssertTrue(app.navigationBars["Source guide"].waitForExistence(timeout: 5))
     }
 
@@ -523,7 +523,7 @@ final class AtlasFlowUITests: XCTestCase {
         tapButton("speaking-continue-without-recording", in: app)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "You continued without recording your voice.")).firstMatch.waitForExistence(timeout: 3))
         finishExercise(in: app)
-        XCTAssertTrue(app.staticTexts["A connected system can be pressured at several points"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["What could Gráinne do now?"].waitForExistence(timeout: 5))
     }
 
     func testReviewDraftOpensThePackBackedRecoveryModel() throws {
@@ -634,25 +634,55 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Story"].exists)
     }
 
+    func testRockfleetClosingAtLargestText() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--mode", "story",
+            "--page", "mayo.rockfleet.story-consequence", "--fresh-county-pack",
+            "--transient-test-state", "--appearance", "light",
+            "-UIPreferredContentSizeCategoryName", UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue
+        ]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Why leave Mayo?"].waitForExistence(timeout: 5))
+        let scene = app.descendants(matching: .any)["county-visual-mayo.rockfleet.story-consequence"]
+        XCTAssertTrue(scene.label.contains("Generated illustration"))
+        keepScreenshot(named: "Crossing large", from: app)
+        let link = app.buttons["Gráinne’s July petition"]
+        for _ in 0..<8 where !link.isHittable || link.frame.maxY > app.frame.maxY - 130 { app.swipeUp() }
+        XCTAssertTrue(link.isHittable)
+        keepScreenshot(named: "Question large", from: app)
+        link.tap()
+        XCTAssertTrue(app.staticTexts["What Gráinne asked for"].waitForExistence(timeout: 5))
+    }
+
     func testRockfleetStoryModeCompletesEveryPageInDarkAppearance() throws {
         let app = startRockfleet(learning: false)
 
         let pages = [
             ("A castle where the road is water", "Follow the tide"),
-            ("The tide changes the threshold", "Read the water"),
-            ("Boats extend the walls across the bay", "Trace the water road"),
-            ("The stronghold held people as well as stone", "Enter the household"),
-            ("Relationships were part of authority", "Widen the circle"),
-            ("Harbour, household and stronghold worked together", "Test the connection"),
-            ("Her name above eighteen questions", "Read against the record"),
-            ("The walls do not tell a whole life", "Keep the boundary visible"),
-            ("A connected system can be pressured at several points", "See what is at stake"),
-            ("The coast becomes a set of stakes", "Carry the question onward"),
+            ("Could a boat land here?", "Follow a boat out"),
+            ("Beyond the inlet", "Meet the household"),
+            ("Gráinne’s household", "Enter the household"),
+            ("Two marriages, two families", "Look back at the bay"),
+            ("A castle needs boats", "Follow Gráinne’s case"),
+            ("Her name above eighteen questions", "What do we know?"),
+            ("Who lived at Rockfleet?", "Return to Gráinne’s family"),
+            ("What could Gráinne do now?", "Continue"),
+            ("Why leave Mayo?", "Finish at Rockfleet"),
         ]
 
-        for (title, action) in pages {
+        for (index, pair) in pages.enumerated() {
+            let (title, action) = pair
             XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), "Missing Story page: \(title)")
-            if action == "Read against the record" {
+            keepScreenshot(named: "Story page \(index + 1)", from: app)
+            if title == "Two marriages, two families" {
+                tapButton("Gráinne’s family in the record", in: app)
+                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'NLI MS_UR_010761'")).firstMatch.waitForExistence(timeout: 5))
+                keepScreenshot(named: "Family guide", from: app)
+                app.navigationBars.buttons.firstMatch.tap()
+            }
+            if action == "What do we know?" {
                 inspectManuscript(in: app, appearance: "dark")
             }
             tapButton(action, in: app)
@@ -715,7 +745,7 @@ final class AtlasFlowUITests: XCTestCase {
         tapChoice("castle", in: app)
         finishExercise(in: app)
 
-        XCTAssertTrue(app.staticTexts["The stronghold held people as well as stone"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Gráinne’s household"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Household", from: app)
         tapButton("Hear teaghlach, family / household", in: app)
         tapButton("Enter the household", in: app)
@@ -763,8 +793,8 @@ final class AtlasFlowUITests: XCTestCase {
         tapButton("Check answer from keyboard", in: app)
         finishExercise(in: app)
 
-        XCTAssertTrue(app.staticTexts["Harbour, household and stronghold worked together"].waitForExistence(timeout: 5))
-        tapButton("Test the connection", in: app)
+        XCTAssertTrue(app.staticTexts["A castle needs boats"].waitForExistence(timeout: 5))
+        tapButton("Follow Gráinne’s case", in: app)
 
         XCTAssertTrue(app.staticTexts["Answer from the place in front of you"].waitForExistence(timeout: 5))
         tapButton("Tá an caisleán anseo.", in: app)
@@ -772,9 +802,9 @@ final class AtlasFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Put them in order"].waitForExistence(timeout: 5))
         for event in [
-            "The inlet gives boats a landing.",
-            "The castle protects a base.",
-            "The household turns the base into lived authority.",
+            "A boat enters the inlet.",
+            "It lands below the castle walls.",
+            "Gráinne’s household collects the supplies on shore.",
         ] {
             tapButton(event, in: app)
         }
@@ -782,33 +812,33 @@ final class AtlasFlowUITests: XCTestCase {
         finishExercise(in: app)
 
         inspectManuscript(in: app, appearance: "light")
-        tapButton("Read against the record", in: app)
-        XCTAssertTrue(app.staticTexts["Ask only what the evidence can answer"].waitForExistence(timeout: 5))
-        tapButton("Rockfleet, boats and family relationships were connected parts of Gráinne's authority.", in: app)
+        tapButton("What do we know?", in: app)
+        XCTAssertTrue(app.staticTexts["What can we tell from the papers?"].waitForExistence(timeout: 5))
+        tapButton("The castle gave boats shelter, and the papers name members of Gráinne’s family.", in: app)
         finishExercise(in: app)
 
         XCTAssertTrue(app.staticTexts["Notice what stays in place"].waitForExistence(timeout: 5))
         tapButton("Tá + the person or thing + anseo.", in: app)
         finishExercise(in: app)
 
-        XCTAssertTrue(app.staticTexts["The walls do not tell a whole life"].waitForExistence(timeout: 5))
-        tapButton("Keep the boundary visible", in: app)
+        XCTAssertTrue(app.staticTexts["Who lived at Rockfleet?"].waitForExistence(timeout: 5))
+        tapButton("Return to Gráinne’s family", in: app)
 
         XCTAssertTrue(app.staticTexts["Put the household in your own voice"].waitForExistence(timeout: 5))
         waitForPrimaryBar("Continue", in: app).tap()
         finishExercise(in: app)
 
-        XCTAssertTrue(app.staticTexts["A connected system can be pressured at several points"].waitForExistence(timeout: 5))
-        tapButton("See what is at stake", in: app)
+        XCTAssertTrue(app.staticTexts["What could Gráinne do now?"].waitForExistence(timeout: 5))
+        tapButton("Continue", in: app)
 
         XCTAssertTrue(app.staticTexts["Bring the place word back"].waitForExistence(timeout: 5))
         tapChoice("caisleán", in: app)
         finishExercise(in: app)
 
-        XCTAssertTrue(app.buttons["Bring the words back"].waitForExistence(timeout: 5))
-        tapButton("Bring the words back", in: app)
+        XCTAssertTrue(app.buttons["Remember the household"].waitForExistence(timeout: 5))
+        tapButton("Remember the household", in: app)
 
-        XCTAssertTrue(app.staticTexts["Retrieve the household line without tiles"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Can you write it again?"].waitForExistence(timeout: 5))
         typeHouseholdSentence(in: app)
         tapButton("Check answer from keyboard", in: app)
         finishExercise(in: app, continueLabel: "Complete this chapter path")
@@ -938,7 +968,7 @@ final class AtlasFlowUITests: XCTestCase {
                                         UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue]
             }
             app.launch()
-            let sentence = "The household turns the base into lived authority."
+            let sentence = "Gráinne’s household collects the supplies on shore."
             let tile = app.buttons[sentence]
             XCTAssertTrue(tile.waitForExistence(timeout: 5))
             for _ in 0..<5 where !tile.isHittable { app.swipeUp() }
@@ -1046,7 +1076,7 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Recording complete", from: app)
 
         finishExercise(in: app)
-        XCTAssertTrue(app.staticTexts["A connected system can be pressured at several points"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["What could Gráinne do now?"].waitForExistence(timeout: 5))
     }
 
     func testRockfleetDeniedMicrophoneNeverTrapsProgress() throws {
@@ -1099,7 +1129,7 @@ final class AtlasFlowUITests: XCTestCase {
     private func startRockfleet(learning: Bool) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["--first-run", "--appearance", learning ? "light" : "dark", "--microphone-denied"]
+        app.launchArguments = ["--first-run", "--transient-test-state", "--appearance", learning ? "light" : "dark", "--microphone-denied"]
         app.launch()
         tapButton("Follow Gráinne", in: app)
         tapButton("Explore Mayo", in: app)
@@ -1115,9 +1145,9 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Name " + appearance, from: app)
         tapButton("opening-sound", in: app)
         XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
-        let source = app.buttons["Open this source and its limits"]
+        let source = app.buttons["About the July questions"]
         for _ in 0..<4 where source.frame.maxY > app.frame.maxY - 120 { app.swipeUp() }
-        tapButton("Open this source and its limits", in: app)
+        tapButton("About the July questions", in: app)
         XCTAssertTrue(app.staticTexts["The questions and answers"].waitForExistence(timeout: 5))
         tapButton("See the July 1593 questions", in: app)
         XCTAssertTrue(app.staticTexts["The July 1593 questions and answers"].waitForExistence(timeout: 5))
