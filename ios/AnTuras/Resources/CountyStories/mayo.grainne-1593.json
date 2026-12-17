@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "pack": {
     "id": "mayo.grainne-1593",
-    "revision": 7,
+    "revision": 8,
     "scope": "representativeChapter",
     "title": "Rockfleet: harbour, household, stronghold",
     "presentation": {
@@ -169,9 +169,9 @@
         "status": "bundled"
       },
       {
-        "id": "audio.ta-muid-go-leir",
+        "id": "audio.castle-on-coast",
         "kind": "audio",
-        "value": "Tá muid go léir.",
+        "value": "Tá an caisleán ar an gcósta.",
         "status": "bundled"
       },
       {
@@ -577,8 +577,8 @@
             "id": "mayo.rockfleet.listen-build-together",
             "legacyBeatIndex": null,
             "title": "Listen, then build the sentence",
-            "context": "Tá muid go léir · we are all",
-            "body": "Listen to the whole line before rebuilding it.",
+            "context": "Tá an caisleán ar an gcósta · the castle is on the coast",
+            "body": "Listen for the words that tell you where the castle is.",
             "detail": null,
             "visibility": "learningOnly",
             "requirement": "learningRequired",
@@ -586,35 +586,46 @@
             "estimatedSeconds": 90,
             "introducedLexemeIDs": [],
             "resourceIDs": [
-              "audio.ta-muid-go-leir"
+              "audio.castle-on-coast"
             ],
             "exercise": {
               "family": "sentenceConstruction",
               "authoredUse": "audioPrompted",
-              "objective": "Rebuild a complete Irish sentence from bundled audio.",
+              "objective": "Rebuild a complete Irish coastal location sentence from bundled audio.",
               "prompt": "Listen, then put the words in order.",
-              "answer": "Tá muid go léir.",
+              "answer": "Tá an caisleán ar an gcósta.",
               "options": [],
               "tokens": [
-                "go",
-                "muid",
-                "léir.",
-                "Tá"
+                "ar an",
+                "gcósta.",
+                "Tá",
+                "an caisleán"
               ],
               "pairs": [],
               "sentenceTemplate": null,
-              "translation": "We are all.",
-              "audioText": "Tá muid go léir.",
-              "modelText": "Tá muid go léir.",
-              "feedback": "Tá muid go léir — the whole line stays together.",
-              "hint": "The verb Tá opens the sentence.",
-              "recovery": "The words are right, but their order changes the line. Replay it and rebuild from Tá.",
+              "translation": "The castle is on the coast.",
+              "audioText": "Tá an caisleán ar an gcósta.",
+              "modelText": "Tá an caisleán ar an gcósta.",
+              "feedback": "Ar an gcósta means “on the coast”. Swap it for anseo to say “here”.",
+              "hint": "The verb Tá opens the sentence, followed by an caisleán.",
+              "recovery": "Replay the recording: start with Tá an caisleán, then place it ar an gcósta.",
               "lexemeIDs": [
-                "lex.teaghlach"
+                "lex.caislean"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
-            }
+              "recognitionMultipleChoice": false,
+              "phraseFamilyMemberIDs": [
+                "caislean.castle-on-coast"
+              ]
+            },
+            "displayItems": [
+              {
+                "id": "here",
+                "title": "Tá an caisleán anseo.",
+                "detail": "The castle is here.",
+                "symbol": "location"
+              }
+            ]
           },
           {
             "id": "mayo.rockfleet.kin-detail",
@@ -641,9 +652,9 @@
           {
             "id": "mayo.rockfleet.build-household",
             "legacyBeatIndex": null,
-            "title": "Build the sentence",
+            "title": "Who is here?",
             "context": "Teaghlach · family / household",
-            "body": "Use the new word inside a complete sentence.",
+            "body": "Now say who is here.",
             "detail": null,
             "visibility": "learningOnly",
             "requirement": "learningRequired",
@@ -670,9 +681,9 @@
               "translation": "The household is here.",
               "audioText": null,
               "modelText": "Tá an teaghlach anseo.",
-              "feedback": "Tá an teaghlach anseo — the household is here.",
-              "hint": "Begin with Tá, then name what is here.",
-              "recovery": "Every word is useful. Put the verb first, then the household, then anseo.",
+              "feedback": "An teaghlach means “the household”. The last word still tells us where.",
+              "hint": "Keep Tá at the start and anseo at the end.",
+              "recovery": "Start with Tá, then an teaghlach. Finish with anseo.",
               "lexemeIDs": [
                 "lex.teaghlach"
               ],
@@ -681,7 +692,15 @@
               "phraseFamilyMemberIDs": [
                 "teaghlach.household-here"
               ]
-            }
+            },
+            "displayItems": [
+              {
+                "id": "here",
+                "title": "Tá an caisleán anseo.",
+                "detail": "The castle is here.",
+                "symbol": "location"
+              }
+            ]
           },
           {
             "id": "mayo.rockfleet.type-castle",
@@ -710,9 +729,9 @@
               "translation": "The castle is here.",
               "audioText": null,
               "modelText": "Tá an caisleán anseo.",
-              "feedback": "The fada keeps caisleán intact inside the sentence.",
-              "hint": "Use the á key twice: Tá … caisleán.",
-              "recovery": "The meaning is close. Check the word order and both fadas, then try again.",
+              "feedback": "Tá an caisleán anseo. The castle is here.",
+              "hint": "Both Tá and caisleán have a fada.",
+              "recovery": "Start with Tá and finish with anseo. Which word names the tower?",
               "lexemeIDs": [
                 "lex.caislean"
               ],
@@ -750,7 +769,7 @@
           {
             "id": "mayo.rockfleet.dialogue",
             "legacyBeatIndex": null,
-            "title": "Answer from the place in front of you",
+            "title": "Where is the castle?",
             "context": "Cad atá anseo? · What is here?",
             "body": "Someone asks where the castle is.",
             "detail": null,
@@ -933,9 +952,9 @@
           {
             "id": "mayo.rockfleet.grammar-pattern",
             "legacyBeatIndex": null,
-            "title": "Notice what stays in place",
+            "title": "Where is Rockfleet?",
             "context": "Tá … anseo",
-            "body": "The words in the middle can change while the location frame remains useful.",
+            "body": "Compare two ways to say where the castle is.",
             "detail": null,
             "visibility": "learningOnly",
             "requirement": "learningRequired",
@@ -947,27 +966,27 @@
             ],
             "exercise": {
               "family": "grammarDiscovery",
-              "objective": "Discover the reusable Tá … anseo location frame from examples.",
-              "prompt": "Tá an caisleán anseo. Tá an teaghlach anseo. What pattern do both lines share?",
-              "answer": "Tá + the person or thing + anseo.",
+              "objective": "Distinguish the two descriptions of location.",
+              "prompt": "What changes in the second sentence?",
+              "answer": "It says “here” instead of “on the coast”.",
               "options": [
                 {
-                  "id": "frame",
-                  "text": "Tá + the person or thing + anseo.",
+                  "id": "location",
+                  "text": "It says “here” instead of “on the coast”.",
                   "isCorrect": true,
-                  "rationale": "Both lines use Tá to place someone or something here."
+                  "rationale": "Anseo means “here”. Both lines are about the same castle."
                 },
                 {
-                  "id": "plural",
-                  "text": "Tá + anseo + the person or thing.",
+                  "id": "subject",
+                  "text": "It names the household instead of the castle.",
                   "isCorrect": false,
-                  "rationale": "Look at the end of each line. Both finish with anseo."
+                  "rationale": "An caisleán means “the castle” in both lines. Look at the end."
                 },
                 {
-                  "id": "past",
-                  "text": "The person or thing + Tá + anseo.",
+                  "id": "reverse",
+                  "text": "It says “on the coast” instead of “here”.",
                   "isCorrect": false,
-                  "rationale": "Both examples start with Tá. What comes next?"
+                  "rationale": "Ar an gcósta is in the first line. What does the second line end with?"
                 }
               ],
               "tokens": [],
@@ -975,10 +994,10 @@
               "sentenceTemplate": null,
               "translation": null,
               "audioText": null,
-              "modelText": null,
-              "feedback": "Tá … anseo is a small frame you can reuse with a new person or thing.",
-              "hint": "Look at the first and last words in both examples.",
-              "recovery": "That rule is not present in the examples. Compare what stays unchanged at each end.",
+              "modelText": "Tá an caisleán ar an gcósta.\nTá an caisleán anseo.",
+              "feedback": "Here, anseo replaces ar an gcósta.",
+              "hint": "Compare ar an gcósta with anseo.",
+              "recovery": "An caisleán stays the same. Look at the words that follow it.",
               "lexemeIDs": [
                 "lex.caislean",
                 "lex.teaghlach"
@@ -1013,9 +1032,9 @@
           {
             "id": "mayo.rockfleet.speaking",
             "legacyBeatIndex": null,
-            "title": "Put the household in your own voice",
-            "context": "Tá muid go léir · we are all",
-            "body": "Hear the model, record locally, then compare without a score.",
+            "title": "Put the stronghold in your own voice",
+            "context": "Tá an caisleán ar an gcósta · the castle is on the coast",
+            "body": "Listen again, then try saying the line aloud.",
             "detail": null,
             "visibility": "learningOnly",
             "requirement": "learningRequired",
@@ -1023,28 +1042,31 @@
             "estimatedSeconds": 100,
             "introducedLexemeIDs": [],
             "resourceIDs": [
-              "audio.ta-muid-go-leir"
+              "audio.castle-on-coast"
             ],
             "exercise": {
               "family": "recordCompare",
-              "objective": "Compare your production of a complete Irish sentence with the bundled model.",
+              "objective": "Compare your production of a complete Irish coastal sentence with the bundled model.",
               "prompt": "Listen once. Record when you are ready. No pronunciation score is produced.",
               "answer": "ungraded comparison",
               "options": [],
               "tokens": [],
               "pairs": [],
               "sentenceTemplate": null,
-              "translation": "We are all.",
-              "audioText": "Tá muid go léir.",
-              "modelText": "Tá muid go léir.",
-              "feedback": "You made a local recording and compared it with the model. Nothing was graded or uploaded.",
-              "hint": "Listen for one continuous line rather than four isolated words.",
+              "translation": "The castle is on the coast.",
+              "audioText": "Tá an caisleán ar an gcósta.",
+              "modelText": "Tá an caisleán ar an gcósta.",
+              "feedback": "You recorded the sentence on this device.",
+              "hint": "Listen for the soft gc sound in ar an gcósta and say it as one smooth phrase.",
               "recovery": "The microphone is optional. You can replay the model and continue without recording.",
               "lexemeIDs": [
-                "lex.teaghlach"
+                "lex.caislean"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "phraseFamilyMemberIDs": [
+                "caislean.castle-on-coast"
+              ]
             }
           },
           {
@@ -1095,7 +1117,7 @@
           {
             "id": "mayo.rockfleet.fill-gap",
             "legacyBeatIndex": null,
-            "title": "Bring the place word back",
+            "title": "The castle is here.",
             "context": "Tá an ___ anseo",
             "body": "Think back to the tower at Rockfleet.",
             "detail": null,
@@ -1117,7 +1139,7 @@
                   "id": "caislean",
                   "text": "caisleán",
                   "isCorrect": true,
-                  "rationale": "The chapter is locating the castle here."
+                  "rationale": "Tá an caisleán anseo."
                 },
                 {
                   "id": "mac",
@@ -1138,7 +1160,7 @@
               "translation": "The castle is here.",
               "audioText": null,
               "modelText": "Tá an caisleán anseo.",
-              "feedback": "Caisleán returns inside the full location line.",
+              "feedback": "Tá an caisleán anseo.",
               "hint": "The blank names Rockfleet as a building.",
               "recovery": "That word names a person. The sentence is locating the stronghold itself.",
               "lexemeIDs": [
@@ -1158,34 +1180,22 @@
             "title": "The people behind the walls",
             "context": "The journey to London",
             "body": "Gráinne had a castle on the bay. What took her to London was the future of her household.",
-            "detail": null,
+            "detail": "What was the Irish word for her household?",
             "visibility": "learningOnly",
             "requirement": "learningRequired",
             "kind": "narrative",
             "estimatedSeconds": 75,
             "introducedLexemeIDs": [],
             "resourceIDs": [
-              "evidence.pressure-c08"
+              "evidence.pressure-c08",
+              "image.clew-bay"
             ],
             "exercise": null,
             "presentation": "languageField",
             "advanceLabel": "Remember the household",
-            "visualResourceID": null,
-            "visualCaption": null,
-            "displayItems": [
-              {
-                "id": "caislean",
-                "title": "caisleán",
-                "detail": "castle",
-                "symbol": "building.2"
-              },
-              {
-                "id": "teaghlach",
-                "title": "teaghlach",
-                "detail": "family / household",
-                "symbol": "person.3"
-              }
-            ]
+            "visualResourceID": "image.clew-bay",
+            "visualCaption": "Clew Bay · Generated illustration",
+            "displayItems": null
           },
           {
             "id": "mayo.rockfleet.delayed-retrieval",
@@ -1216,8 +1226,8 @@
               "audioText": null,
               "modelText": "Tá an teaghlach anseo.",
               "feedback": "Tá an teaghlach anseo. The household is here.",
-              "hint": "Use the frame Tá … anseo and place an teaghlach in the middle.",
-              "recovery": "The idea is right. Restore the whole frame and check the word order before trying again.",
+              "hint": "Begin with Tá an. The word for household starts with t.",
+              "recovery": "Put the household between Tá an and anseo.",
               "lexemeIDs": [
                 "lex.teaghlach"
               ],

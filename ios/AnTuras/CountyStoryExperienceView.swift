@@ -160,8 +160,14 @@ struct CountyStoryExperienceView: View {
                     .onAppear { scrollToTaskStart(proxy, page: page) }
                     .onChange(of: isComplete) { wasComplete, complete in
                         guard !wasComplete, complete, isExercise,
-                              pack.id == "mayo.grainne-1593", pack.scope == .representativeChapter,
-                              page.id == visible.first(where: { $0.kind == .exercise })?.id else { return }
+                              pack.id == "mayo.grainne-1593", pack.scope == .representativeChapter else { return }
+                        // These builders replace the tiles with a pair of examples.
+                        // Start reading at the first example even after scrolling to the bank.
+                        if page.id == "mayo.rockfleet.listen-build-together" || page.id == "mayo.rockfleet.build-household" {
+                            scrollToTaskStart(proxy, page: page)
+                            return
+                        }
+                        guard page.id == visible.first(where: { $0.kind == .exercise })?.id else { return }
                         // The first success must be readable before continuing,
                         // including when large text puts feedback below the fold.
                         Task { @MainActor in

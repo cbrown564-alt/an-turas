@@ -9,6 +9,21 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Rockfleet sentence practice — 2026-12-17
+
+In the representative Learning chapter, the learner hears *Tá an caisleán
+ar an gcósta* before arranging the sentence. The completed line sits
+beside its English meaning and a second example ending in *anseo*.
+The learner then builds the household sentence, writes the castle sentence
+and compares the two locations. The speaking activity uses the same
+coastal recording. Its native-speaker review remains open.
+
+The final recall asks for *Tá an teaghlach anseo* without showing the
+noun on the preceding page. Both sentence fields accept an omitted final
+full stop and distinguish a missing fada from a swapped noun. The next
+learner check is whether someone can use *anseo* with a different noun
+after a break.
+
 ### Rockfleet story — 2026-12-17
 
 Both modes follow Gráinne from the shore at Rockfleet to her appeal to

@@ -114,6 +114,13 @@ struct CountyExerciseView: View {
     private var isHouseholdMatch: Bool { page.id == "mayo.rockfleet.match-household" }
     private var isRockfleetListening: Bool { page.id == "mayo.rockfleet.listen-caislean" }
 
+    private var isCoastSentence: Bool { page.id == "mayo.rockfleet.listen-build-together" }
+    private var isHouseholdBuild: Bool { page.id == "mayo.rockfleet.build-household" }
+
+    private var requiredPlayback: CountyExercise? {
+        isCoastSentence ? exercise : listeningExercise
+    }
+
     private var listeningExercise: CountyExercise? {
         let target = exercise.family == .contextualReview ? resolvedReviewCandidate?.exercise : exercise
         return target?.family == .listenChoose ? target : nil
@@ -249,6 +256,8 @@ struct CountyExerciseView: View {
     }
 
     private var taskTitle: String {
+        if isCoastSentence && locksResponse { return "From the coast to here" }
+        if isHouseholdBuild && locksResponse { return "From castle to household" }
         if isRockfleetListening && locksResponse { return exercise.audioText?.capitalized ?? page.title }
         if isHouseholdMatch && locksResponse { return "The words of Rockfleet" }
         if isCastleRecall && locksResponse { return "Back at Rockfleet" }
@@ -260,7 +269,7 @@ struct CountyExerciseView: View {
     /// first viewport.
     private var supportCopy: String {
         // The listening objective names the answer. Keep it out of the spoken prompt.
-        if let listeningExercise { return listeningExercise.prompt }
+        if let requiredPlayback { return requiredPlayback.prompt }
         if isCastleRecall { return page.body }
         return [exercise.prompt, exercise.objective]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -270,12 +279,12 @@ struct CountyExerciseView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if isRockfleetListening {
+            if isRockfleetListening || isCoastSentence {
                 rockfleetShore
             }
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(taskTitle)
-                    .font((isRockfleetListening || isHouseholdMatch || isCastleRecall) && locksResponse
+                    .font((isRockfleetListening || isHouseholdMatch || isCastleRecall || isCoastSentence || isHouseholdBuild) && locksResponse
                           ? .system(.largeTitle, design: .serif, weight: .semibold)
                           : .system(.title2, weight: .bold))
                     .foregroundStyle(Theme.ink)
@@ -285,7 +294,7 @@ struct CountyExerciseView: View {
                     .accessibilityFocused($a11yFocus, equals: .prompt)
                     .accessibilityHint(supportCopy)
 
-                if presentationPhase == .unanswered, !exercise.hint.isEmpty, listeningExercise == nil || heardWord {
+                if presentationPhase == .unanswered, !exercise.hint.isEmpty, requiredPlayback == nil || heardWord {
                     Button {
                         withAnimation(feedbackAnimation) {
                             engine.requestHint()
@@ -326,6 +335,16 @@ struct CountyExerciseView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(listeningExercise.prompt).font(.body).foregroundStyle(Theme.inkSoft)
+                }
+            } else if isCoastSentence && !locksResponse {
+                Text(exercise.prompt).font(.body).foregroundStyle(Theme.inkSoft)
+            } else if isHouseholdBuild {
+                ForEach(page.displayItems ?? []) { item in
+                    sentencePair(item.title, meaning: item.detail)
+                }
+                EditorialRule()
+                if !locksResponse {
+                    Text(page.body).font(.headline).foregroundStyle(Theme.ink)
                 }
             } else if isCastleRecall && !locksResponse {
                 Text(page.body).font(.body).foregroundStyle(Theme.inkSoft)
@@ -375,8 +394,8 @@ struct CountyExerciseView: View {
             // view still brings the focused field into view.
             // Matching and builder keep fixed surface heights — pin under the
             // prompt so banks stay above the bar inset.
-            if let listeningExercise {
-                let text = listeningExercise.audioText ?? ""
+            if let requiredPlayback {
+                let text = requiredPlayback.audioText ?? ""
                 CountyAudioPromptControl(text: text, compact: true, disabled: false, onPlayed: {
                     heardWord = true
                     playbackFailed = false
@@ -386,7 +405,18 @@ struct CountyExerciseView: View {
                         .foregroundStyle(Theme.rust)
                 }
                 EditorialRule()
-                if !locksResponse {
+                if isCoastSentence {
+                    if locksResponse {
+                        sentencePair(exercise.answer, meaning: exercise.translation)
+                        feedbackPanel
+                        ForEach(page.displayItems ?? []) { item in
+                            sentencePair(item.title, meaning: item.detail)
+                        }
+                    } else if heardWord {
+                        responseSurface
+                        feedbackPanel
+                    }
+                } else if let listeningExercise, !locksResponse {
                     CountyChoiceSurface(
                         exercise: listeningExercise, locked: !heardWord,
                         onPick: { option in
@@ -397,6 +427,10 @@ struct CountyExerciseView: View {
                     )
                         .disabled(!heardWord)
                 }
+                if !isCoastSentence { feedbackPanel }
+                Spacer(minLength: 0)
+            } else if isHouseholdBuild && locksResponse {
+                sentencePair(exercise.answer, meaning: exercise.translation)
                 feedbackPanel
                 Spacer(minLength: 0)
             } else if isHouseholdMatch && locksResponse {
@@ -462,6 +496,19 @@ struct CountyExerciseView: View {
         }
     }
 
+    private func sentencePair(_ line: String, meaning: String?) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(line)
+                .font(.system(.title2, design: .serif, weight: .semibold))
+                .foregroundStyle(Theme.ink)
+            if let meaning {
+                Text(meaning).font(.body).foregroundStyle(Theme.inkSoft)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
     private var rockfleetShore: some View {
         ZStack(alignment: .bottomLeading) {
             GeometryReader { geometry in
@@ -472,14 +519,14 @@ struct CountyExerciseView: View {
             }
             LinearGradient(colors: [.clear, .black.opacity(0.86)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 3) {
-                Text(page.context).font(.headline)
+                Text(isCoastSentence ? "Rockfleet · Clew Bay" : page.context).font(.headline)
                 Text("Generated illustration").font(.footnote)
             }
             .foregroundStyle(.white)
             .padding(.horizontal, EditorialLayout.pageInset)
             .padding(.vertical, 14)
         }
-        .frame(minHeight: locksResponse ? 240 : 164, alignment: .bottom)
+        .frame(minHeight: isCoastSentence ? (locksResponse ? 166 : (heardWord ? 142 : 256)) : (locksResponse ? 240 : 164), alignment: .bottom)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, -EditorialLayout.pageInset)
     }
@@ -487,6 +534,7 @@ struct CountyExerciseView: View {
     /// English target line for construction / typing when the title is the
     /// short imperative and the prompt would otherwise restate the sentence.
     private var showsEnglishTarget: Bool {
+        if isCoastSentence || (isHouseholdBuild && locksResponse) { return false }
         switch exercise.family {
         case .sentenceConstruction, .freeTyping:
             return exercise.translation != nil
@@ -504,6 +552,7 @@ struct CountyExerciseView: View {
             CountyBuilderSurface(
                 exercise: exercise,
                 locked: locksResponse,
+                audioHandledByShell: isCoastSentence,
                 onCheck: { gradeText($0, for: exercise) },
                 onCheckReadyChange: updateCheck
             )
@@ -606,7 +655,7 @@ struct CountyExerciseView: View {
         switch presentationPhase {
         case .unanswered:
             EmptyView()
-        case .complete where isRockfleetListening:
+        case .complete where isRockfleetListening || isHouseholdBuild || isCoastSentence:
             Label(exercise.feedback, systemImage: "checkmark.circle.fill")
                 .font(.body)
                 .foregroundStyle(Theme.moss)
@@ -707,8 +756,24 @@ struct CountyExerciseView: View {
     }
 
     private func gradeText(_ value: String, for target: CountyExercise) {
-        if normalized(value) == normalized(target.answer) {
+        let sentence = page.id == "mayo.rockfleet.type-castle" || page.id == "mayo.rockfleet.delayed-retrieval"
+        let typed = normalized(value)
+        let answer = normalized(target.answer)
+        if typed == answer || (sentence && typed + "." == answer) {
             acceptAnswer(target.feedback)
+        } else if sentence {
+            let line = typed.hasSuffix(".") ? typed : typed + "."
+            if line.compare(answer, options: .diacriticInsensitive, locale: Locale(identifier: "ga_IE")) == .orderedSame {
+                markWrong(target.lexemeIDs.contains("lex.teaghlach")
+                    ? "The words are in order. Add the fada to Tá."
+                    : "The words are in order. Check the á in Tá and the last á in caisleán.")
+            } else if line == "tá an caisleán anseo." {
+                markWrong("That puts the castle here. Change caisleán to the word for household.")
+            } else if line == "tá an teaghlach anseo." {
+                markWrong("That puts the household here. Change teaghlach to the word for castle.")
+            } else {
+                markWrong(target.recovery)
+            }
         } else if isCastleRecall {
             let locale = Locale(identifier: "ga_IE")
             let matchesWithoutFada = normalized(value).compare(target.answer, options: .diacriticInsensitive, locale: locale) == .orderedSame
@@ -788,8 +853,8 @@ struct CountyExerciseView: View {
             return
         }
 
-        if let listeningExercise, !heardWord,
-           playbackFailed || !SpeechService.shared.canSpeak(listeningExercise.audioText ?? "") {
+        if let requiredPlayback, !heardWord,
+           playbackFailed || !SpeechService.shared.canSpeak(requiredPlayback.audioText ?? "") {
             // Moving on without a playable clip must never record listening success.
             onBarUpdate(CountyExerciseBarState(title: "Skip listening", isEnabled: true, isCheck: false), nil)
             return
@@ -1783,6 +1848,7 @@ private struct CountyGrammarDiscoverySurface: View {
 
     private var discoveryQuestion: String? {
         let prompt = exercise.prompt
+        if prompt.hasPrefix("What ") { return prompt }
         if let range = prompt.range(of: " What ", options: [.caseInsensitive]) {
             return String(prompt[range.lowerBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
         }
@@ -1797,7 +1863,8 @@ private struct CountyGrammarDiscoverySurface: View {
 private struct CountyBuilderSurface: View {
     let exercise: CountyExercise
     let locked: Bool
-    private var startsWithAudio: Bool { exercise.audioText != nil }
+    let audioHandledByShell: Bool
+    private var startsWithAudio: Bool { !audioHandledByShell && exercise.audioText != nil }
     let onCheck: (String) -> Void
     let onCheckReadyChange: (Bool, @escaping () -> Void) -> Void
 
@@ -1823,7 +1890,7 @@ private struct CountyBuilderSurface: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let text = exercise.audioText {
+            if startsWithAudio, let text = exercise.audioText {
                 CountyAudioPromptControl(text: text, disabled: locked, onPlayed: {
                     heard = true
                     publishCheckState()
@@ -2379,8 +2446,8 @@ private struct CountyTypingSurface: View {
             // One fada source at a time: the in-screen row stands in while the
             // keyboard is dismissed; once focused, the keyboard-accessory row
             // (with its Check affordance) takes over.
-            if !focused {
-                FadaKeyRow(text: $text, disabled: locked)
+            if !focused && !locked {
+                FadaKeyRow(text: $text, disabled: false)
             }
         }
         .onAppear { publishCheckState() }
@@ -2466,6 +2533,10 @@ private struct CountySpeakingSurface: View {
                         .accessibilityLabel("Line to say: \(model)")
                         .accessibilityAddTraits(.isHeader)
 
+                    if let meaning = exercise.translation {
+                        Text(meaning).font(.body).foregroundStyle(Theme.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if speech.canSpeak(model) {
                         Button {
                             guard !locked else { return }
