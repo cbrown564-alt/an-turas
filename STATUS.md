@@ -9,6 +9,26 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Wider atlas — 2026-12-17
+
+An tOileán shows all 32 counties. Its four story labels open Mayo, Offaly,
+Dublin and Meath independently of the county boundaries. The filter offers
+the periods and themes represented in those stories. Other counties show
+their position and offer place search. An Scéal resumes the saved chapter
+even when a learner starts outside Mayo.
+
+Search puts the short answer and any family-history caveat before the
+optional records. An Cnuasach brings the Rockfleet preview above Saved,
+Sources, Made and Words. Ar Ais offers recall and replay from that preview
+without scheduling a review. An Féilire opens from Ar Ais.
+
+All 154 unit tests and 12 focused UI tests passed across iPhone 17
+simulator runs. These included the full Rockfleet Learning path, Mayo
+and Offaly resume, search recovery, surname bookmarks and the largest
+Dynamic Type setting. The island passed automated checks for contrast,
+hit regions and clipped text in both appearances. Spoken VoiceOver and
+physical-device behaviour remain unverified.
+
 ### Rockfleet memory — 2026-12-17
 
 The chapter ending and An Cnuasach now share a Rockfleet preview. Leaving

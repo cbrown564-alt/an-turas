@@ -349,7 +349,11 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
 
 ### Atlas and Evidence
 
-- The island map is a progress instrument and editorial table of contents, not a decorative hero. Every mark must encode county, route, time, status, or selection.
+- Keep four destinations. Explore in An tOileán, resume the saved chapter in An Scéal, revisit saved material in An Cnuasach and return to a familiar word or the calendar in Ar Ais.
+- Give the island room. Keep one search entry, a story filter and a county list beside the map. Put story labels clear of the coast and connect them to their sites. A learner can select a story directly or explore a county by its boundary or name.
+- Offer only periods and themes represented by the available stories. Keep the county geography visible when filtering.
+- Lead a name or place result with the short answer and any limits on family claims. Let the reader open the history and records when ready.
+- Carry the chapter illustration and its preview label into the saved memory and return visit. At accessibility sizes, put the caption below the image. Let the learner recall the word before revealing it and offer replay without grading the preview.
 - Evidence views lead with the surviving object or source, then expose provenance, interpretation, and language earned from it. The full evidence taxonomy belongs in the opened detail, not repeated through the story surface. Reconstruction and consequential dispute still require visibly different entry and exit treatment.
 
 ### Brand Marks
