@@ -818,11 +818,11 @@ class ContractRules(unittest.TestCase):
         return page, exercise
 
     def test_capability_claim_without_supporting_evidence(self):
-        # No exercise targets lex.farraige, so a completion targeting only it
-        # has no completed-target evidence behind its claims.
+        # Introduce a test-only target that no activity practises.
+        unused = "lex.test-unpractised"
         arrival = self.pack["pack"]["chapters"][0]["pages"][0]
-        arrival["introducedLexemeIDs"] = arrival["introducedLexemeIDs"] + ["lex.farraige"]
-        self._completion_exercise(["lex.farraige"])
+        arrival["introducedLexemeIDs"] = arrival["introducedLexemeIDs"] + [unused]
+        self._completion_exercise([unused])
         self._expect("unsupportedCapabilityClaim")
 
     def test_capability_claim_with_supporting_evidence_passes(self):

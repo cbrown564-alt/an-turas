@@ -734,6 +734,104 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(continueButton.isEnabled)
     }
 
+    func testRockfleetCoastSentenceAtLargestText() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--mode", "learning",
+            "--page", "mayo.rockfleet.listen-build-together", "--fresh-county-pack",
+            "--transient-test-state", "--appearance", "dark",
+            "-UIPreferredContentSizeCategoryName", UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue
+        ]
+        app.launch()
+        XCTAssertTrue(app.buttons["Listen"].waitForExistence(timeout: 6))
+        XCTAssertFalse(app.buttons["an caisleán"].exists)
+        XCTAssertFalse(app.buttons["Check the order"].isEnabled)
+        keepScreenshot(named: "Coast large", from: app)
+        tapButton("Play slowly", in: app)
+        for text in ["Tá", "an caisleán", "ar an", "gcósta."] {
+            let tile = app.buttons[text]
+            XCTAssertTrue(tile.waitForExistence(timeout: 5))
+            XCTAssertLessThanOrEqual(tile.frame.maxX, app.frame.maxX - 12)
+            let bank = app.buttons["builder-bank-" + text]
+            for _ in 0..<5 where !bank.isHittable || bank.frame.midY >= app.buttons["Check the order"].frame.minY {
+                app.swipeUp()
+            }
+            bank.tap()
+            XCTAssertTrue(bank.waitForNonExistence(timeout: 3), "Unplaced tile: " + text)
+        }
+        keepScreenshot(named: "Built large", from: app)
+        waitForPrimaryBar("Check the order", in: app).tap()
+        XCTAssertTrue(app.staticTexts["From the coast to here"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        keepScreenshot(named: "Meaning large", from: app)
+        finishExercise(in: app)
+        XCTAssertTrue(app.staticTexts["Who is here?"].waitForExistence(timeout: 5))
+    }
+
+    func testRockfleetHouseholdRecallRepair() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--mode", "learning",
+            "--page", "mayo.rockfleet.delayed-retrieval", "--fresh-county-pack",
+            "--transient-test-state", "--appearance", "dark"
+        ]
+        app.launch()
+        typeCastleSentence(in: app)
+        tapButton("Check answer from keyboard", in: app)
+        let correction = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'That puts the castle here'")).firstMatch
+        XCTAssertTrue(correction.waitForExistence(timeout: 5))
+        keepScreenshot(named: "Household repair", from: app)
+        let field = irishAnswerField(in: app)
+        field.typeKey("a", modifierFlags: .command)
+        field.typeText(XCUIKeyboardKey.delete.rawValue)
+        app.typeText("T")
+        tapButton("Insert á from keyboard toolbar", in: app)
+        app.typeText(" an teaghlach anseo")
+        XCTAssertEqual(field.value as? String, "Tá an teaghlach anseo")
+        tapButton("Check answer from keyboard", in: app)
+        XCTAssertTrue(app.buttons["Complete this chapter path"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Household recalled", from: app)
+    }
+
+    func testRockfleetCoastToHousehold() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--mode", "learning",
+            "--page", "mayo.rockfleet.listen-build-together", "--fresh-county-pack",
+            "--transient-test-state", "--appearance", "light"
+        ]
+        app.launch()
+        buildRockfleetSentences(in: app)
+    }
+
+    private func buildRockfleetSentences(in app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["Listen, then build the sentence"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["an caisleán"].exists)
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'ar an gcósta'")).firstMatch.exists)
+        keepScreenshot(named: "Coast introduction", from: app)
+        tapButton("Listen", in: app)
+        XCTAssertTrue(app.buttons["an caisleán"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Coast tiles", from: app)
+        for token in ["Tá", "an caisleán", "ar an", "gcósta."] { tapButton(token, in: app) }
+        tapButton("Check the order", in: app)
+        XCTAssertTrue(app.staticTexts["From the coast to here"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Coast meaning", from: app)
+        finishExercise(in: app)
+
+        XCTAssertTrue(app.staticTexts["Who is here?"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Household tiles", from: app)
+        for token in ["Tá", "an", "teaghlach", "anseo."] { tapButton(token, in: app) }
+        tapButton("Check the order", in: app)
+        XCTAssertTrue(app.staticTexts["From castle to household"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Household comparison", from: app)
+        finishExercise(in: app)
+
+        XCTAssertTrue(app.staticTexts["Write the place with its fada"].waitForExistence(timeout: 5))
+    }
+
     func testRockfleetLearningModeCompletesEveryPageInLightAppearance() throws {
         let app = startRockfleet(learning: true)
 
@@ -777,18 +875,7 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Recalled", from: app)
         finishExercise(in: app)
 
-        XCTAssertTrue(app.staticTexts["Listen, then build the sentence"].waitForExistence(timeout: 5))
-        tapButton("Listen", in: app)
-        for token in ["Tá", "muid", "go", "léir."] { tapButton(token, in: app) }
-        tapButton("Check the order", in: app)
-        finishExercise(in: app)
-
-        XCTAssertTrue(app.staticTexts["Build the sentence"].waitForExistence(timeout: 5))
-        for token in ["Tá", "an", "teaghlach", "anseo."] { tapButton(token, in: app) }
-        tapButton("Check the order", in: app)
-        finishExercise(in: app)
-
-        XCTAssertTrue(app.staticTexts["Write the place with its fada"].waitForExistence(timeout: 5))
+        buildRockfleetSentences(in: app)
         typeCastleSentence(in: app)
         tapButton("Check answer from keyboard", in: app)
         finishExercise(in: app)
@@ -796,7 +883,7 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["A castle needs boats"].waitForExistence(timeout: 5))
         tapButton("Follow Gráinne’s case", in: app)
 
-        XCTAssertTrue(app.staticTexts["Answer from the place in front of you"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Where is the castle?"].waitForExistence(timeout: 5))
         tapButton("Tá an caisleán anseo.", in: app)
         finishExercise(in: app)
 
@@ -817,28 +904,31 @@ final class AtlasFlowUITests: XCTestCase {
         tapButton("The castle gave boats shelter, and the papers name members of Gráinne’s family.", in: app)
         finishExercise(in: app)
 
-        XCTAssertTrue(app.staticTexts["Notice what stays in place"].waitForExistence(timeout: 5))
-        tapButton("Tá + the person or thing + anseo.", in: app)
+        XCTAssertTrue(app.staticTexts["Where is Rockfleet?"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Compare locations", from: app)
+        tapButton("It says “here” instead of “on the coast”.", in: app)
         finishExercise(in: app)
 
         XCTAssertTrue(app.staticTexts["Who lived at Rockfleet?"].waitForExistence(timeout: 5))
         tapButton("Return to Gráinne’s family", in: app)
 
-        XCTAssertTrue(app.staticTexts["Put the household in your own voice"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Put the stronghold in your own voice"].waitForExistence(timeout: 5))
         waitForPrimaryBar("Continue", in: app).tap()
         finishExercise(in: app)
 
         XCTAssertTrue(app.staticTexts["What could Gráinne do now?"].waitForExistence(timeout: 5))
         tapButton("Continue", in: app)
 
-        XCTAssertTrue(app.staticTexts["Bring the place word back"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["The castle is here."].waitForExistence(timeout: 5))
         tapChoice("caisleán", in: app)
         finishExercise(in: app)
 
         XCTAssertTrue(app.buttons["Remember the household"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Household question", from: app)
         tapButton("Remember the household", in: app)
 
         XCTAssertTrue(app.staticTexts["Can you write it again?"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Write from memory", from: app)
         typeHouseholdSentence(in: app)
         tapButton("Check answer from keyboard", in: app)
         finishExercise(in: app, continueLabel: "Complete this chapter path")
@@ -1061,7 +1151,7 @@ final class AtlasFlowUITests: XCTestCase {
         ]
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Put the household in your own voice"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Put the stronghold in your own voice"].waitForExistence(timeout: 5))
 
         // Cold open: the mic owns recording; Continue stays disabled until a take exists.
         tapButton("Record", in: app)
@@ -1090,7 +1180,7 @@ final class AtlasFlowUITests: XCTestCase {
         ]
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Put the household in your own voice"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Put the stronghold in your own voice"].waitForExistence(timeout: 5))
         for _ in 0..<4 where !app.staticTexts["Microphone access is off."].exists { app.swipeUp() }
         XCTAssertTrue(app.staticTexts["Microphone access is off."].exists)
         let continueWithout = waitForPrimaryBar("Continue", in: app)

@@ -372,6 +372,29 @@ final class AtlasProgressTests: XCTestCase {
         }
     }
 
+    func testRockfleetCoastSentenceLeadsToHouseholdRecall() throws {
+        let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: RockfleetMemory.packID))
+        func page(_ id: String) throws -> CountyStoryPage {
+            try XCTUnwrap(pack.page(id: "mayo.rockfleet." + id))
+        }
+        let coast = try page("listen-build-together")
+        let build = try XCTUnwrap(coast.exercise)
+        let spoken = try XCTUnwrap(page("speaking").exercise)
+        XCTAssertEqual(build.answer, "Tá an caisleán ar an gcósta.")
+        XCTAssertEqual(build.audioText, build.answer)
+        XCTAssertEqual(spoken.audioText, build.answer)
+        XCTAssertEqual(spoken.translation, build.translation)
+        XCTAssertEqual(build.translation, "The castle is on the coast.")
+        XCTAssertEqual(build.lexemeIDs, ["lex.caislean"])
+        XCTAssertEqual(spoken.lexemeIDs, build.lexemeIDs)
+        let here = try XCTUnwrap(page("type-castle").exercise)
+        XCTAssertEqual(coast.displayItems?.first?.title, here.answer)
+        XCTAssertEqual(try page("grammar-pattern").exercise?.modelText, build.answer + "\n" + here.answer)
+        let household = try XCTUnwrap(page("build-household").exercise)
+        XCTAssertEqual(try page("delayed-retrieval").exercise?.answer, household.answer)
+        XCTAssertTrue(try page("learning-consequence").displayItems?.isEmpty ?? true)
+    }
+
     func testRockfleetBundledAudioReferencesExist() throws {
         let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "mayo.grainne-1593"))
         let audio = pack.resources.filter { $0.kind == .audio && $0.status == "bundled" }
