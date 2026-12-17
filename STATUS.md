@@ -1,15 +1,79 @@
 # STATUS
 
 *Project: An Turas (working title) — an iOS app for learning Irish through the real
-stories and places of Ireland. Updated 2026-09-29.*
+stories and places of Ireland. Updated 2026-12-17.*
 
 ## Current priority: the opening experience
 
-Refine the first five minutes, from the island into Gráinne’s story and the first
-Irish interaction. Judge the work in the running app. Content production and corpus
+Refine the first five minutes, from Gráinne’s name to Mayo on the island
+and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
-Implemented in the current experience pass:
+### Rockfleet listening and recall — 2026-12-17
+
+Learning mode now connects the sound of *caisleán* with the tower at
+Rockfleet. After the household matches, learners can replay each pair,
+then write the word for “castle” from memory. The new recall page is
+optional so earlier saves keep their completion status. Story mode skips
+the exercises. This prototype has not been tested with learners.
+
+The Mayo pack validator and 153 unit tests passed. Six UI checks passed
+across iPhone 17 simulator runs, including the full Learning path in light
+mode, missing-fada repair in dark mode, listening in both appearances and
+the first answer at the largest Dynamic Type size.
+
+### Gráinne first — 2026-12-17
+
+The comparison is retired. A fresh start now opens on Gráinne’s portrait.
+“Follow Gráinne” shows Ireland with Mayo marked. Select Mayo to reach
+Clew Bay, hear *farraige* and choose Learning or Story. Saved journeys
+continue at their chapter page.
+
+Both paths now show the July 1593 questions at Rockfleet. “Reveal her name”
+enlarges the heading on f. 201. Readers can hear the Irish, see how the
+published calendar renders the name and inspect the source guide.
+
+On the iPhone 17 simulator with iOS 27.3, both paths reached completion
+from the portrait. Checks covered the map, audio playback, answer repair,
+manuscript reveal and return, chapter resume, the recap and Collection.
+At the largest text size the chapter uses a compact progress bar and
+returns to the image when the reader enlarges the handwriting.
+The Rockfleet preview still keeps words in the recap until county clearance.
+
+The bundled Mayo pack passes validation. Three checks in the wider Python
+suite fail on unchanged Dublin and Meath drafts. Generated media references
+differ from the saved drafts and the expected Meath visual count is stale.
+
+### Frontend corrections — 2026-12-17
+
+- The shared choice view shuffles the authored options when an activity opens.
+  The order stays fixed while the learner asks for help or corrects an answer.
+- Skipping the recording or continuing with permission denied advances the
+  chapter without recording a speaking success. The recap uses completed
+  exercises, so jumping ahead no longer credits unseen words.
+- Narrative evidence opens the references attached to that page. Rockfleet,
+  the family, the petition and the July questions have separate explanations.
+  The manuscript viewer identifies the questions on f. 201. The Breastagh
+  field note cites the monument and inscription records.
+- Long answer tiles wrap in the bank and answer area. During text entry the
+  keyboard shows the only Check button, and its fada keys insert at the cursor.
+
+All 152 unit tests and 13 distinct focused UI tests passed across runs on an
+iPhone 17 simulator with iOS 27.3. Checks included full Rockfleet Story and
+Learning, Mayo and Offaly evidence, shuffled answer repair, keyboard entry,
+largest-text layout and recovery, and recorded, skipped and denied microphone
+paths. The recording test initially matched two nested permission buttons and
+passed on rerun after narrowing the query. The first listening activity passed
+contrast, hit-region and clipping audits in light and dark appearances.
+
+The simulator still reported an invalid frame while presenting the keyboard,
+also seen before this change, and a synchronous audio-session warning.
+Typing, grading and recovery passed. The full UI suite, physical-device checks
+and a spoken VoiceOver walkthrough remain outside this focused pass.
+
+### Earlier opening work — 2026-09-29
+
+Implemented in the September experience pass:
 
 - The first-run island gives the story priority over name/place discovery. The map
   adapts to the available height and “Begin in Mayo” stays in the bottom safe area.

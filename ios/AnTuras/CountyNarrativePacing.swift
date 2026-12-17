@@ -9,50 +9,50 @@ struct CountyNarrativePage: View {
     let pack: CountyStoryPack
     let hasEvidence: Bool
     let onOpenEvidence: () -> Void
+    let onRevealManuscript: () -> Void
 
-    private var presentation: CountyNarrativePresentation {
-        page.presentation ?? .editorial
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var items: [CountyNarrativeDisplayItem] { page.displayItems ?? [] }
+    private var visual: CountyVisual? { pack.visual(for: page) }
+
+    private func heading(_ accent: Color, ink: Color = Theme.ink) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            EditorialContextLabel(text: page.context, color: accent)
+            Text(page.title)
+                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .foregroundStyle(ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        }
     }
 
-    private var items: [CountyNarrativeDisplayItem] {
-        page.displayItems ?? []
+    @ViewBuilder
+    private func evidence(_ title: String, inverted: Bool = false) -> some View {
+        if hasEvidence {
+            EvidenceTextLink(title: title, inverted: inverted, action: onOpenEvidence)
+        }
     }
 
     var body: some View {
         Group {
-            switch presentation {
-            case .coastalOpening:
-                CoastalOpeningPage(
-                    page: page,
-                    visual: pack.visual(for: page),
-                    hasEvidence: hasEvidence,
-                    onOpenEvidence: onOpenEvidence
-                )
-            case .tidalMeasure:
-                TidalMeasurePage(page: page, items: items, hasEvidence: hasEvidence, onOpenEvidence: onOpenEvidence)
-            case .movementLine:
-                MovementLinePage(page: page, items: items, hasEvidence: hasEvidence, onOpenEvidence: onOpenEvidence)
-            case .languageField:
-                LanguageFieldPage(page: page, items: items, hasEvidence: hasEvidence, onOpenEvidence: onOpenEvidence)
-            case .relationshipField:
-                RelationshipFieldPage(page: page, items: items, hasEvidence: hasEvidence, onOpenEvidence: onOpenEvidence)
-            case .connectedSystem:
-                ConnectedSystemPage(page: page, items: items, hasEvidence: hasEvidence, onOpenEvidence: onOpenEvidence)
+            switch page.presentation ?? .editorial {
+            case .coastalOpening: coastalOpening
+            case .tidalMeasure: tidalMeasure
+            case .movementLine: movementLine
+            case .languageField: languageField
+            case .relationshipField: relationshipField
+            case .connectedSystem: connectedSystem
             case .archive:
-                ArchivePage(
-                    page: page,
-                    visual: pack.visual(for: page),
-                    hasEvidence: hasEvidence,
-                    onOpenEvidence: onOpenEvidence
-                )
-            case .evidenceBoundary:
-                EvidenceBoundaryPage(page: page, items: items, hasEvidence: hasEvidence, onOpenEvidence: onOpenEvidence)
-            case .pressureField:
-                PressureFieldPage(page: page, items: items, hasEvidence: hasEvidence, onOpenEvidence: onOpenEvidence)
-            case .closingQuestion:
-                ClosingQuestionPage(page: page, hasEvidence: hasEvidence, onOpenEvidence: onOpenEvidence)
-            case .editorial:
-                EditorialNarrativePage(page: page, hasEvidence: hasEvidence, onOpenEvidence: onOpenEvidence)
+                if case .image("SP63170F201") = visual {
+                    GrainneManuscript(page: page, onOpenEvidence: onOpenEvidence, onReveal: onRevealManuscript)
+                } else {
+                    archive
+                }
+            case .evidenceBoundary: evidenceBoundary
+            case .pressureField: pressureField
+            case .closingQuestion: closingQuestion
+            case .editorial: editorial
             }
         }
         .frame(maxWidth: 760)
@@ -62,17 +62,10 @@ struct CountyNarrativePage: View {
 
 // MARK: - Place: a wide interpretive field
 
-private struct CoastalOpeningPage: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+private extension CountyNarrativePage {
+    var imageInk: Color { Color(light: 0x172019, dark: 0x172019) }
 
-    let page: CountyStoryPage
-    let visual: CountyVisual?
-    let hasEvidence: Bool
-    let onOpenEvidence: () -> Void
-
-    private let imageInk = Color(light: 0x172019, dark: 0x172019)
-
-    var body: some View {
+    var coastalOpening: some View {
         VStack(alignment: .leading, spacing: 0) {
             if dynamicTypeSize.isAccessibilitySize {
                 image(height: 220)
@@ -100,9 +93,7 @@ private struct CoastalOpeningPage: View {
 
             VStack(alignment: .leading, spacing: 24) {
                 NarrativeProse(page: page)
-                if hasEvidence {
-                    EvidenceTextLink(title: "Why this place can support the claim", action: onOpenEvidence)
-                }
+                evidence("Why this place can support the claim")
             }
             .padding(.horizontal, EditorialLayout.pageInset)
             .padding(.top, 32)
@@ -149,31 +140,17 @@ private struct CoastalOpeningPage: View {
 
 // MARK: - Explanation: tide, route and connected system
 
-private struct TidalMeasurePage: View {
-    let page: CountyStoryPage
-    let items: [CountyNarrativeDisplayItem]
-    let hasEvidence: Bool
-    let onOpenEvidence: () -> Void
-
-    var body: some View {
+private extension CountyNarrativePage {
+    var tidalMeasure: some View {
         VStack(alignment: .leading, spacing: 32) {
-            VStack(alignment: .leading, spacing: 12) {
-                EditorialContextLabel(text: page.context, color: Theme.storm)
-                Text(page.title)
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
-                    .foregroundStyle(Theme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            heading(Theme.storm)
             .padding(.horizontal, EditorialLayout.pageInset)
 
             TideInstrument(items: items)
 
             VStack(alignment: .leading, spacing: 24) {
                 NarrativeProse(page: page)
-                if hasEvidence {
-                    EvidenceTextLink(title: "Inspect the place evidence", action: onOpenEvidence)
-                }
+                evidence("Inspect the place evidence")
             }
             .padding(.horizontal, EditorialLayout.pageInset)
         }
@@ -224,20 +201,13 @@ private struct TideInstrument: View {
     }
 }
 
-private struct MovementLinePage: View {
-    let page: CountyStoryPage
-    let items: [CountyNarrativeDisplayItem]
-    let hasEvidence: Bool
-    let onOpenEvidence: () -> Void
-
-    var body: some View {
+private extension CountyNarrativePage {
+    var movementLine: some View {
         VStack(alignment: .leading, spacing: 32) {
             EditorialSectionHeader(context: page.context, title: page.title, accent: Theme.moss)
             NarrativeRoute(items: items)
             NarrativeProse(page: page, detailStyle: .turn)
-            if hasEvidence {
-                EvidenceTextLink(title: "See the evidence behind the route", action: onOpenEvidence)
-            }
+            evidence("See the evidence behind the route")
         }
         .padding(.horizontal, EditorialLayout.pageInset)
         .padding(.top, 40)
@@ -280,24 +250,10 @@ private struct NarrativeRoute: View {
     }
 }
 
-private struct ConnectedSystemPage: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    let page: CountyStoryPage
-    let items: [CountyNarrativeDisplayItem]
-    let hasEvidence: Bool
-    let onOpenEvidence: () -> Void
-
-    var body: some View {
+private extension CountyNarrativePage {
+    var connectedSystem: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                EditorialContextLabel(text: page.context, color: Theme.weatheredGold)
-                Text(page.title)
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
-                    .foregroundStyle(Theme.salt)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            heading(Theme.weatheredGold, ink: Theme.salt)
             .padding(.horizontal, EditorialLayout.pageInset)
             .padding(.top, 32)
 
@@ -313,9 +269,7 @@ private struct ConnectedSystemPage: View {
 
             VStack(alignment: .leading, spacing: 24) {
                 NarrativeProse(page: page, inverted: true, detailStyle: .limit)
-                if hasEvidence {
-                    EvidenceTextLink(title: "Inspect how the connection was bounded", inverted: true, action: onOpenEvidence)
-                }
+                evidence("Inspect how the connection was bounded", inverted: true)
             }
             .padding(.horizontal, EditorialLayout.pageInset)
             .padding(.bottom, 32)
@@ -345,51 +299,44 @@ private struct ConnectedSystemPage: View {
 
 // MARK: - Language and relationships
 
-private struct LanguageFieldPage: View {
-    let page: CountyStoryPage
-    let items: [CountyNarrativeDisplayItem]
-    let hasEvidence: Bool
-    let onOpenEvidence: () -> Void
-
-    var body: some View {
+private extension CountyNarrativePage {
+    var languageField: some View {
         VStack(alignment: .leading, spacing: 32) {
             EditorialSectionHeader(context: page.context, title: page.title, accent: Theme.lichen)
 
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    VStack(alignment: index.isMultiple(of: 2) ? .leading : .trailing, spacing: 5) {
-                        Text(item.title)
-                            .font(.system(.title, design: .serif, weight: .semibold))
-                            .foregroundStyle(index == 0 ? Theme.moss : Theme.ink)
-                        Text(item.detail)
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.inkSoft)
+                    if page.id == "mayo.rockfleet.household" {
+                        SpokenWordRow(irish: item.title, meaning: item.detail)
+                            .padding(.vertical, 10)
+                    } else {
+                        VStack(alignment: index.isMultiple(of: 2) ? .leading : .trailing, spacing: 5) {
+                            Text(item.title)
+                                .font(.system(.title, design: .serif, weight: .semibold))
+                                .foregroundStyle(index == 0 ? Theme.moss : Theme.ink)
+                            Text(item.detail)
+                                .font(.subheadline)
+                                .foregroundStyle(Theme.inkSoft)
+                        }
+                        .frame(maxWidth: .infinity, alignment: index.isMultiple(of: 2) ? .leading : .trailing)
+                        .multilineTextAlignment(index.isMultiple(of: 2) ? .leading : .trailing)
+                        .padding(.vertical, 16)
                     }
-                    .frame(maxWidth: .infinity, alignment: index.isMultiple(of: 2) ? .leading : .trailing)
-                    .multilineTextAlignment(index.isMultiple(of: 2) ? .leading : .trailing)
-                    .padding(.vertical, 16)
                     if index < items.count - 1 { EditorialRule() }
                 }
             }
             .accessibilityElement(children: .contain)
 
             NarrativeProse(page: page, detailStyle: .limit)
-            if hasEvidence {
-                EvidenceTextLink(title: "Inspect the relationships named in the record", action: onOpenEvidence)
-            }
+            evidence("Inspect the relationships named in the record")
         }
         .padding(.horizontal, EditorialLayout.pageInset)
         .padding(.top, 40)
     }
 }
 
-private struct RelationshipFieldPage: View {
-    let page: CountyStoryPage
-    let items: [CountyNarrativeDisplayItem]
-    let hasEvidence: Bool
-    let onOpenEvidence: () -> Void
-
-    var body: some View {
+private extension CountyNarrativePage {
+    var relationshipField: some View {
         VStack(alignment: .leading, spacing: 32) {
             EditorialSectionHeader(context: page.context, title: page.title, accent: Theme.moss)
 
@@ -422,9 +369,7 @@ private struct RelationshipFieldPage: View {
             .accessibilityElement(children: .contain)
 
             NarrativeProse(page: page, detailStyle: .limit)
-            if hasEvidence {
-                EvidenceTextLink(title: "Open the family evidence", action: onOpenEvidence)
-            }
+            evidence("Open the family evidence")
         }
         .padding(.horizontal, EditorialLayout.pageInset)
         .padding(.top, 40)
@@ -433,15 +378,74 @@ private struct RelationshipFieldPage: View {
 
 // MARK: - Record and evidence boundary
 
-private struct ArchivePage: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
+private struct GrainneManuscript: View {
     let page: CountyStoryPage
-    let visual: CountyVisual?
-    let hasEvidence: Bool
     let onOpenEvidence: () -> Void
+    let onReveal: () -> Void
+    @State private var revealed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button(action: toggle) {
+                GeometryReader { geo in
+                    let width = geo.size.width
+                    let height = geo.size.height
+                    let pageWidth = width * (revealed ? 2.6 : 0.82)
+                    Image("SP63170F201")
+                        .resizable().scaledToFit()
+                        .frame(width: pageWidth)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .overlay(alignment: .topLeading) {
+                            if revealed {
+                                Rectangle().fill(Color.yellow.opacity(0.38)).blendMode(.multiply)
+                                    .frame(width: pageWidth * 0.19, height: pageWidth * 0.063)
+                                    .offset(x: pageWidth * 0.638, y: pageWidth * 0.042)
+                            }
+                        }
+                        .rotationEffect(.degrees(revealed ? 0 : -5))
+                        .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
+                        .offset(x: width * (revealed ? -1.6 : 0.11), y: revealed ? 0 : 26)
+                        .frame(width: width, height: height, alignment: .topLeading)
+                }
+                .aspectRatio(revealed ? 2.35 : 1.65, contentMode: .fit)
+                .background(Color(light: 0x692F2B, dark: 0x3C191B))
+                .clipped()
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(revealed ? "Gráinne’s name highlighted on the July questions" : "First page of the July 1593 questions")
+            .accessibilityHint(revealed ? "Show the whole heading" : "Enlarge her name")
+            .accessibilityIdentifier("county-visual-\(page.id)")
+
+            VStack(alignment: .leading, spacing: 14) {
+                Text(page.visualCaption ?? "").font(.footnote).foregroundStyle(Theme.inkSoft)
+                Text(page.title)
+                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Button(revealed ? "Show the page" : "Reveal her name", action: toggle)
+                    .font(.headline).foregroundStyle(Theme.rust).frame(minHeight: 44)
+                if revealed {
+                    Text("The published calendar of state papers calls her “Grany Ne Malley”. In Irish, she is Gráinne Ní Mháille.")
+                    OpeningSound(irish: "Gráinne Ní Mháille", english: nil, tint: Theme.rust)
+                }
+                EvidenceTextLink(title: "Open this source and its limits", action: onOpenEvidence)
+                NarrativeProse(page: page, detailStyle: .limit)
+            }
+            .foregroundStyle(Theme.ink)
+            .padding(EditorialLayout.pageInset)
+        }
+    }
+
+    private func toggle() {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.32)) { revealed.toggle() }
+        // At larger text sizes the reader may have scrolled past the image.
+        if revealed { onReveal() }
+    }
+}
+
+private extension CountyNarrativePage {
+    var archive: some View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
                 if dynamicTypeSize.isAccessibilitySize {
@@ -471,9 +475,7 @@ private struct ArchivePage: View {
             VStack(alignment: .leading, spacing: 28) {
                 EditorialSectionHeader(context: page.context, title: page.title, accent: Theme.lichen)
                 NarrativeProse(page: page, detailStyle: .limit)
-                if hasEvidence {
-                    EvidenceTextLink(title: "Open this source and its limits", action: onOpenEvidence)
-                }
+                evidence("Open this source and its limits")
             }
             .padding(.horizontal, EditorialLayout.pageInset)
             .padding(.top, 24)
@@ -624,24 +626,10 @@ private final class LoopingVideoUIView: UIView {
     }
 }
 
-private struct EvidenceBoundaryPage: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    let page: CountyStoryPage
-    let items: [CountyNarrativeDisplayItem]
-    let hasEvidence: Bool
-    let onOpenEvidence: () -> Void
-
-    var body: some View {
+private extension CountyNarrativePage {
+    var evidenceBoundary: some View {
         VStack(alignment: .leading, spacing: 32) {
-            VStack(alignment: .leading, spacing: 12) {
-                EditorialContextLabel(text: page.context, color: Theme.rust)
-                Text(page.title)
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
-                    .foregroundStyle(Theme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            heading(Theme.rust)
 
             NarrativeProse(page: page)
 
@@ -651,9 +639,7 @@ private struct EvidenceBoundaryPage: View {
                 HStack(alignment: .top, spacing: 1) { boundaryItems }
             }
 
-            if hasEvidence {
-                EvidenceTextLink(title: "Inspect the line between evidence and inference", action: onOpenEvidence)
-            }
+            evidence("Inspect the line between evidence and inference")
         }
         .padding(.horizontal, EditorialLayout.pageInset)
         .padding(.top, 40)
@@ -679,22 +665,10 @@ private struct EvidenceBoundaryPage: View {
 
 // MARK: - Pressure and consequence
 
-private struct PressureFieldPage: View {
-    let page: CountyStoryPage
-    let items: [CountyNarrativeDisplayItem]
-    let hasEvidence: Bool
-    let onOpenEvidence: () -> Void
-
-    var body: some View {
+private extension CountyNarrativePage {
+    var pressureField: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                EditorialContextLabel(text: page.context, color: Theme.rust)
-                Text(page.title)
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
-                    .foregroundStyle(Theme.salt)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            heading(Theme.rust, ink: Theme.salt)
             .padding(.horizontal, EditorialLayout.pageInset)
             .padding(.top, 36)
             .padding(.bottom, 28)
@@ -725,9 +699,7 @@ private struct PressureFieldPage: View {
 
             VStack(alignment: .leading, spacing: 24) {
                 NarrativeProse(page: page, inverted: true, detailStyle: .turn)
-                if hasEvidence {
-                    EvidenceTextLink(title: "Inspect the pressure named in the record", inverted: true, action: onOpenEvidence)
-                }
+                evidence("Inspect the pressure named in the record", inverted: true)
             }
             .padding(.horizontal, EditorialLayout.pageInset)
             .padding(.top, 32)
@@ -737,21 +709,10 @@ private struct PressureFieldPage: View {
     }
 }
 
-private struct ClosingQuestionPage: View {
-    let page: CountyStoryPage
-    let hasEvidence: Bool
-    let onOpenEvidence: () -> Void
-
-    var body: some View {
+private extension CountyNarrativePage {
+    var closingQuestion: some View {
         VStack(alignment: .leading, spacing: 48) {
-            VStack(alignment: .leading, spacing: 12) {
-                EditorialContextLabel(text: page.context, color: Theme.moss)
-                Text(page.title)
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
-                    .foregroundStyle(Theme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            heading(Theme.moss)
 
             Text(page.body)
                 .font(.system(.title2, design: .serif))
@@ -775,27 +736,19 @@ private struct ClosingQuestionPage: View {
                 .background(Theme.atlantic)
             }
 
-            if hasEvidence {
-                EvidenceTextLink(title: "Return to the evidence behind the stakes", action: onOpenEvidence)
-            }
+            evidence("Return to the evidence behind the stakes")
         }
         .padding(.horizontal, EditorialLayout.pageInset)
         .padding(.top, 48)
     }
 }
 
-private struct EditorialNarrativePage: View {
-    let page: CountyStoryPage
-    let hasEvidence: Bool
-    let onOpenEvidence: () -> Void
-
-    var body: some View {
+private extension CountyNarrativePage {
+    var editorial: some View {
         VStack(alignment: .leading, spacing: 32) {
             EditorialScreenHeader(context: page.context, title: page.title, detail: nil, accent: Theme.moss)
             NarrativeProse(page: page)
-            if hasEvidence {
-                EvidenceTextLink(title: "Inspect the supporting record", action: onOpenEvidence)
-            }
+            evidence("Inspect the supporting record")
         }
         .padding(.horizontal, EditorialLayout.pageInset)
         .padding(.top, 40)
@@ -866,6 +819,7 @@ private struct NarrativeProse: View {
 }
 
 struct EvidenceTextLink: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let title: String
     var inverted = false
     let action: () -> Void
@@ -873,8 +827,11 @@ struct EvidenceTextLink: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Image(systemName: "doc.text.magnifyingglass")
-                    .frame(width: 28, height: 28)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: "doc.text.magnifyingglass")
+                        .frame(minWidth: 28, minHeight: 28)
+                        .accessibilityHidden(true)
+                }
                 Text(title)
                     .font(.headline)
                     .fixedSize(horizontal: false, vertical: true)

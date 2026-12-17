@@ -239,14 +239,15 @@ struct LaunchCountyDossierView: View {
 struct LaunchEvidenceView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     let story: LaunchCountyStory
+    var page: CountyStoryPage? = nil
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: EditorialLayout.sectionGap) {
                 EditorialScreenHeader(
                     context: "Evidence record · \(story.countyEn)",
-                    title: story.sourceTitle,
-                    detail: story.sourceDetail,
+                    title: page?.title ?? story.sourceTitle,
+                    detail: page == nil ? story.sourceDetail : nil,
                     accent: Theme.lichen
                 )
 
@@ -256,7 +257,7 @@ struct LaunchEvidenceView: View {
                     .accessibilityLabel("Interpretive diagram identifying the evidence type; not the historical object")
 
                 VStack(alignment: .leading, spacing: 16) {
-                    ForEach(story.sourceFacts) { fact in
+                    ForEach(story.sourceFacts.filter { page?.resourceIDs.contains($0.id) ?? true }) { fact in
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: fact.certainty.icon)
                                 .foregroundStyle(fact.certainty.color)

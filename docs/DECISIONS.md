@@ -2,6 +2,20 @@
 
 Short records of decisions that shape everything downstream. Add new entries at the top.
 
+## D38 — Introduce Gráinne before the island (2026-12-17)
+
+After comparing three working openings, the owner chose Gráinne first. Her
+spoken name gives a newcomer Irish to listen to before choosing a mode.
+The island locates her story in Mayo on the next tap. The July questions
+bring the same name back in a different spelling, once the reader knows
+what was at stake for her family.
+
+This changes the first encounter only. D36 still guides the Rockfleet
+landscape and subsequent chapter openings. The imagined portrait carries
+a visible credit. The folio remains subject to D19. Reading the questions
+is part of Story mode and available in Learning without adding a new
+completion requirement to saved journeys.
+
 ## D37 — Adopt the ring-and-island icon and the ogham-underline wordmark (2026-09-29)
 
 **Decision:** The app icon is "Éire sa bhfáinne", the whole island inside a gold ring on

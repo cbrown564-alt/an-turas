@@ -5,9 +5,10 @@ struct CountyStoryExperienceView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let pack: CountyStoryPack
-    let onOpenEvidence: () -> Void
+    let onOpenEvidence: (CountyStoryPage?) -> Void
     let onExit: () -> Void
 
+    @State private var keyboardOwnsCheck = false
     @State private var showingChapterMenu = false
     @State private var finishedMode: CountyStoryMode?
     @State private var locallyCompletedPageIDs: Set<String> = []
@@ -51,7 +52,7 @@ struct CountyStoryExperienceView: View {
             } else if let mode, let page = activePage(for: mode) {
                 pageExperience(page, mode: mode)
             } else {
-                CountyModeOpeningView(pack: pack, onOpenEvidence: onOpenEvidence) { selected in
+                CountyModeOpeningView(pack: pack, onOpenEvidence: { onOpenEvidence(nil) }) { selected in
                     withAnimation(reduceMotion ? nil : Motion.settle) {
                         _ = atlas.begin(pack, mode: selected)
                     }
@@ -143,7 +144,8 @@ struct CountyStoryExperienceView: View {
                                     hasEvidence: page.resourceIDs.contains { resourceID in
                                         pack.resources.contains { $0.id == resourceID && ($0.kind == .evidence || $0.kind == .source) }
                                     },
-                                    onOpenEvidence: onOpenEvidence
+                                    onOpenEvidence: { onOpenEvidence(page) },
+                                    onRevealManuscript: { scrollToTaskStart(proxy, page: page) }
                                 )
                             }
                             Color.clear.frame(height: 0).id("county-page-bottom")
@@ -178,42 +180,45 @@ struct CountyStoryExperienceView: View {
                 }
             }
         }
+        .onPreferenceChange(CountyKeyboardCheckKey.self) { keyboardOwnsCheck = $0 }
         .safeAreaInset(edge: .bottom) {
-            CountyPageControls(
-                canGoBack: index > 0 && !isExercise,
-                canContinue: page.kind == .narrative ? true : (isComplete || exerciseBar.isEnabled),
-                continueTitle: page.kind == .exercise
-                    ? (index == visible.count - 1 && isComplete ? "Complete this chapter path" : exerciseBar.title)
-                    : (page.advanceLabel ?? (index == visible.count - 1 ? "Complete this chapter path" : "Continue")),
-                continueEnabled: page.kind == .narrative ? true : (isComplete || exerciseBar.isEnabled),
-                onBack: {
-                    guard index > 0 else { return }
-                    move(to: visible[index - 1])
-                },
-                onContinue: {
-                    if page.kind == .exercise, !isComplete {
-                        if exerciseBar.isCheck, let exerciseBarAction {
-                            exerciseBarAction()
-                            return
+            if !keyboardOwnsCheck {
+                CountyPageControls(
+                    canGoBack: index > 0 && !isExercise,
+                    canContinue: page.kind == .narrative ? true : (isComplete || exerciseBar.isEnabled),
+                    continueTitle: page.kind == .exercise
+                        ? (index == visible.count - 1 && isComplete ? "Complete this chapter path" : exerciseBar.title)
+                        : (page.advanceLabel ?? (index == visible.count - 1 ? "Complete this chapter path" : "Continue")),
+                    continueEnabled: page.kind == .narrative ? true : (isComplete || exerciseBar.isEnabled),
+                    onBack: {
+                        guard index > 0 else { return }
+                        move(to: visible[index - 1])
+                    },
+                    onContinue: {
+                        if page.kind == .exercise, !isComplete {
+                            if exerciseBar.isCheck, let exerciseBarAction {
+                                exerciseBarAction()
+                                return
+                            }
+                            if exerciseBarAction != nil, page.exercise?.family == .recordCompare {
+                                exerciseBarAction?()
+                                return
+                            }
                         }
-                        if exerciseBarAction != nil, page.exercise?.family == .recordCompare {
-                            exerciseBarAction?()
-                            return
+                        if page.kind == .narrative { atlas.markPageComplete(page.id, in: pack) }
+                        if index == visible.count - 1 {
+                            atlas.finish(pack, mode: mode)
+                            withAnimation(reduceMotion ? nil : Motion.settle) { finishedMode = mode }
+                        } else {
+                            let next = visible[index + 1]
+                            move(
+                                to: next,
+                                animated: !(page.kind == .exercise && next.kind == .exercise)
+                            )
                         }
                     }
-                    if page.kind == .narrative { atlas.markPageComplete(page.id, in: pack) }
-                    if index == visible.count - 1 {
-                        atlas.finish(pack, mode: mode)
-                        withAnimation(reduceMotion ? nil : Motion.settle) { finishedMode = mode }
-                    } else {
-                        let next = visible[index + 1]
-                        move(
-                            to: next,
-                            animated: !(page.kind == .exercise && next.kind == .exercise)
-                        )
-                    }
-                }
-            )
+                )
+            }
         }
         .onChange(of: page.id) { _, _ in
             exerciseBar = CountyExerciseBarState(title: "Continue", isEnabled: false, isCheck: false)
@@ -290,11 +295,7 @@ struct CountyStoryExperienceView: View {
     /// C5: the words a completion container hands over — the pack's headwords
     /// that the run's exercises actually worked.
     private var collectionWords: [AtlasWord] {
-        let usedLexemes = Set(visiblePages(for: .learning).compactMap(\.exercise).flatMap(\.lexemeIDs))
-        guard !usedLexemes.isEmpty else { return [] }
-        return pack.targetWords.filter { word in
-            usedLexemes.contains("lex." + word.ga.folding(options: .diacriticInsensitive, locale: nil).lowercased())
-        }
+        atlas.practisedWords(in: pack, pages: visiblePages(for: .learning))
     }
 
     private var collectionHandoff: String {
@@ -692,30 +693,19 @@ private struct CountyStoryChrome: View {
     let chapter: CountyStoryChapter?
     let current: Int
     let total: Int
-    /// Exercise pages keep Duo-density chrome: progress only. Narrative keeps
-    /// the mode / chapter labels.
     var compact: Bool = false
 
     var body: some View {
-        VStack(spacing: compact ? 0 : 8) {
-            if !compact {
-                Group {
-                    if dynamicTypeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(chapter?.title ?? pack.title)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text("\(mode.title) · \(current) of \(total)")
-                                .monospacedDigit()
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    } else {
-                        HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            Text(mode.title)
-                            Spacer()
-                            Text(chapter?.title ?? pack.title).lineLimit(1)
-                            Text("\(current)/\(total)").monospacedDigit()
-                        }
-                    }
+        // Keep the chapter and position in the spoken label even when the
+        // fixed heading would take up most of the reading area.
+        let showLabels = !compact && !dynamicTypeSize.isAccessibilitySize
+        VStack(spacing: showLabels ? 8 : 0) {
+            if showLabels {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(mode.title)
+                    Spacer()
+                    Text(chapter?.title ?? pack.title).lineLimit(1)
+                    Text("\(current)/\(total)").monospacedDigit()
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Theme.inkSoft)
@@ -754,7 +744,9 @@ private struct CountyPageControls: View {
 
     private var visibleContinueTitle: String {
         guard dynamicTypeSize.isAccessibilitySize else { return continueTitle }
-        return continueTitle.contains("Complete") ? "Complete" : continueTitle
+        if continueTitle.contains("Complete") { return "Complete" }
+        // Only narrative pages after the first have a preceding-page control.
+        return canGoBack ? "Continue" : continueTitle
     }
 
     private var isPrimaryEnabled: Bool {

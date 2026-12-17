@@ -17,9 +17,11 @@ struct AtlasPrototypeView: View {
                 if atlas.hasOpenedAtlas {
                     atlasTabs
                 } else {
-                    FirstRunIslandView(
-                        onBegin: {
-                            if atlas.demoMode { path.append(.mayoDossier) } else { beginStory() }
+                    GrainneOpening(
+                        begin: { mode in
+                            guard let pack = CountyStoryPackCatalog.pack(id: "mayo.grainne-1593") else { return }
+                            _ = atlas.begin(pack, mode: mode)
+                            beginStory()
                         },
                         onOpenName: { path.append(.personalSearch(.name)) },
                         onOpenPlace: { path.append(.personalSearch(.place)) }
@@ -264,7 +266,7 @@ struct AtlasPrototypeView: View {
             }
             #endif
             if args.contains("--demo") {
-                // The demo deliberately stays at the island opening so the
+                // The demo deliberately stays at the portrait so the
                 // recording begins with the public journey, not a deep link.
             } else if path.isEmpty, atlas.storyCompleted, !atlas.hasOpenedAtlas {
                 path = [.firstTakeaway]
@@ -343,7 +345,7 @@ struct AtlasPrototypeView: View {
             if let pack = CountyStoryPackCatalog.pack(id: id) {
                 CountyStoryExperienceView(
                     pack: pack,
-                    onOpenEvidence: { path.append(.evidence) },
+                    onOpenEvidence: { showEvidence(for: pack, page: $0) },
                     onExit: {
                         atlas.hasOpenedAtlas = true
                         atlas.storyInProgress = false
@@ -357,7 +359,7 @@ struct AtlasPrototypeView: View {
             if let pack = CountyFreezeRunFixture.pack() {
                 CountyStoryExperienceView(
                     pack: pack,
-                    onOpenEvidence: { path.append(.evidence) },
+                    onOpenEvidence: { _ in path.append(.evidence) },
                     onExit: {
                         atlas.hasOpenedAtlas = true
                         atlas.storyInProgress = false
@@ -371,7 +373,7 @@ struct AtlasPrototypeView: View {
             if let pack = CountyFarraigeFamilyBFixture.pack() {
                 CountyStoryExperienceView(
                     pack: pack,
-                    onOpenEvidence: { path.append(.evidence) },
+                    onOpenEvidence: { _ in path.append(.evidence) },
                     onExit: {
                         atlas.hasOpenedAtlas = true
                         atlas.storyInProgress = false
@@ -385,7 +387,7 @@ struct AtlasPrototypeView: View {
             if let pack = CountyFarraigeFamilyCFixture.pack() {
                 CountyStoryExperienceView(
                     pack: pack,
-                    onOpenEvidence: { path.append(.evidence) },
+                    onOpenEvidence: { _ in path.append(.evidence) },
                     onExit: {
                         atlas.hasOpenedAtlas = true
                         atlas.storyInProgress = false
@@ -415,6 +417,14 @@ struct AtlasPrototypeView: View {
             }
         case .evidence:
             PetitionEvidenceView()
+        case .pageEvidence(let packID, let pageID):
+            if let pack = CountyStoryPackCatalog.pack(id: packID), let page = pack.page(id: pageID) {
+                if packID == "mayo.grainne-1593" {
+                    MayoPageEvidenceView(page: page) { path.append(.evidence) }
+                } else {
+                    LaunchEvidenceView(story: LaunchCountyStory(pack: pack), page: page)
+                }
+            }
         case .fieldNote:
             BreastaghFieldNoteView()
         case .county(let name):
@@ -439,7 +449,7 @@ struct AtlasPrototypeView: View {
             if let pack = CountyStoryPackCatalog.pack(id: id) {
                 CountyStoryExperienceView(
                     pack: pack,
-                    onOpenEvidence: { path.append(.launchEvidence(pack.id)) },
+                    onOpenEvidence: { showEvidence(for: pack, page: $0) },
                     onExit: {
                         atlas.hasOpenedAtlas = true
                         atlas.storyInProgress = false
@@ -477,6 +487,14 @@ struct AtlasPrototypeView: View {
         }
     }
 
+    private func showEvidence(for pack: CountyStoryPack, page: CountyStoryPage?) {
+        if let page {
+            path.append(.pageEvidence(packID: pack.id, pageID: page.id))
+        } else {
+            path.append(pack.id == "mayo.grainne-1593" ? .evidence : .launchEvidence(pack.id))
+        }
+    }
+
     private func beginStory() {
         atlas.storyInProgress = true
         path.append(.countyPack("mayo.grainne-1593"))
@@ -497,6 +515,7 @@ enum AtlasRoute: Hashable {
     case exerciseGallery
     case firstTakeaway
     case evidence
+    case pageEvidence(packID: String, pageID: String)
     case fieldNote
     case county(String)
     case launchCountyDossier(String)
@@ -837,6 +856,21 @@ final class AtlasPrototypeModel: ObservableObject {
     }
 
     /// Test/debug access to the silent memory ledger.
+    /// A chapter-menu jump does not count as practice. Speaking can be
+    /// skipped, so it needs an actual response as well as a page visit.
+    func practisedWords(in pack: CountyStoryPack, pages: [CountyStoryPage]) -> [AtlasWord] {
+        let completed = Set(completedCountyPageIDs[pack.id, default: []])
+        let successes = Set(memoryEvents(for: pack).filter { $0.kind == .success }.map(\.exerciseID))
+        let used = Set(pages.compactMap { page -> CountyExercise? in
+            guard completed.contains(page.id), let exercise = page.exercise,
+                  exercise.family != .recordCompare || successes.contains(page.id) else { return nil }
+            return exercise
+        }.flatMap(\.lexemeIDs))
+        return pack.targetWords.filter { word in
+            used.contains("lex." + word.ga.folding(options: .diacriticInsensitive, locale: nil).lowercased())
+        }
+    }
+
     func memoryEvents(for pack: CountyStoryPack) -> [CountyPersistedMemoryEvent] {
         countyMemoryEvents.filter { $0.packID == pack.id }
     }
@@ -1172,7 +1206,7 @@ struct AtlasAudioLine: View {
 }
 
 struct SourceFooter: View {
-    var compact = false
+    var source: String
     var onOpen: (() -> Void)?
 
     var body: some View {
@@ -1191,9 +1225,7 @@ struct SourceFooter: View {
         HStack(alignment: .top, spacing: 9) {
             Image(systemName: "building.columns")
                 .foregroundStyle(Theme.inkFaint)
-            Text(compact
-                 ? "Source: National Library of Ireland record MS_UR_010761."
-                 : "Source · National Library of Ireland record MS_UR_010761.")
+            Text(source)
                 .font(.caption)
                 .foregroundStyle(Theme.inkSoft)
                 .lineSpacing(3)

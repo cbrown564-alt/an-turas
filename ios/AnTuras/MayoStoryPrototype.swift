@@ -56,7 +56,7 @@ struct MayoDossierView: View {
 
                     routeSection
 
-                    SourceFooter(onOpen: onOpenEvidence)
+                    SourceFooter(source: "The National Archives · SP 63/170 · July 1593", onOpen: onOpenEvidence)
 
                     PrimaryButton(title: "Begin · What did she ask for?", fullWidth: true, action: onBegin)
 
@@ -258,7 +258,7 @@ struct GrainnePersonView: View {
                     placesSection
                     afterlifeSection
 
-                    SourceFooter(onOpen: onOpenEvidence)
+                    SourceFooter(source: "The National Archives · SP 63/170 · July 1593", onOpen: onOpenEvidence)
                     PrimaryButton(title: "Enter the 1593 story", fullWidth: true, action: onBegin)
                 }
                 .padding(.horizontal, 20)
@@ -452,7 +452,80 @@ private struct OutcomeRow: View {
     }
 }
 
-// MARK: - Evidence primitive
+// Claims C06–C08 in content/mayo/grainne-1593-source-brief.md.
+// The displayed manuscript is the questions, not the petition or the answers.
+enum MayoEvidence: String, CaseIterable, Identifiable {
+    case place = "evidence.rockfleet-c07"
+    case family = "evidence.family-c06"
+    case pressure = "evidence.pressure-c08"
+    case questions = "source.sp63-170"
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .place: return "Rockfleet at the water’s edge"
+        case .family: return "Gráinne’s family in the record"
+        case .pressure: return "What Gráinne asked for"
+        case .questions: return "The questions and answers"
+        }
+    }
+
+    var account: String {
+        switch self {
+        case .place:
+            return "Rockfleet Castle stands beside a sheltered inlet in Clew Bay. Its position helps explain how boats could reach a defended base. The walls alone cannot tell us who lived there on any given day."
+        case .family:
+            return "The 1593 papers name members of Gráinne’s family. They help us trace relationships that mattered to her case, but they do not describe an ordinary day in her household."
+        case .pressure:
+            return "Gráinne’s petition asks for help securing enough to live on. It tells us how she presented her losses to the Crown. It cannot settle every dispute about what happened."
+        case .questions:
+            return "The first page shows the questions put to Gráinne. Her answers are a separate part of the record. Neither gives us a full account of her private life."
+        }
+    }
+
+    var source: String {
+        switch self {
+        case .place: return "Heritage Ireland · Rockfleet Castle, County Mayo"
+        case .family: return "The National Archives · SP 63/170, f. 202 · Answers, July 1593"
+        case .pressure: return "The National Archives · SP 63/170, f. 204 · Petition, July 1593"
+        case .questions: return "The National Archives · SP 63/170, ff. 201–202 · July 1593"
+        }
+    }
+}
+
+struct MayoPageEvidenceView: View {
+    let page: CountyStoryPage
+    let showManuscript: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: EditorialLayout.sectionGap) {
+                ForEach(page.resourceIDs.compactMap(MayoEvidence.init(rawValue:))) { record in
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(record.title)
+                            .font(.system(.title, design: .serif, weight: .semibold))
+                            .foregroundStyle(Theme.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(record.account)
+                            .font(.body)
+                            .foregroundStyle(Theme.ink)
+                            .lineSpacing(4)
+                        SourceFooter(source: record.source)
+                    }
+                }
+                EvidenceTextLink(title: "See the July 1593 questions", action: showManuscript)
+            }
+            .padding(EditorialLayout.pageInset)
+            .frame(maxWidth: EditorialLayout.readingWidth)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .navigationTitle("Source guide")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 
 struct PetitionEvidenceView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
@@ -463,7 +536,7 @@ struct PetitionEvidenceView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                AtlasScreenHeader("WHAT SURVIVES · DOCUMENT", "The July 1593 questions and answers", detail: "The original first page shows how the English state questioned Gráinne. The accompanying transcription helps read what her answers preserve.")
+                AtlasScreenHeader("WHAT SURVIVES · DOCUMENT", "The July 1593 questions and answers", detail: "This first page shows how the English state questioned Gráinne. Her answers survive separately.")
                 HStack {
                     CertaintyPill(certainty: .documented)
                     Text("ORIGINAL MANUSCRIPT · EDUCATIONAL USE")
@@ -500,13 +573,12 @@ struct PetitionEvidenceView: View {
                     MetadataRow(label: "Reference", value: "SP 63/170, f. 201 questions · f. 202 answers")
                     MetadataRow(label: "Image status", value: "TNA web-resolution f. 201 bundled for free, exclusively educational use")
                     MetadataRow(label: "Reading rule", value: "Archival record and later storytelling remain separate")
-                    MetadataRow(label: "Question answered", value: "What did Gráinne put before the state?")
+                    MetadataRow(label: "Question answered", value: "What did the English state ask Gráinne?")
                 }
                 .padding(16)
                 .background(Theme.sunk)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
 
-                SourceFooter()
             }
             .padding(20)
             .padding(.bottom, 36)
@@ -703,7 +775,7 @@ struct BreastaghFieldNoteView: View {
                 OutcomeRow(icon: "questionmark", title: "Unknown", text: "A recoverable biography, exact motive or witnessed scene.")
                 OutcomeRow(icon: "hand.draw", title: "Reconstructed", text: "The feel and rhythm of a possible carving action.")
             }
-            SourceFooter(compact: true)
+            SourceFooter(source: "National Monuments Service · Monument 415, Breastagh. Inscription · TITUS Ogamica, CIIC 010.")
         }
     }
 }

@@ -23,16 +23,25 @@ final class AtlasFlowUITests: XCTestCase {
             let app = XCUIApplication()
             app.launchArguments = ["--first-run", "--transient-test-state", "--appearance", appearance]
             app.launch()
-            let begin = app.buttons["Begin in Mayo"]
-            XCTAssertTrue(begin.waitForExistence(timeout: 5))
-            XCTAssertTrue(begin.isHittable, "Starting must not require scrolling")
-            let screenshot = XCTAttachment(screenshot: app.screenshot())
-            screenshot.name = "first-run-\(appearance)"
-            screenshot.lifetime = .keepAlways
-            add(screenshot)
-            begin.tap()
-            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Story mode'")).firstMatch.waitForExistence(timeout: 3))
-            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Learning mode'")).firstMatch.exists)
+            XCTAssertTrue(app.buttons["Follow Gráinne"].waitForExistence(timeout: 6))
+            XCTAssertTrue(app.buttons["Follow Gráinne"].isHittable)
+            XCTAssertTrue(app.buttons["opening-sound"].isEnabled)
+            keepScreenshot(named: "Portrait " + appearance, from: app)
+            tapButton("opening-sound", in: app)
+            XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
+            tapButton("Follow Gráinne", in: app)
+            XCTAssertTrue(app.buttons["Explore Mayo"].waitForExistence(timeout: 3))
+            XCTAssertTrue(app.buttons["Explore Mayo"].isHittable)
+            keepScreenshot(named: "Ireland " + appearance, from: app)
+            tapButton("Explore Mayo on the island map", in: app)
+            XCTAssertTrue(app.buttons["Learn Irish at Rockfleet"].waitForExistence(timeout: 3))
+            XCTAssertTrue(app.buttons["Read the story without exercises"].isHittable)
+            keepScreenshot(named: "Bay " + appearance, from: app)
+            tapButton("opening-sound", in: app)
+            XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
+            tapButton("Back to Ireland", in: app)
+            tapButton("Back to Gráinne", in: app)
+            XCTAssertTrue(app.buttons["Follow Gráinne"].waitForExistence(timeout: 3))
         }
     }
 
@@ -41,14 +50,13 @@ final class AtlasFlowUITests: XCTestCase {
             let app = XCUIApplication()
             app.launchArguments = ["--first-run", "--transient-test-state", "--appearance", appearance]
             app.launch()
-            tapButton("Begin in Mayo", in: app)
-            XCTAssertTrue(app.staticTexts["Gráinne Ní Mháille"].waitForExistence(timeout: 3))
-            let learn = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Learning mode'")).firstMatch
-            XCTAssertTrue(learn.exists)
-            XCTAssertTrue(learn.isHittable, "The newcomer should be able to start learning without scrolling")
-            keepScreenshot(named: "Mayo arrival — \(appearance)", from: app)
+            tapButton("Follow Gráinne", in: app)
+            tapButton("Explore Mayo", in: app)
+            let learn = app.buttons["Learn Irish at Rockfleet"]
+            XCTAssertTrue(learn.waitForExistence(timeout: 3))
+            XCTAssertTrue(learn.isHittable)
             learn.tap()
-            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "To understand what was at stake for Gráinne")).firstMatch.waitForExistence(timeout: 3))
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "At Rockfleet, a boat could come close")).firstMatch.waitForExistence(timeout: 3))
             keepScreenshot(named: "Gráinne’s shore — \(appearance)", from: app)
             let evidence = app.buttons["Why this place can support the claim"]
             XCTAssertTrue(evidence.waitForExistence(timeout: 3))
@@ -57,6 +65,13 @@ final class AtlasFlowUITests: XCTestCase {
             XCTAssertTrue(evidence.isHittable)
             evidence.tap()
             XCTAssertTrue(app.navigationBars["Source guide"].waitForExistence(timeout: 3))
+            XCTAssertTrue(app.staticTexts["Rockfleet at the water’s edge"].exists)
+            XCTAssertTrue(app.staticTexts["Heritage Ireland · Rockfleet Castle, County Mayo"].exists)
+            keepScreenshot(named: "Place evidence — \(appearance)", from: app)
+            tapButton("See the July 1593 questions", in: app)
+            XCTAssertTrue(app.staticTexts["The July 1593 questions and answers"].waitForExistence(timeout: 3))
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app.staticTexts["Rockfleet at the water’s edge"].waitForExistence(timeout: 3))
             app.navigationBars.buttons.element(boundBy: 0).tap()
             XCTAssertTrue(app.buttons["Follow the tide"].waitForExistence(timeout: 3))
             tapButton("Follow the tide", in: app)
@@ -68,7 +83,7 @@ final class AtlasFlowUITests: XCTestCase {
             tapChoice("ship", in: app)
             XCTAssertFalse(app.buttons["Continue"].isEnabled)
             tapChoice("castle", in: app)
-            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Caisleán means castle. Your first Irish word")).firstMatch.waitForExistence(timeout: 3))
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Caisleán means castle. Boats could")).firstMatch.waitForExistence(timeout: 3))
             XCTAssertTrue(waitForPrimaryBar("Continue", in: app).isHittable)
             keepScreenshot(named: "First Irish discovery — \(appearance)", from: app)
             finishExercise(in: app)
@@ -83,32 +98,64 @@ final class AtlasFlowUITests: XCTestCase {
             "-UIPreferredContentSizeCategoryName", UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue,
         ]
         app.launch()
-        let begin = app.buttons["Begin in Mayo"]
-        XCTAssertTrue(begin.waitForExistence(timeout: 5))
-        XCTAssertTrue(begin.isHittable)
-        keepScreenshot(named: "Opening — largest text", from: app)
-        begin.tap()
-        let learn = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Learning mode'")).firstMatch
-        XCTAssertTrue(learn.waitForExistence(timeout: 3))
-        for _ in 0..<6 where !learn.isHittable { app.swipeUp() }
-        XCTAssertTrue(learn.isHittable)
-        learn.tap()
+        XCTAssertTrue(app.buttons["Follow Gráinne"].waitForExistence(timeout: 6))
+        keepScreenshot(named: "Opening largest text", from: app)
+        tapButton("Follow Gráinne", in: app)
+        tapButton("Explore Mayo", in: app)
+        tapButton("Learn Irish at Rockfleet", in: app)
         XCTAssertTrue(app.buttons["Follow the tide"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["Follow the tide"].isHittable)
         app.buttons["Follow the tide"].tap()
+        // At AX5 a button behind the disabled footer may report a partial hit region.
+        let listen = app.buttons["Listen"]
+        let bar = app.buttons["Continue"]
+        XCTAssertTrue(listen.waitForExistence(timeout: 5))
+        XCTAssertTrue(bar.waitForExistence(timeout: 5))
+        for _ in 0..<5 where listen.frame.maxY > bar.frame.minY || !listen.isHittable {
+            app.swipeUp(velocity: .slow)
+        }
+        XCTAssertTrue(listen.isHittable)
+        keepScreenshot(named: "Listening largest text", from: app)
+        listen.tap()
+        XCTAssertTrue(app.buttons["Listen again"].waitForExistence(timeout: 3))
         let correct = app.buttons["castle"]
         XCTAssertTrue(correct.waitForExistence(timeout: 3))
-        for _ in 0..<8 where !correct.isHittable { app.swipeUp() }
+        XCTAssertTrue(correct.isEnabled, "Playback must unlock the answers")
+        for _ in 0..<8 where !correct.isHittable || correct.frame.maxY > bar.frame.minY { app.swipeUp() }
         XCTAssertTrue(correct.isHittable)
         correct.tap()
         XCTAssertTrue(waitForPrimaryBar("Continue", in: app).isHittable)
-        let feedback = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Caisleán means castle. Your first Irish word")).firstMatch
+        let feedback = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Caisleán means castle. Boats could")).firstMatch
         XCTAssertTrue(feedback.waitForExistence(timeout: 3))
         let visibleFeedback = NSPredicate { _, _ in
             feedback.frame.maxY <= app.buttons["Continue"].frame.minY && feedback.isHittable
         }
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: visibleFeedback, object: feedback)], timeout: 3), .completed)
         keepScreenshot(named: "First answer — largest text", from: app)
+    }
+
+    func testManuscriptAtLargestText() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--mode", "learning",
+            "--page", "mayo.rockfleet.record-detail", "--fresh-county-pack", "--transient-test-state",
+            "-UIPreferredContentSizeCategoryName", UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue,
+        ]
+        app.launch()
+        tapButton("Reveal her name", in: app)
+        let image = app.buttons["county-visual-mayo.rockfleet.record-detail"]
+        XCTAssertTrue(app.buttons["Show the page"].waitForExistence(timeout: 5))
+        XCTAssertTrue(image.isHittable)
+        XCTAssertTrue(image.label.contains("highlighted"))
+        keepScreenshot(named: "Manuscript largest text", from: app)
+        tapButton("opening-sound", in: app)
+        XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
+        let source = app.buttons["Open this source and its limits"]
+        for _ in 0..<4 where source.frame.maxY > app.frame.maxY - 136 { app.swipeUp() }
+        keepScreenshot(named: "Source link largest text", from: app)
+        tapButton("Open this source and its limits", in: app)
+        XCTAssertTrue(app.navigationBars["Source guide"].waitForExistence(timeout: 5))
     }
 
     func testPauseOnIslandThenContinueAtSavedLearningPage() {
@@ -211,6 +258,27 @@ final class AtlasFlowUITests: XCTestCase {
                 "Generated editorial interpretation of the Shannon callows · not documentary evidence"
             ].exists
         )
+        let link = app.buttons["Why this place can support the claim"]
+        for _ in 0..<5 where link.frame.maxY > app.frame.maxY - 130 { app.swipeUp() }
+        link.tap()
+        XCTAssertTrue(app.navigationBars["Evidence"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "O01 ·")).firstMatch.exists)
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "O02 ·")).firstMatch.exists)
+        XCTAssertFalse(app.staticTexts["The July 1593 questions and answers"].exists)
+        keepScreenshot(named: "Offaly page evidence", from: app)
+    }
+
+    func testRockfleetSkippedRecordingGivesNoRecordingFeedback() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--mode", "learning",
+            "--page", "mayo.rockfleet.speaking", "--fresh-county-pack", "--transient-test-state"
+        ]
+        app.launch()
+        tapButton("speaking-continue-without-recording", in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "You continued without recording your voice.")).firstMatch.waitForExistence(timeout: 3))
+        finishExercise(in: app)
+        XCTAssertTrue(app.staticTexts["A connected system can be pressured at several points"].waitForExistence(timeout: 5))
     }
 
     func testReviewDraftOpensThePackBackedRecoveryModel() throws {
@@ -317,8 +385,7 @@ final class AtlasFlowUITests: XCTestCase {
     }
 
     func testRockfleetStoryModeCompletesEveryPageInDarkAppearance() throws {
-        let app = freshRockfleetApp(mode: "story", appearance: "dark")
-        app.launch()
+        let app = startRockfleet(learning: false)
 
         let pages = [
             ("A castle where the road is water", "Follow the tide"),
@@ -327,7 +394,7 @@ final class AtlasFlowUITests: XCTestCase {
             ("The stronghold held people as well as stone", "Enter the household"),
             ("Relationships were part of authority", "Widen the circle"),
             ("Harbour, household and stronghold worked together", "Test the connection"),
-            ("The papers show a political household, not a private scene", "Read against the record"),
+            ("Her name above eighteen questions", "Read against the record"),
             ("The walls do not tell a whole life", "Keep the boundary visible"),
             ("A connected system can be pressured at several points", "See what is at stake"),
             ("The coast becomes a set of stakes", "Carry the question onward"),
@@ -335,6 +402,9 @@ final class AtlasFlowUITests: XCTestCase {
 
         for (title, action) in pages {
             XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), "Missing Story page: \(title)")
+            if action == "Read against the record" {
+                inspectManuscript(in: app, appearance: "dark")
+            }
             tapButton(action, in: app)
         }
 
@@ -343,6 +413,20 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Rockfleet Story completion — dark", from: app)
         tapButton("Try the Irish", in: app)
         XCTAssertTrue(app.buttons["Chapter menu"].waitForExistence(timeout: 5))
+    }
+
+    func testFadaToolbarInsertsBeforeExistingText() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--mode", "learning",
+            "--page", "mayo.rockfleet.type-castle", "--fresh-county-pack", "--transient-test-state"
+        ]
+        app.launch()
+        let field = irishAnswerField(in: app)
+        app.typeText("n anseo.")
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).tap()
+        tapButton("Insert á from keyboard toolbar", in: app)
+        XCTAssertEqual(field.value as? String, "án anseo.")
     }
 
     func testRockfleetTypingUsesTheKeyboardFadaToolbar() throws {
@@ -361,6 +445,8 @@ final class AtlasFlowUITests: XCTestCase {
         typeCastleSentence(in: app)
         let field = irishAnswerField(in: app)
         XCTAssertEqual(field.value as? String, "Tá an caisleán anseo.")
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == %@", "Check the sentence")).count, 1)
+        keepScreenshot(named: "Fada keyboard", from: app)
         tapButton("Check answer from keyboard", in: app)
         let continueButton = app.buttons["Continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 3))
@@ -369,8 +455,7 @@ final class AtlasFlowUITests: XCTestCase {
     }
 
     func testRockfleetLearningModeCompletesEveryPageInLightAppearance() throws {
-        let app = freshRockfleetApp(mode: "learning", appearance: "light", extra: ["--microphone-denied"])
-        app.launch()
+        let app = startRockfleet(learning: true)
 
         XCTAssertTrue(app.staticTexts["A castle where the road is water"].waitForExistence(timeout: 5))
         tapButton("Follow the tide", in: app)
@@ -381,6 +466,8 @@ final class AtlasFlowUITests: XCTestCase {
         finishExercise(in: app)
 
         XCTAssertTrue(app.staticTexts["The stronghold held people as well as stone"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Household", from: app)
+        tapButton("Hear teaghlach, family / household", in: app)
         tapButton("Enter the household", in: app)
 
         XCTAssertTrue(app.staticTexts["Tap the matching pairs"].waitForExistence(timeout: 5))
@@ -393,6 +480,21 @@ final class AtlasFlowUITests: XCTestCase {
             tapButton(pair.0, in: app)
             tapButton(pair.1, in: app)
         }
+        tapButton("Hear caisleán, castle", in: app)
+        XCTAssertEqual(app.buttons["Hear caisleán, castle"].value as? String, "Played")
+        keepScreenshot(named: "Matched words", from: app)
+        finishExercise(in: app)
+
+        XCTAssertTrue(app.staticTexts["What’s the Irish for castle?"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Hear caisleán, castle"].exists)
+        keepScreenshot(named: "Recall", from: app)
+        _ = irishAnswerField(in: app)
+        app.typeText("caisle")
+        tapButton("Insert á from keyboard toolbar", in: app)
+        app.typeText("n")
+        tapButton("Check answer from keyboard", in: app)
+        XCTAssertTrue(app.buttons["Hear caisleán, castle"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Recalled", from: app)
         finishExercise(in: app)
 
         XCTAssertTrue(app.staticTexts["Listen, then build the sentence"].waitForExistence(timeout: 5))
@@ -429,6 +531,8 @@ final class AtlasFlowUITests: XCTestCase {
         tapButton("Check the order", in: app)
         finishExercise(in: app)
 
+        inspectManuscript(in: app, appearance: "light")
+        tapButton("Read against the record", in: app)
         XCTAssertTrue(app.staticTexts["Ask only what the evidence can answer"].waitForExistence(timeout: 5))
         tapButton("Rockfleet, boats and family relationships were connected parts of Gráinne's authority.", in: app)
         finishExercise(in: app)
@@ -468,6 +572,38 @@ final class AtlasFlowUITests: XCTestCase {
         storyTab.tap()
         XCTAssertTrue(app.buttons["Revisit the chapter"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Completed chapter in Story tab", from: app)
+        app.tabBars.buttons["An Cnuasach"].tap()
+        XCTAssertTrue(app.staticTexts["Evidence, making, language."].waitForExistence(timeout: 5))
+        app.segmentedControls.buttons["Words"].tap()
+        keepScreenshot(named: "Collection after Rockfleet", from: app)
+    }
+
+    func testCastleRecallFadaRepair() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--county-pack", "mayo.grainne-1593", "--mode", "learning",
+                               "--page", "mayo.rockfleet.recall-caislean", "--fresh-county-pack",
+                               "--transient-test-state", "--appearance", "dark"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Check the word"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Check the word"].isEnabled)
+        XCTAssertFalse(app.staticTexts["caisleán"].exists)
+        _ = irishAnswerField(in: app)
+        app.typeText("caislean")
+        tapButton("Check answer from keyboard", in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Put the fada")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Continue"].exists)
+        keepScreenshot(named: "Fada repair", from: app)
+        let field = irishAnswerField(in: app)
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).doubleTap()
+        app.typeText("caisle")
+        tapButton("Insert á from keyboard toolbar", in: app)
+        app.typeText("n")
+        XCTAssertEqual((field.value as? String)?.lowercased(), "caisleán")
+        tapButton("Check answer from keyboard", in: app)
+        tapButton("Hear caisleán, castle", in: app)
+        XCTAssertTrue(app.buttons["Continue"].isEnabled)
+        keepScreenshot(named: "Recall corrected", from: app)
     }
 
     func testRockfleetWrongAnswerStaysRepairableInPlace() throws {
@@ -480,27 +616,67 @@ final class AtlasFlowUITests: XCTestCase {
         ]
         app.launch()
 
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "The building at the water’s edge. Replay whenever you like.")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Which part of Rockfleet do you hear?")).firstMatch.waitForExistence(timeout: 5))
 
-        // The response area answers from cold open — no play-first gate (D1/F1).
+        let options = ["castle", "ship", "coast"].map { app.buttons[$0] }
+        let initial = options.sorted { $0.frame.minY < $1.frame.minY }.map(\.label)
+        keepScreenshot(named: "Choice order", from: app)
+        XCTAssertFalse(app.staticTexts["Caisleán"].exists)
+        XCTAssertTrue(options.allSatisfy { !$0.isEnabled })
+        XCTAssertFalse(app.buttons["Continue"].isEnabled)
+        tapButton("Play slowly", in: app)
+        XCTAssertTrue(options.allSatisfy { $0.isEnabled })
         tapChoice("ship", in: app)
 
         // First wrong: rationale on the affected row, attempt open, no struggle chrome.
-        XCTAssertTrue(app.staticTexts["Long is the word for ship; the sound is different."].waitForExistence(timeout: 2))
+        XCTAssertEqual(options.sorted { $0.frame.minY < $1.frame.minY }.map(\.label), initial)
+        XCTAssertTrue(app.staticTexts["Long means ship. Listen again for the building beside the water."].waitForExistence(timeout: 2))
         XCTAssertFalse(app.staticTexts["Not quite"].exists)
         XCTAssertFalse(app.buttons["Continue"].isEnabled)
         XCTAssertFalse(app.buttons["Retry"].exists)
+        keepScreenshot(named: "First repair", from: app)
 
         // A second wrong without self-correcting fires the struggle signal (D27).
         tapChoice("coast", in: app)
         XCTAssertTrue(app.staticTexts["Not quite"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "That answer names a different part of the coast. Replay caisleán and try again.")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Listen again and look at the tower. What kind of building is it?")).firstMatch.exists)
         XCTAssertFalse(app.buttons["Continue"].isEnabled)
 
         // Repair is still the next touch.
         tapChoice("castle", in: app)
-
+        XCTAssertTrue(app.staticTexts["Caisleán"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["Continue"].isEnabled)
+        tapButton("Play slowly", in: app)
+        XCTAssertTrue(app.buttons["Listen again"].isEnabled)
+        keepScreenshot(named: "Word revealed", from: app)
+    }
+
+    func testRockfleetLongOrderingTileFitsBeforeAndAfterSelection() {
+        for large in [false, true] {
+            let app = XCUIApplication()
+            app.launchArguments = [
+                "--county-pack", "mayo.grainne-1593", "--mode", "learning",
+                "--page", "mayo.rockfleet.sequence-system", "--fresh-county-pack",
+                "--transient-test-state", "--appearance", large ? "dark" : "light"
+            ]
+            if large {
+                app.launchArguments += ["-UIPreferredContentSizeCategoryName",
+                                        UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue]
+            }
+            app.launch()
+            let sentence = "The household turns the base into lived authority."
+            let tile = app.buttons[sentence]
+            XCTAssertTrue(tile.waitForExistence(timeout: 5))
+            for _ in 0..<5 where !tile.isHittable { app.swipeUp() }
+            XCTAssertLessThanOrEqual(tile.frame.maxX, app.frame.maxX - 12)
+            keepScreenshot(named: "Ordering bank large=\(large)", from: app)
+            tile.tap()
+            XCTAssertTrue(app.buttons["builder-bank-\(sentence)"].waitForNonExistence(timeout: 3))
+            XCTAssertTrue(tile.exists)
+            XCTAssertLessThanOrEqual(tile.frame.maxX, app.frame.maxX - 24)
+            app.swipeDown()
+            keepScreenshot(named: "Ordering answer large=\(large)", from: app)
+        }
     }
 
     func testRockfleetMatchingSlotsStayFixedWithOnePairLeft() throws {
@@ -579,25 +755,21 @@ final class AtlasFlowUITests: XCTestCase {
             "--page", "mayo.rockfleet.speaking",
             "--fresh-county-pack",
         ]
-        addUIInterruptionMonitor(withDescription: "Microphone permission") { alert in
-            for label in ["Allow", "OK"] where alert.buttons[label].exists {
-                alert.buttons[label].tap()
-                return true
-            }
-            return false
-        }
         app.launch()
 
         XCTAssertTrue(app.staticTexts["Put the household in your own voice"].waitForExistence(timeout: 5))
 
         // Cold open: the mic owns recording; Continue stays disabled until a take exists.
         tapButton("Record", in: app)
-        let permission = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
-        if permission.waitForExistence(timeout: 2), permission.buttons["Allow"].exists {
-            permission.buttons["Allow"].tap()
-        }
+        // iOS 27 exposes the microphone Allow action as nested buttons.
+        // Match that permission specifically, even if another alert is present.
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            .buttons.matching(identifier: "kTCCServiceMicrophone-allow-button").firstMatch
+        if allow.waitForExistence(timeout: 3) { allow.tap() }
         waitForPrimaryBar("Stop", in: app).tap()
         waitForPrimaryBar("Continue", in: app).tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "You recorded your voice on this device.")).firstMatch.waitForExistence(timeout: 3))
+        keepScreenshot(named: "Recording complete", from: app)
 
         finishExercise(in: app)
         XCTAssertTrue(app.staticTexts["A connected system can be pressured at several points"].waitForExistence(timeout: 5))
@@ -619,6 +791,9 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Microphone access is off."].exists)
         let continueWithout = waitForPrimaryBar("Continue", in: app)
         continueWithout.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "You continued without recording your voice.")).firstMatch.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "compared it")).firstMatch.exists)
+        keepScreenshot(named: "Microphone denied", from: app)
         XCTAssertTrue(app.buttons["Continue"].isEnabled)
     }
 
@@ -647,17 +822,36 @@ final class AtlasFlowUITests: XCTestCase {
         )
     }
 
-    private func freshRockfleetApp(mode: String, appearance: String, extra: [String] = []) -> XCUIApplication {
+    private func startRockfleet(learning: Bool) -> XCUIApplication {
+        continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = [
-            "--county-pack", "mayo.grainne-1593",
-            "--mode", mode,
-            "--page", "mayo.rockfleet.arrival",
-            "--appearance", appearance,
-            "--fresh-county-pack",
-            "--transient-test-state",
-        ] + extra
+        app.launchArguments = ["--first-run", "--appearance", learning ? "light" : "dark", "--microphone-denied"]
+        app.launch()
+        tapButton("Follow Gráinne", in: app)
+        tapButton("Explore Mayo", in: app)
+        tapButton(learning ? "Learn Irish at Rockfleet" : "Read the story without exercises", in: app)
         return app
+    }
+
+    private func inspectManuscript(in app: XCUIApplication, appearance: String) {
+        XCTAssertTrue(app.buttons["Reveal her name"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Manuscript " + appearance, from: app)
+        tapButton("Reveal her name", in: app)
+        XCTAssertTrue(app.buttons["opening-sound"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Name " + appearance, from: app)
+        tapButton("opening-sound", in: app)
+        XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
+        let source = app.buttons["Open this source and its limits"]
+        for _ in 0..<4 where source.frame.maxY > app.frame.maxY - 120 { app.swipeUp() }
+        tapButton("Open this source and its limits", in: app)
+        XCTAssertTrue(app.staticTexts["The questions and answers"].waitForExistence(timeout: 5))
+        tapButton("See the July 1593 questions", in: app)
+        XCTAssertTrue(app.staticTexts["The July 1593 questions and answers"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Source " + appearance, from: app)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Source guide"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Show the page"].waitForExistence(timeout: 5))
     }
 
     private func tapChoice(

@@ -4,6 +4,26 @@ import UIKit
 
 final class AtlasProgressTests: XCTestCase {
     @MainActor
+    func testRecapOnlyListsWordsFromPractisedPages() throws {
+        let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "mayo.grainne-1593"))
+        let model = AtlasPrototypeModel()
+        let pages = pack.pages(for: .learning)
+        model.markPageComplete("mayo.rockfleet.speaking", in: pack)
+        XCTAssertTrue(model.practisedWords(in: pack, pages: pages).isEmpty)
+        model.markPageComplete("mayo.rockfleet.listen-caislean", in: pack)
+        XCTAssertEqual(model.practisedWords(in: pack, pages: pages).map(\.ga), ["caisleán"])
+    }
+
+    func testMayoGuideCoversEveryReferencedClaimAndSource() throws {
+        let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "mayo.grainne-1593"))
+        let references = pack.resources.filter { $0.kind == .evidence || $0.kind == .source }
+        XCTAssertEqual(Set(references.map(\.id)), Set(MayoEvidence.allCases.map(\.id)))
+        XCTAssertTrue(MayoEvidence.place.source.contains("Heritage Ireland"))
+        XCTAssertTrue(MayoEvidence.pressure.source.contains("f. 204"))
+        XCTAssertTrue(MayoEvidence.family.source.contains("f. 202"))
+    }
+
+    @MainActor
     func testInterruptedCountyRestoresItsOwnPageAndMode() throws {
         let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "offaly.cross-of-the-scriptures"))
         let page = try XCTUnwrap(pack.pages(for: .learning).last)
