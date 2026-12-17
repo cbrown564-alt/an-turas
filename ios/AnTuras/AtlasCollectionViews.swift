@@ -74,7 +74,6 @@ private enum CollectionShelf: String, CaseIterable, Identifiable {
     }
 }
 
-    @State private var showingMemory = false
 struct AtlasCollectionView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     @EnvironmentObject private var appState: AppState
@@ -84,6 +83,7 @@ struct AtlasCollectionView: View {
     var onOpenPersonalSubject: (String) -> Void = { _ in }
     var onOpenPersonalSearch: () -> Void = {}
     @State private var shelf: CollectionShelf = .survives
+    @State private var showingMemory = false
 
     var body: some View {
         ScrollView {
@@ -715,6 +715,15 @@ struct AtlasReturnView: View {
                 .clipShape(Capsule())
                 Button(pennyRestored ? "Legend restored" : "Preview the return interaction") {
                     pennyRestored = true
+                    Haptics.tick()
+                }
+                .font(.system(size: 12.5, weight: .semibold))
+                .foregroundStyle(Theme.moss)
+                .buttonStyle(CarvePress())
+            }
+        }
+    }
+}
 
 // A preview is a view of existing progress. It never seeds reviews or awards a county.
 struct RockfleetMemory {
@@ -811,14 +820,5 @@ struct RockfleetMemoryView: View {
         }
         .foregroundStyle(Theme.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-                    Haptics.tick()
-                }
-                .font(.system(size: 12.5, weight: .semibold))
-                .foregroundStyle(Theme.moss)
-                .buttonStyle(CarvePress())
-            }
-        }
     }
 }
