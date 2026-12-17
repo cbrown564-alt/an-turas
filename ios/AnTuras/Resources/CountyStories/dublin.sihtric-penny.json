@@ -445,12 +445,6 @@
         "status": "bundled"
       },
       {
-        "id": "audio.exercise.dublin-first-penny-answer-journey",
-        "kind": "audio",
-        "value": "Téigh ar ais go dtí an chathair.",
-        "status": "bundled"
-      },
-      {
         "id": "audio.exercise.dublin-read-the-legend-hear-go-and-come",
         "kind": "audio",
         "value": "Téigh go dtí an aghaidh; tar ar ais chuig an inscríbhinn.",
@@ -640,7 +634,7 @@
           {
             "id": "dublin.port-before-mint.hear-port",
             "legacyBeatIndex": null,
-            "title": "Hear the port as one place",
+            "title": "At the port of Dublin",
             "context": "Tá cathair agus baile ag an linn dubh; tá long ar an abhainn",
             "body": "Listen to all six opening words before choosing the meaning.",
             "detail": null,
@@ -667,15 +661,15 @@
                 },
                 {
                   "id": "castle",
-                  "text": "A king is in a stone castle.",
+                  "text": "A city and a settlement lie by the river. A ship is on the dark pool.",
                   "isCorrect": false,
-                  "rationale": "Those words belong to other county encounters."
+                  "rationale": "Listen for ag an linn dubh beside the city and settlement."
                 },
                 {
                   "id": "road",
-                  "text": "A road crosses a monastery.",
+                  "text": "A city and a ship are at the dark pool. A settlement is on the river.",
                   "isCorrect": false,
-                  "rationale": "That is not the Dublin port line."
+                  "rationale": "Listen for long ar an abhainn. The ship is on the river."
                 }
               ],
               "tokens": [],
@@ -909,15 +903,15 @@
                 },
                 {
                   "id": "empty",
-                  "text": "The riverbank was empty until the first penny.",
+                  "text": "The port began trading silver when the first Dublin pennies appeared.",
                   "isCorrect": false,
-                  "rationale": "The city and port already existed."
+                  "rationale": "People were already exchanging silver before the mint opened."
                 },
                 {
                   "id": "barter",
-                  "text": "No coins reached Dublin before 997.",
+                  "text": "Dublin traded in silver but had yet to use coins from abroad.",
                   "isCorrect": false,
-                  "rationale": "Imported coins circulated earlier."
+                  "rationale": "Imported coins reached the port before it had its own mint."
                 }
               ],
               "tokens": [],
@@ -1355,13 +1349,13 @@
                   "id": "place",
                   "text": "Tá an rí sa chathair.",
                   "isCorrect": false,
-                  "rationale": "This says where the king is."
+                  "rationale": "This locates the king in the city."
                 },
                 {
                   "id": "object",
-                  "text": "Tá airgead anseo.",
+                  "text": "Tá an rí sa mhargadh anois.",
                   "isCorrect": false,
-                  "rationale": "This says money is here."
+                  "rationale": "This places the king at the market. Listen for ainm in the question."
                 }
               ],
               "tokens": [],
@@ -1894,15 +1888,15 @@
                 },
                 {
                   "id": "motive",
-                  "text": "Sihtric recorded one exact reason for creating the mint.",
+                  "text": "Sihtric set up the mint to tax the port.",
                   "isCorrect": false,
-                  "rationale": "No such statement anchors the account."
+                  "rationale": "The coin gives no reason for opening the mint."
                 },
                 {
                   "id": "universal",
-                  "text": "Every Dublin purchase immediately used the new penny.",
+                  "text": "Local pennies replaced imported silver in Dublin.",
                   "isCorrect": false,
-                  "rationale": "Circulation was mixed."
+                  "rationale": "The coin alone cannot show what else circulated."
                 }
               ],
               "tokens": [],
@@ -2132,7 +2126,7 @@
           {
             "id": "dublin.first-penny.hear-coin-movement",
             "legacyBeatIndex": null,
-            "title": "Hear what came and went",
+            "title": "What came and what went?",
             "context": "Tháinig an dearadh; chuaigh an phingin ón mionta",
             "body": "Listen to the two past actions before choosing their meaning.",
             "detail": null,
@@ -2149,31 +2143,31 @@
               "authoredUse": null,
               "objective": "Recognise tháinig, chuaigh and pingin in a sentence about the issue.",
               "prompt": "Which meaning matches the whole line?",
-              "answer": "The design came; the penny went from the mint.",
+              "answer": "The design came. The penny went from the mint.",
               "options": [
                 {
                   "id": "movement",
-                  "text": "The design came; the penny went from the mint.",
+                  "text": "The design came. The penny went from the mint.",
                   "isCorrect": true,
                   "rationale": "This matches both past actions."
                 },
                 {
                   "id": "market",
-                  "text": "The king bought and sold in the market.",
+                  "text": "The design went away. The penny came to the mint.",
                   "isCorrect": false,
-                  "rationale": "Those are different actions."
+                  "rationale": "Listen for tháinig with the design, and ón for movement from the mint."
                 },
                 {
                   "id": "river",
-                  "text": "The ship stayed on the river.",
+                  "text": "The penny came. The design went from the mint.",
                   "isCorrect": false,
-                  "rationale": "No staying action appears."
+                  "rationale": "Listen for dearadh after tháinig. Which thing came?"
                 }
               ],
               "tokens": [],
               "pairs": [],
               "sentenceTemplate": null,
-              "translation": "The design came; the penny went from the mint.",
+              "translation": "The design came. The penny went from the mint.",
               "audioText": "Tháinig an dearadh; chuaigh an phingin ón mionta.",
               "modelText": null,
               "feedback": "The sentence separates an arriving design language from a departing local object.",
@@ -2290,7 +2284,7 @@
           {
             "id": "dublin.first-penny.answer-journey",
             "legacyBeatIndex": null,
-            "title": "Answer the coin movement",
+            "title": "Follow the penny from the mint to the market",
             "context": "Cár chuaigh an phingin? · Where did the penny go?",
             "body": "Choose the answer that follows issue into circulation.",
             "detail": null,
@@ -2299,14 +2293,12 @@
             "kind": "exercise",
             "estimatedSeconds": 72,
             "introducedLexemeIDs": [],
-            "resourceIDs": [
-              "audio.exercise.dublin-first-penny-answer-journey"
-            ],
+            "resourceIDs": [],
             "exercise": {
               "family": "conversation",
               "authoredUse": null,
               "objective": "Respond with chuaigh and pingin in a complete sentence.",
-              "prompt": "Téigh ar ais go dtí an chathair.",
+              "prompt": "Cár chuaigh an phingin?",
               "answer": "Chuaigh an phingin ón mionta go dtí an margadh.",
               "options": [
                 {
@@ -2317,26 +2309,26 @@
                 },
                 {
                   "id": "came",
-                  "text": "Tháinig an phingin ón margadh.",
+                  "text": "Chuaigh an phingin ón margadh go dtí an mionta.",
                   "isCorrect": false,
-                  "rationale": "This reverses the movement."
+                  "rationale": "That reverses the journey from the mint to the market."
                 },
                 {
                   "id": "name",
-                  "text": "Sihtric is ainm don rí.",
+                  "text": "Tháinig an phingin ón mionta go dtí an chathair.",
                   "isCorrect": false,
-                  "rationale": "This answers a different question."
+                  "rationale": "This describes an arrival in the city. Where did the penny go from the mint?"
                 }
               ],
               "tokens": [],
               "pairs": [],
               "sentenceTemplate": null,
               "translation": "The penny went from the mint to the market.",
-              "audioText": "Téigh ar ais go dtí an chathair.",
+              "audioText": null,
               "modelText": "Chuaigh an phingin ón mionta go dtí an margadh.",
               "feedback": "The answer moves the issued penny from mint to market.",
-              "hint": "Choose the line beginning Chuaigh an phingin.",
-              "recovery": "That answer describes arrival rather than where the penny went.",
+              "hint": "Look for ón mionta. It means from the mint.",
+              "recovery": "Trace the penny from the mint to the market.",
               "lexemeIDs": [
                 "lex.chuaigh",
                 "lex.pingin",
@@ -2872,15 +2864,15 @@
                 },
                 {
                   "id": "portrait",
-                  "text": "The bust records Sihtric's exact face.",
+                  "text": "The portrait shows what Sihtric looked like as king of Dublin.",
                   "isCorrect": false,
-                  "rationale": "It is a conventional ruler type."
+                  "rationale": "The image follows a convention for rulers. It is not a likeness we can verify."
                 },
                 {
                   "id": "universal",
-                  "text": "Every early Dublin penny has identical letters.",
+                  "text": "The spelling of the king’s name was fixed at the Dublin mint.",
                   "isCorrect": false,
-                  "rationale": "Legends vary across specimens."
+                  "rationale": "The letters vary from one penny to another."
                 }
               ],
               "tokens": [],
@@ -3136,9 +3128,9 @@
                 },
                 {
                   "id": "present",
-                  "text": "Téigh an phingin agus tar sí.",
+                  "text": "Tháinig an phingin ó Bhaile Átha Cliath agus chuaigh sí go dtí an margadh.",
                   "isCorrect": false,
-                  "rationale": "These are instruction forms, not the supported past account."
+                  "rationale": "The journey starts in Dublin but ends at the market in this line."
                 }
               ],
               "tokens": [],
@@ -3333,26 +3325,26 @@
               "family": "readRespond",
               "authoredUse": null,
               "objective": "Identify the evidence-grounded county summary.",
-              "prompt": "Which summary can this pack support?",
-              "answer": "A connected Dublin port struck early silver pennies under Sihtric; a named example carries king and city and later appears at Glendalough.",
+              "prompt": "What can we trace from Dublin to Glendalough?",
+              "answer": "A silver penny struck in Sihtric’s Dublin was later found at Glendalough.",
               "options": [
                 {
                   "id": "bounded",
-                  "text": "A connected Dublin port struck early silver pennies under Sihtric; a named example carries king and city and later appears at Glendalough.",
+                  "text": "A silver penny struck in Sihtric’s Dublin was later found at Glendalough.",
                   "isCorrect": true,
                   "rationale": "This is the bounded county account."
                 },
                 {
                   "id": "decree",
-                  "text": "A surviving decree records why Sihtric founded the mint.",
+                  "text": "A royal decree explains why Sihtric began making silver pennies at the port of Dublin.",
                   "isCorrect": false,
-                  "rationale": "No such decree anchors the story."
+                  "rationale": "The penny names the king. No decree here explains his reasons."
                 },
                 {
                   "id": "diary",
-                  "text": "The coin records every owner between Dublin and Glendalough.",
+                  "text": "The Glendalough find tells us who carried Sihtric’s penny there from Dublin.",
                   "isCorrect": false,
-                  "rationale": "The route's middle is unknown."
+                  "rationale": "We know the findspot. We cannot identify who carried the coin there."
                 }
               ],
               "tokens": [],
@@ -3363,7 +3355,7 @@
               "modelText": null,
               "feedback": "The summary joins place, ruler, object, text and findspot without inventing motive or route.",
               "hint": "Choose the account tied to the museum object and the local-coinage synthesis.",
-              "recovery": "The other answers claim a royal speech or a complete travel diary.",
+              "recovery": "We can connect the mint and the findspot. What happened between them is less clear.",
               "lexemeIDs": [
                 "lex.cathair",
                 "lex.airgead",

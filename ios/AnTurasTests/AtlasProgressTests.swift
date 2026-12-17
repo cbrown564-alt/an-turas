@@ -351,6 +351,27 @@ final class AtlasProgressTests: XCTestCase {
         }
     }
 
+    func testCountyChoicesDoNotRewardGuessingByLength() throws {
+        let exercises = CountyStoryPackCatalog.envelopes.flatMap { $0.pack.pages.compactMap(\.exercise) }
+        let choices = exercises.filter { $0.options.count == 3 }
+        XCTAssertFalse(choices.isEmpty)
+        var longest = 0
+        var shortest = 0
+        for choice in choices {
+            let correct = try XCTUnwrap(choice.options.first(where: \.isCorrect))
+            let other = choice.options.filter { !$0.isCorrect }.map { $0.text.count }
+            if other.allSatisfy({ $0 < correct.text.count }) { longest += 1 }
+            if other.allSatisfy({ $0 > correct.text.count }) { shortest += 1 }
+        }
+        // A length-only shortcut should do no better than a random pick.
+        XCTAssertLessThanOrEqual(longest * 3, choices.count)
+        XCTAssertLessThanOrEqual(shortest * 3, choices.count)
+        for exercise in exercises where exercise.family == .listenChoose {
+            let audio = try XCTUnwrap(exercise.audioText)
+            XCTAssertNotNil(SpeechService.bundledURL(for: audio), audio)
+        }
+    }
+
     func testRockfleetBundledAudioReferencesExist() throws {
         let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "mayo.grainne-1593"))
         let audio = pack.resources.filter { $0.kind == .audio && $0.status == "bundled" }

@@ -142,7 +142,7 @@ class Phase5ReviewDraftsValidate(unittest.TestCase):
                 # interim stills while Flow animation catches up.
                 expected_visuals = {
                     "dublin.sihtric-penny": 6,
-                    "meath.trim-de-lacy": 3,
+                    "meath.trim-de-lacy": 4,
                     "offaly.cross-of-the-scriptures": 2,
                 }
                 self.assertEqual(len(visual_pages), expected_visuals[pack_id])
@@ -621,33 +621,13 @@ class MirroredRuleGaps(unittest.TestCase):
         self._expect("missingRequiredAudio")
 
     def test_legacy_three_page_chapters_are_rejected(self):
-        # Re-chunk the 23-page pack into three-page chapters (one appended
-        # story page makes 24) without disturbing page order, so every earlier
-        # rule still passes and only the fixed-template shape fails.
+        # Keep both modes represented in every trio. Move the last story-only
+        # page to the end without changing the order in either mode.
         pack = self.pack["pack"]
         pages = [page for chapter in pack["chapters"] for page in chapter["pages"]]
-        pages.append(
-            {
-                "id": "mayo.rockfleet.epilogue-test",
-                "legacyBeatIndex": None,
-                "title": "Epilogue",
-                "context": "Rockfleet",
-                "body": "The tide keeps its own time.",
-                "detail": None,
-                "visibility": "storyOnly",
-                "requirement": "optional",
-                "kind": "narrative",
-                "estimatedSeconds": 30,
-                "introducedLexemeIDs": [],
-                "resourceIDs": [],
-                "exercise": None,
-                "presentation": None,
-                "advanceLabel": None,
-                "visualResourceID": None,
-                "visualCaption": None,
-                "displayItems": None,
-            }
-        )
+        closing = next(page for page in pages if page["id"] == "mayo.rockfleet.story-consequence")
+        pages.remove(closing)
+        pages.append(closing)
         pack["chapters"] = [
             {
                 "id": f"mayo.test-chapter-{index // 3}",
@@ -713,7 +693,7 @@ class ContractRules(unittest.TestCase):
         exercise["learningContract"] = self._contract(exercise)
         report = v.validate(self.pack)
         self.assertEqual(report.contract_authored, 1)
-        self.assertEqual(report.contract_adapted, 11)
+        self.assertEqual(report.contract_adapted, 12)
 
     def test_distractor_without_misconception_mapping(self):
         _, exercise = self._exercise_page("listenChoose")

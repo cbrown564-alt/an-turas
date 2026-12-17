@@ -393,12 +393,6 @@
         "status": "bundled"
       },
       {
-        "id": "audio.exercise.offaly-carved-cross-dialogue-object",
-        "kind": "audio",
-        "value": "Cá bhfuil an chros?",
-        "status": "bundled"
-      },
-      {
         "id": "audio.exercise.offaly-inscription-hear-reading",
         "kind": "audio",
         "value": "Léigh an t-inscríbhinn anois agus guí.",
@@ -598,15 +592,15 @@
                 },
                 {
                   "id": "stone",
-                  "text": "A stone cross is here.",
+                  "text": "A river, bridge and road are here.",
                   "isCorrect": false,
-                  "rationale": "Those words belong to the later monument."
+                  "rationale": "Listen for bád. It names a boat."
                 },
                 {
                   "id": "king",
-                  "text": "A king works here.",
+                  "text": "A boat, road and house are here.",
                   "isCorrect": false,
-                  "rationale": "The king has not entered the account yet."
+                  "rationale": "Listen for abhainn at the start. It names a river."
                 }
               ],
               "tokens": [],
@@ -830,15 +824,15 @@
                 },
                 {
                   "id": "speech",
-                  "text": "Ciarán chose the bank after a recorded speech.",
+                  "text": "The river marks where Ciarán spoke to his followers.",
                   "isCorrect": false,
-                  "rationale": "No such speech survives."
+                  "rationale": "The river survives. We have no record of such a speech here."
                 },
                 {
                   "id": "empty",
-                  "text": "The bank was empty until the monastery arrived.",
+                  "text": "The first roads arrived with the monastery.",
                   "isCorrect": false,
-                  "rationale": "The wider landscape was already inhabited and connected."
+                  "rationale": "The crossing was already part of a wider network."
                 }
               ],
               "tokens": [],
@@ -1164,15 +1158,15 @@
                 },
                 {
                   "id": "work",
-                  "text": "Tá obair sa bhaile.",
+                  "text": "Tá mé ag foghlaim sa mhainistir.",
                   "isCorrect": false,
-                  "rationale": "This says there is work in the settlement."
+                  "rationale": "This puts the learning in the monastery. Listen for sa bhaile."
                 },
                 {
                   "id": "day",
-                  "text": "Tá lá sa bhaile.",
+                  "text": "Tá obair sa bhaile anois.",
                   "isCorrect": false,
-                  "rationale": "This does not express learning."
+                  "rationale": "The place is right. This says there is work there now."
                 }
               ],
               "tokens": [],
@@ -1183,7 +1177,7 @@
               "modelText": "Tá mé ag foghlaim sa bhaile.",
               "feedback": "Tá mé ag foghlaim sa bhaile places the learning in the settlement.",
               "hint": "Look for foghlaim and the place phrase sa bhaile.",
-              "recovery": "The other lines name work or a day. Choose the one that contains learning and the settlement.",
+              "recovery": "Choose the line with both ag foghlaim and sa bhaile.",
               "lexemeIDs": [
                 "lex.foghlaim",
                 "lex.baile"
@@ -1222,7 +1216,7 @@
           {
             "id": "offaly.settlement.build-learning",
             "legacyBeatIndex": null,
-            "title": "Build a line about learning",
+            "title": "Say you’re learning here",
             "context": "Tá mé ag foghlaim anseo",
             "body": "Place the action in the site you have just entered.",
             "detail": null,
@@ -1249,15 +1243,15 @@
                 },
                 {
                   "id": "working",
-                  "text": "Tá obair anseo.",
+                  "text": "Tá mé ag foghlaim sa bhaile.",
                   "isCorrect": false,
-                  "rationale": "This says work is here, not what you are doing."
+                  "rationale": "This places the learning in the settlement. Which word means here?"
                 },
                 {
                   "id": "boat",
-                  "text": "Tá bád anseo.",
+                  "text": "Tá obair sa bhaile anois.",
                   "isCorrect": false,
-                  "rationale": "This places a boat here."
+                  "rationale": "This describes work in the settlement. Answer about your own learning."
                 }
               ],
               "tokens": [],
@@ -1268,7 +1262,7 @@
               "modelText": "Tá mé ag foghlaim anseo.",
               "feedback": "Tá mé ag foghlaim anseo — the activity and the place stay together.",
               "hint": "Choose the answer with ag foghlaim and anseo.",
-              "recovery": "That line names work or travel. Choose the one that says you are learning here.",
+              "recovery": "Choose the line that says you are learning here.",
               "lexemeIDs": [
                 "lex.foghlaim",
                 "lex.anseo"
@@ -1788,15 +1782,15 @@
                 },
                 {
                   "id": "meeting",
-                  "text": "A transcript records Flann choosing every panel.",
+                  "text": "The record describes a meeting where Flann chose the scenes for the cross.",
                   "isCorrect": false,
-                  "rationale": "No such transcript survives."
+                  "rationale": "No account of such a meeting survives here."
                 },
                 {
                   "id": "single-carver",
-                  "text": "Colmán carved every figure himself.",
+                  "text": "The carving names Colmán as the craftsman who cut the panels.",
                   "isCorrect": false,
-                  "rationale": "The inscription does not establish that."
+                  "rationale": "Association with the cross does not identify the person who carved it."
                 }
               ],
               "tokens": [],
@@ -2038,7 +2032,7 @@
           {
             "id": "offaly.carved-cross.hear-looking",
             "legacyBeatIndex": null,
-            "title": "Hear the instruction at the object",
+            "title": "Follow the directions",
             "context": "Seas anseo agus féach ar an gcros chloiche",
             "body": "Listen to a complete instruction before choosing its meaning.",
             "detail": null,
@@ -2065,15 +2059,15 @@
                 },
                 {
                   "id": "stand",
-                  "text": "Stand beside the river.",
+                  "text": "Stand here and look at the stone wall.",
                   "isCorrect": false,
-                  "rationale": "That would use seas and abhainn."
+                  "rationale": "Listen for gcros. The object is a cross."
                 },
                 {
                   "id": "pray",
-                  "text": "Pray for the king.",
+                  "text": "Stand by the river and look at the stone cross.",
                   "isCorrect": false,
-                  "rationale": "That belongs to the inscription chapter."
+                  "rationale": "The object is right. Anseo asks you to stand here."
                 }
               ],
               "tokens": [],
@@ -2248,7 +2242,7 @@
           {
             "id": "offaly.carved-cross.dialogue-object",
             "legacyBeatIndex": null,
-            "title": "Answer what you see",
+            "title": "Describe the stone cross",
             "context": "Cad a fheiceann tú? · What do you see?",
             "body": "Choose the answer that names the material object.",
             "detail": null,
@@ -2257,14 +2251,12 @@
             "kind": "exercise",
             "estimatedSeconds": 72,
             "introducedLexemeIDs": [],
-            "resourceIDs": [
-              "audio.exercise.offaly-carved-cross-dialogue-object"
-            ],
+            "resourceIDs": [],
             "exercise": {
               "family": "conversation",
               "authoredUse": null,
               "objective": "Respond with a complete sentence naming the stone cross.",
-              "prompt": "Cá bhfuil an chros?",
+              "prompt": "Cad a fheiceann tú?",
               "answer": "Feicim cros chloiche.",
               "options": [
                 {
@@ -2275,26 +2267,26 @@
                 },
                 {
                   "id": "river",
-                  "text": "Feicim abhainn.",
+                  "text": "Feicim an abhainn anseo.",
                   "isCorrect": false,
-                  "rationale": "This names the river."
+                  "rationale": "That describes the river. Look at the carved stone."
                 },
                 {
                   "id": "king",
-                  "text": "Feicim rí.",
+                  "text": "Feicim an rí anseo.",
                   "isCorrect": false,
-                  "rationale": "This names a king."
+                  "rationale": "That names a person. What is the object made of stone?"
                 }
               ],
               "tokens": [],
               "pairs": [],
               "sentenceTemplate": null,
               "translation": "I see a stone cross.",
-              "audioText": "Cá bhfuil an chros?",
+              "audioText": null,
               "modelText": "Feicim cros chloiche.",
               "feedback": "Feicim cros chloiche — I see a stone cross.",
               "hint": "Choose the answer with both the object and its material.",
-              "recovery": "The other answers name only a route or a person.",
+              "recovery": "Look for the word for the cross and the word for its material.",
               "lexemeIDs": [
                 "lex.feach",
                 "lex.cros",
@@ -2766,15 +2758,15 @@
                 },
                 {
                   "id": "perfect",
-                  "text": "Every letter survives clearly and scholars agree on one translation.",
+                  "text": "Enough letters survive to settle how the prayer names Flann and Colmán and who commissioned the cross.",
                   "isCorrect": false,
                   "rationale": "The inscription is damaged and debated."
                 },
                 {
                   "id": "speech",
-                  "text": "It records Flann's spoken instructions to the carvers.",
+                  "text": "The prayer preserves the words Flann used when he asked the carvers to make the cross for the monastery.",
                   "isCorrect": false,
-                  "rationale": "No speech is preserved."
+                  "rationale": "The inscription does not preserve a conversation with the carvers."
                 }
               ],
               "tokens": [],
@@ -3016,15 +3008,15 @@
                 },
                 {
                   "id": "here",
-                  "text": "Tá an chros bhunaidh anseo.",
+                  "text": "Tá an chros bhunaidh ansiúd anois.",
                   "isCorrect": false,
-                  "rationale": "This says here but not now."
+                  "rationale": "Ansiúd places the cross there. Which word puts it here?"
                 },
                 {
                   "id": "now",
-                  "text": "Tá an chros bhunaidh anois.",
+                  "text": "Bhí an chros bhunaidh anseo.",
                   "isCorrect": false,
-                  "rationale": "This does not give the place clearly."
+                  "rationale": "Bhí places this in the past. The question asks about now."
                 }
               ],
               "tokens": [],
@@ -3208,26 +3200,26 @@
               "family": "readRespond",
               "authoredUse": null,
               "objective": "Identify the county account that keeps its evidence limits.",
-              "prompt": "Which summary can this pack support?",
-              "answer": "A river-road settlement, royal patronage and a surviving cross can be followed, while panel and inscription readings retain open limits.",
+              "prompt": "What do we know about Clonmacnoise?",
+              "answer": "The crossing, royal links and cross survive in the evidence. Some carvings and letters remain open to debate.",
               "options": [
                 {
                   "id": "bounded",
-                  "text": "A river-road settlement, royal patronage and a surviving cross can be followed, while panel and inscription readings retain open limits.",
+                  "text": "The crossing, royal links and cross survive in the evidence. Some carvings and letters remain open to debate.",
                   "isCorrect": true,
                   "rationale": "This is the pack's evidence-grounded account."
                 },
                 {
                   "id": "fiction",
-                  "text": "A named scribe records every event in a diary.",
+                  "text": "A scribe’s account of the founding tells us why the community chose the river crossing for the monastery.",
                   "isCorrect": false,
-                  "rationale": "No such diary anchors the story."
+                  "rationale": "The geography suggests why the crossing mattered. We have no such account here."
                 },
                 {
                   "id": "certainty",
-                  "text": "Every panel and letter has one uncontested reading.",
+                  "text": "The names on the cross settle who directed the carving and which stories the stone panels represent.",
                   "isCorrect": false,
-                  "rationale": "Specialist disputes remain."
+                  "rationale": "Names survive, but the interpretation of several panels is still debated."
                 }
               ],
               "tokens": [],
