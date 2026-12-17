@@ -61,13 +61,6 @@ struct CountyActivityResponse: Equatable {
     }
 }
 
-/// Support narrows or restructures the same objective; neither kind completes
-/// the exercise by itself.
-enum CountyActivitySupport: String, Equatable {
-    case hint
-    case recovery
-}
-
 /// The four independent memory signals emitted per completed target (rebuild
 /// plan, "Learner memory and scheduled review"). `struggle` fires eagerly when
 /// the D27 repair window closes uncorrected because the run's contextual
@@ -258,64 +251,40 @@ struct CountyActivityStateEngine: Equatable {
         escalatesDiagnostic: Bool = false
     ) -> CountyActivityTransition {
         let from = phase
-        switch phase {
-        case .attempt:
-            var events: [CountyMemoryEvent] = []
-            attempts.append(
-                CountyAttemptEvent(
-                    exerciseID: exerciseID,
-                    ordinal: attempts.count + 1,
-                    outcome: outcome,
-                    diagnosticShown: diagnosticShown,
-                    hintUsed: hintUsed,
-                    recoveryUsed: recoveryUsed,
-                    completionEvidence: completionEvidence,
-                    completionCredit: .pending,
-                    memoryCredit: .pending
-                )
-            )
-            if outcome == .incorrect {
-                switch grading {
-                case .explicitCheck:
-                    struggleSignalled = true
-                    events.append(contentsOf: emit(.struggle))
-                    diagnosticEscalated = true
-                case .selectionTouch:
-                    if repairWindowOpen {
-                        repairWindowOpen = false
-                        struggleSignalled = true
-                        events.append(contentsOf: emit(.struggle))
-                        diagnosticEscalated = escalatesDiagnostic
-                    } else if !struggleSignalled {
-                        repairWindowOpen = true
-                        diagnosticEscalated = false
-                    } else {
-                        diagnosticEscalated = escalatesDiagnostic
-                    }
-                }
-                phase = .diagnostic
-            } else {
-                repairWindowOpen = false
-            }
-            return accept(.check, from: from, events: events)
-        case .complete:
-            attempts.append(
-                CountyAttemptEvent(
-                    exerciseID: exerciseID,
-                    ordinal: attempts.count + 1,
-                    outcome: outcome,
-                    diagnosticShown: diagnosticShown,
-                    hintUsed: hintUsed,
-                    recoveryUsed: recoveryUsed,
-                    completionEvidence: completionEvidence,
-                    completionCredit: .suppressedRevisit,
-                    memoryCredit: .suppressedRevisit
-                )
-            )
-            return practice(.check, from: from)
-        default:
-            return reject(.check, from: from)
+        guard phase == .attempt || isComplete else { return reject(.check, from: from) }
+
+        let credit: CountyActivityCredit = isComplete ? .suppressedRevisit : .pending
+        attempts.append(CountyAttemptEvent(
+            exerciseID: exerciseID,
+            ordinal: attempts.count + 1,
+            outcome: outcome,
+            diagnosticShown: diagnosticShown,
+            hintUsed: hintUsed,
+            recoveryUsed: recoveryUsed,
+            completionEvidence: completionEvidence,
+            completionCredit: credit,
+            memoryCredit: credit
+        ))
+        if isComplete { return practice(.check, from: from) }
+
+        if outcome == .correct {
+            repairWindowOpen = false
+            return accept(.check, from: from)
         }
+
+        phase = .diagnostic
+        if grading == .selectionTouch && !repairWindowOpen && !struggleSignalled {
+            // The first slip is still repairable without a struggle credit.
+            repairWindowOpen = true
+            diagnosticEscalated = false
+            return accept(.check, from: from)
+        }
+
+        repairWindowOpen = false
+        struggleSignalled = true
+        diagnosticEscalated = grading == .explicitCheck || escalatesDiagnostic
+        let events = emit(.struggle)
+        return accept(.check, from: from, events: events)
     }
 
     /// unanswered → hint → attempt, or diagnostic → hint → retry → attempt. A
@@ -356,35 +325,17 @@ struct CountyActivityStateEngine: Equatable {
             return reject(.beginRecovery, from: from)
         }
     }
-    /// A microphone opt-out advances the chapter without claiming a spoken response.
-    mutating func skipRecording() -> CountyActivityTransition {
-        let from = phase
-        guard completionEvidence == .completedRecordCompare, !isComplete else {
-            return reject(.complete, from: from)
-        }
-        phase = .complete
-        return accept(.complete, from: from)
-    }
-
 
     /// diagnostic → retry, hint → retry, recovery → retry: the response
     /// becomes editable again with the diagnostic or chosen support reachable.
     @discardableResult
     mutating func retry() -> CountyActivityTransition {
         let from = phase
-        switch phase {
-        case .diagnostic, .recovery:
-            phase = .retry
-            return accept(.retry, from: from)
-        case .hint where hintContext == .afterDiagnostic:
-            hintContext = .none
-            phase = .retry
-            return accept(.retry, from: from)
-        case .complete:
-            return practice(.retry, from: from)
-        default:
-            return reject(.retry, from: from)
-        }
+        if isComplete { return practice(.retry, from: from) }
+        guard requiresRetry else { return reject(.retry, from: from) }
+        if phase == .hint { hintContext = .none }
+        phase = .retry
+        return accept(.retry, from: from)
     }
 
     /// D27: the next touch repairs in place. For families whose correct
@@ -403,6 +354,16 @@ struct CountyActivityStateEngine: Equatable {
             }
         }
         return accept(.registerRepair, from: from)
+    }
+
+    /// A microphone opt-out advances the chapter without claiming a spoken response.
+    mutating func skipRecording() -> CountyActivityTransition {
+        let from = phase
+        guard completionEvidence == .completedRecordCompare, !isComplete else {
+            return reject(.complete, from: from)
+        }
+        phase = .complete
+        return accept(.complete, from: from)
     }
 
     /// Complete the exercise against its declared evidence. Completion lands

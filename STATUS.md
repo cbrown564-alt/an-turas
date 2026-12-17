@@ -37,6 +37,20 @@ across iPhone 17 simulator runs, including the full Learning path in light
 mode, missing-fada repair in dark mode, listening in both appearances and
 the first answer at the largest Dynamic Type size.
 
+### Legacy lesson retirement — 2026-12-17
+
+The atlas is the only app entry point. The app reads existing learner names,
+atlas progress and personal saves, then writes changes to `turas_atlas_progress`
+so the old lesson records remain intact. The chapter JSON files remain available
+to audio and pedagogy tools outside the app bundle. The Chapter 3 draft generator
+and the lesson-only art preview are retired.
+
+The atlas now uses the same progress fields for navigation and saved journeys.
+Exercise memory joins the save when progress changes, so a hint or a correct
+match can be recorded without rebuilding an unfinished exercise. County stories
+share a return path to the island. The practice fixtures keep separate collections
+and never award county completion.
+
 ### Gráinne first — 2026-12-17
 
 The comparison is retired. A fresh start now opens on Gráinne’s portrait.

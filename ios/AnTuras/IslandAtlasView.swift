@@ -626,14 +626,14 @@ struct CurrentStoryView: View {
     let onOpenCountyDossier: (String) -> Void
 
     private var nextStory: LaunchCountyStory? {
-        guard atlas.storyCompleted else { return nil }
+        guard atlas.progress.storyCompleted else { return nil }
         return LaunchCountyCatalog.stories.first { !atlas.isCountyComplete($0.id) }
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                if !atlas.storyCompleted {
+                if !atlas.progress.storyCompleted {
                     mayoCurrent
                 } else if let nextStory {
                     launchCurrent(nextStory)

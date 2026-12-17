@@ -75,7 +75,6 @@ enum ExerciseSurface {
     static let tileRadius: CGFloat = 14
     static let chipRadius: CGFloat = 8
     static let trayRadius: CGFloat = 12
-    static let capsuleRadius: CGFloat = 999
     static let choiceMinHeight: CGFloat = 64
     /// Matching-board tiles: taller than a choice row so half-width tiles
     /// still breathe when a meaning wraps.
@@ -83,9 +82,7 @@ enum ExerciseSurface {
     static let chipMinHeight: CGFloat = 48
     /// Builder answer tray: one chip row plus ruled breathing room.
     static let builderTrayMinHeight: CGFloat = 96
-    static let listenTrayMinHeight: CGFloat = 88
     static let slowCapsuleMinHeight: CGFloat = 44
-    static let slowCapsuleMinWidth: CGFloat = 56
     static let zoneGap: CGFloat = 20
     static let choiceGap: CGFloat = 10
     /// Gap inside tile grids (matching stacks, builder bank and answer).
@@ -159,8 +156,6 @@ enum Motion {
     static let settle = Animation.spring(response: 0.42, dampingFraction: 0.86)
     /// Snappy overshoot for small marks popping in (carve-bar strokes, locks).
     static let pop = Animation.spring(response: 0.32, dampingFraction: 0.55)
-    /// Slower rise for story beats entering.
-    static let rise = Animation.spring(response: 0.52, dampingFraction: 0.88)
 }
 
 /// Press physics for every tappable surface: a slight give, like touching stone.
@@ -175,37 +170,6 @@ struct CarvePress: ButtonStyle {
                 reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.7),
                 value: configuration.isPressed
             )
-    }
-}
-
-/// Horizontal shake for a mis-strike. Drive by incrementing an Int trigger.
-struct ShakeEffect: GeometryEffect {
-    var travel: CGFloat = 6
-    var animatableData: CGFloat
-
-    func effectValue(size: CGSize) -> ProjectionTransform {
-        ProjectionTransform(CGAffineTransform(
-            translationX: travel * sin(animatableData * .pi * 2 * 3), y: 0))
-    }
-}
-
-extension View {
-    func shake(_ trigger: Int) -> some View {
-        modifier(AccessibleShakeModifier(trigger: trigger))
-    }
-}
-
-private struct AccessibleShakeModifier: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let trigger: Int
-
-    func body(content: Content) -> some View {
-        content
-            .modifier(ShakeEffect(
-                travel: reduceMotion ? 0 : 6,
-                animatableData: CGFloat(trigger)
-            ))
-            .animation(reduceMotion ? nil : .linear(duration: 0.38), value: trigger)
     }
 }
 
@@ -369,76 +333,6 @@ struct EditorialRule: View {
             .fill(color)
             .frame(height: 0.7)
             .accessibilityHidden(true)
-    }
-}
-
-// Renders a markdown paragraph whose [links](turas://g/N) are tappable glosses.
-struct GlossText: View {
-    let markdown: String
-    let glosses: [Gloss]
-    @Binding var activeGloss: Gloss?
-    var font: Font = .system(.body, design: .serif)
-    var lineSpacing: CGFloat = 5
-
-    var body: some View {
-        Text(attributed)
-            .font(font)
-            .lineSpacing(lineSpacing)
-            .environment(\.openURL, OpenURLAction { url in
-                if url.scheme == "turas",
-                   let idx = Int(url.lastPathComponent),
-                   glosses.indices.contains(idx) {
-                    Haptics.tap()
-                    activeGloss = glosses[idx]
-                    return .handled
-                }
-                return .systemAction
-            })
-    }
-
-    private var attributed: AttributedString {
-        var str = (try? AttributedString(
-            markdown: markdown,
-            options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        )) ?? AttributedString(markdown)
-        for run in str.runs where run.link != nil {
-            str[run.range].foregroundColor = Theme.moss
-            str[run.range].underlineStyle = Text.LineStyle(pattern: .dot, color: Theme.moss.opacity(0.6))
-            str[run.range].font = font.weight(.semibold)
-        }
-        return str
-    }
-}
-
-struct GlossSheet: View {
-    let gloss: Gloss
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(gloss.t)
-                    .font(.system(.title3, design: .serif, weight: .bold))
-                    .foregroundStyle(Theme.moss)
-                Text("— \(gloss.g)")
-                    .font(.body)
-                    .foregroundStyle(Theme.ink)
-            }
-            if SpeechService.shared.canSpeak(gloss.t) {
-                SoundRow(text: gloss.t,
-                         hint: gloss.s.map { "rough sound: “\($0)”" },
-                         label: gloss.s.map { "éist · “\($0)”" } ?? "éist — hear it")
-                    .padding(.top, 2)
-            } else if let s = gloss.s {
-                Text("rough sound: “\(s)” · real audio coming")
-                    .font(.caption)
-                    .foregroundStyle(Theme.inkFaint)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
-        .presentationDetents([.height(140)])
-        .presentationBackground(Theme.raised)
-        .presentationCornerRadius(20)
-        .presentationDragIndicator(.visible)
     }
 }
 

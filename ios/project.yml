@@ -10,6 +10,8 @@ targets:
     platform: iOS
     sources:
       - path: AnTuras
+        excludes:
+          - "Resources/chapter*.json"
       # Exact existing phrase families referenced by the three county review drafts.
       # These retain their source provenance and pending review state.
       - path: ../content/offaly/phrase-families/authoring-v2/cros.cross-noun.v2.json
@@ -18,9 +20,6 @@ targets:
         buildPhase: resources
       - path: ../content/meath/phrase-families/authoring-v2/baile.town-noun.v2.json
         buildPhase: resources
-      # Style-branch contact sheets for `--art` debug only (symlink → ../art/exploration).
-      - path: art-exploration
-        type: folder
     info:
       path: AnTuras/Info.plist
       properties:

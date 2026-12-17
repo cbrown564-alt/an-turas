@@ -87,8 +87,8 @@ struct CountyStoryExperienceView: View {
             .environmentObject(atlas)
         }
         .onAppear {
-            atlas.activeCountyStoryID = pack.id
-            atlas.storyInProgress = true
+            atlas.progress.activeCountyStoryID = pack.id
+            atlas.progress.storyInProgress = true
         }
     }
 

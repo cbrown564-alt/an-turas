@@ -270,11 +270,11 @@ final class CountyFreezeRunTests: XCTestCase {
         model.finish(pack, mode: .learning)
 
         XCTAssertTrue(model.hasCompleted(pack, mode: .learning))
-        XCTAssertFalse(model.completedCountyStoryIDs.contains(pack.id))
-        XCTAssertFalse(model.storyReadCountyIDs.contains(pack.id))
-        XCTAssertFalse(model.madeArtifactIDs.contains(pack.id))
-        XCTAssertFalse(model.inspectedEvidenceIDs.contains(pack.id))
-        XCTAssertTrue(model.atlasReviews.keys.filter { $0.hasPrefix(pack.id) }.isEmpty)
+        XCTAssertFalse(model.progress.completedCountyStoryIDs.contains(pack.id))
+        XCTAssertFalse(model.progress.storyReadCountyIDs.contains(pack.id))
+        XCTAssertFalse(model.progress.madeArtifactIDs.contains(pack.id))
+        XCTAssertFalse(model.progress.inspectedEvidenceIDs.contains(pack.id))
+        XCTAssertTrue(model.progress.atlasReviews.keys.filter { $0.hasPrefix(pack.id) }.isEmpty)
         XCTAssertTrue(model.reviewCandidates().isEmpty)
     }
 
@@ -286,13 +286,13 @@ final class CountyFreezeRunTests: XCTestCase {
         model.recordFixtureCollection(["farraige", "bá"], in: pack)
         model.recordFixtureCollection(["bá", "áit", "as"], in: pack)
 
-        XCTAssertEqual(model.fixtureCollections[pack.id], ["farraige", "bá", "áit", "as"])
-        XCTAssertTrue(model.atlasReviews.isEmpty, "The fixture handoff must not seed the scheduler")
+        XCTAssertEqual(model.progress.fixtureCollections[pack.id], ["farraige", "bá", "áit", "as"])
+        XCTAssertTrue(model.progress.atlasReviews.isEmpty, "The fixture handoff must not seed the scheduler")
 
         // The handoff persists across a restore, still fixture-scoped.
         let restored = AtlasPrototypeModel()
         restored.restore(model.progressSnapshot)
-        XCTAssertEqual(restored.fixtureCollections[pack.id], ["farraige", "bá", "áit", "as"])
+        XCTAssertEqual(restored.progress.fixtureCollections[pack.id], ["farraige", "bá", "áit", "as"])
     }
 
     // MARK: Resume persistence across a restore
@@ -363,6 +363,6 @@ final class CountyFreezeRunTests: XCTestCase {
 
         XCTAssertTrue(model.struggledPageIDs(in: pack).isEmpty)
         XCTAssertNil(model.conversationState(for: "mayo.clew-bay.conversation-origin"))
-        XCTAssertNil(model.fixtureCollections[pack.id])
+        XCTAssertNil(model.progress.fixtureCollections[pack.id])
     }
 }

@@ -53,7 +53,7 @@ final class AtlasProgressTests: XCTestCase {
         let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "offaly.cross-of-the-scriptures"))
         let page = try XCTUnwrap(pack.pages(for: .learning).last)
         let model = AtlasPrototypeModel()
-        model.storyInProgress = true
+        model.progress.storyInProgress = true
         _ = model.begin(pack, mode: .learning)
         model.setActivePage(page.id, in: pack)
         model.markPageComplete(page.id, in: pack)
@@ -66,17 +66,42 @@ final class AtlasProgressTests: XCTestCase {
         XCTAssertEqual(restored.resumePageID(for: pack, mode: .learning), page.id)
         XCTAssertTrue(restored.isPageComplete(page.id, in: pack.id))
 
-        restored.storyInProgress = false
+        restored.progress.storyInProgress = false
         XCTAssertNil(restored.interruptedCountyPackID, "Returning to the island must suppress automatic story reopening")
     }
 
     @MainActor
     func testInterruptedLegacyOrUnavailableCountyFallsBackToMayo() {
         let model = AtlasPrototypeModel()
-        model.storyInProgress = true
+        model.progress.storyInProgress = true
         XCTAssertEqual(model.interruptedCountyPackID, "mayo.grainne-1593")
-        model.activeCountyStoryID = "unavailable-county"
+        model.progress.activeCountyStoryID = "unavailable-county"
         XCTAssertEqual(model.interruptedCountyPackID, "mayo.grainne-1593")
+    }
+
+    func testAtlasReadsEarlierSavesWithoutOverwritingRetiredLessons() throws {
+        let suite = "AtlasMigration-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        defaults.set(Data(#"{"name":"Aoife","done":[true]}"#.utf8), forKey: "turas_c1")
+        XCTAssertEqual(AppState(defaults: defaults).learnerName, "Aoife")
+
+        let previous = Data(#"""
+        {"name":"Niamh","doneByChapter":{"1":[true]},"savedPersonalSubjects":["mayo"],
+         "atlasProgress":{"storyInProgress":true,"storyStep":3}}
+        """#.utf8)
+        defaults.set(previous, forKey: "turas_progress")
+        let state = AppState(defaults: defaults)
+        XCTAssertEqual(state.learnerName, "Niamh")
+        XCTAssertEqual(state.savedPersonalSubjects, ["mayo"])
+        XCTAssertEqual(state.atlasProgress.storyStep, 3)
+        state.atlasProgress.storyStep = 4
+
+        let reopened = AppState(defaults: defaults)
+        XCTAssertEqual(reopened.atlasProgress.storyStep, 4)
+        XCTAssertEqual(reopened.savedPersonalSubjects, ["mayo"])
+        XCTAssertEqual(defaults.data(forKey: "turas_progress"), previous)
     }
 
     func testAtlasProgressRoundTripsThroughSavedState() throws {
@@ -118,9 +143,9 @@ final class AtlasProgressTests: XCTestCase {
             )
         )
 
-        XCTAssertTrue(model.storyInProgress)
-        XCTAssertEqual(model.storyStep, 17)
-        XCTAssertTrue(model.storyFoundName)
+        XCTAssertTrue(model.progress.storyInProgress)
+        XCTAssertEqual(model.progress.storyStep, 17)
+        XCTAssertTrue(model.progress.storyFoundName)
     }
 
     @MainActor
@@ -135,8 +160,8 @@ final class AtlasProgressTests: XCTestCase {
             )
         )
 
-        XCTAssertEqual(model.storyStep, 11)
-        XCTAssertTrue(model.storyFoundName)
+        XCTAssertEqual(model.progress.storyStep, 11)
+        XCTAssertTrue(model.progress.storyFoundName)
     }
 
     @MainActor
@@ -151,25 +176,25 @@ final class AtlasProgressTests: XCTestCase {
             )
         )
 
-        XCTAssertEqual(model.storyStep, 14)
-        XCTAssertEqual(model.completedStoryBeats, [0, 2, 14])
+        XCTAssertEqual(model.progress.storyStep, 14)
+        XCTAssertEqual(model.progress.completedStoryBeats, [0, 2, 14])
     }
 
     @MainActor
     func testCompletingStoryPreservesVoyageProgressForRevisit() {
         let model = AtlasPrototypeModel()
-        model.storyInProgress = true
-        model.storyStep = 17
-        model.storyFoundName = true
-        model.completedStoryBeats = [2, 5, 8, 11, 14, 17]
+        model.progress.storyInProgress = true
+        model.progress.storyStep = 17
+        model.progress.storyFoundName = true
+        model.progress.completedStoryBeats = [2, 5, 8, 11, 14, 17]
 
         model.completeStory()
 
-        XCTAssertTrue(model.storyCompleted)
-        XCTAssertFalse(model.storyInProgress)
-        XCTAssertEqual(model.storyStep, 17)
-        XCTAssertTrue(model.storyFoundName)
-        XCTAssertEqual(model.completedStoryBeats, [2, 5, 8, 11, 14, 17])
+        XCTAssertTrue(model.progress.storyCompleted)
+        XCTAssertFalse(model.progress.storyInProgress)
+        XCTAssertEqual(model.progress.storyStep, 17)
+        XCTAssertTrue(model.progress.storyFoundName)
+        XCTAssertEqual(model.progress.completedStoryBeats, [2, 5, 8, 11, 14, 17])
     }
 
     @MainActor
@@ -386,9 +411,9 @@ final class AtlasProgressTests: XCTestCase {
 
         XCTAssertTrue(model.isPageComplete("mayo.rockfleet.arrival", in: pack.id))
         XCTAssertTrue(model.isPageComplete("mayo.rockfleet.listen-caislean", in: pack.id))
-        XCTAssertEqual(model.activeCountyPageIDs[pack.id], "mayo.rockfleet.listen-caislean")
-        XCTAssertEqual(model.countyPackVersions[pack.id], pack.revision)
-        XCTAssertEqual(model.completedStoryBeats, [3, 5], "Legacy evidence must remain intact")
+        XCTAssertEqual(model.progress.activeCountyPageIDs[pack.id], "mayo.rockfleet.listen-caislean")
+        XCTAssertEqual(model.progress.countyPackVersions[pack.id], pack.revision)
+        XCTAssertEqual(model.progress.completedStoryBeats, [3, 5], "Legacy evidence must remain intact")
     }
 
     @MainActor
@@ -399,9 +424,9 @@ final class AtlasProgressTests: XCTestCase {
 
         model.finish(pack, mode: .learning)
 
-        XCTAssertFalse(model.completedCountyStoryIDs.contains(pack.id))
-        XCTAssertFalse(model.storyReadCountyIDs.contains(pack.id))
-        XCTAssertTrue(model.atlasReviews.keys.filter { $0.hasPrefix(pack.id) }.isEmpty)
+        XCTAssertFalse(model.progress.completedCountyStoryIDs.contains(pack.id))
+        XCTAssertFalse(model.progress.storyReadCountyIDs.contains(pack.id))
+        XCTAssertTrue(model.progress.atlasReviews.keys.filter { $0.hasPrefix(pack.id) }.isEmpty)
     }
 
     func testCountyPackEnvelopeRoundTripsAndPassesOfflineValidation() throws {
@@ -463,9 +488,9 @@ final class AtlasProgressTests: XCTestCase {
 
         XCTAssertFalse(model.isCountyComplete(story.id))
         XCTAssertFalse(model.hasInspectedEvidence(story.id))
-        XCTAssertFalse(model.madeArtifactIDs.contains(story.id))
+        XCTAssertFalse(model.progress.madeArtifactIDs.contains(story.id))
         XCTAssertTrue(model.reviewCandidates().filter { $0.storyID == story.id }.isEmpty)
-        XCTAssertTrue(model.atlasReviews.keys.filter { $0.hasPrefix(story.id) }.isEmpty)
+        XCTAssertTrue(model.progress.atlasReviews.keys.filter { $0.hasPrefix(story.id) }.isEmpty)
     }
 
     @MainActor
@@ -480,12 +505,12 @@ final class AtlasProgressTests: XCTestCase {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
 
         model.completeReview(candidate, struggled: true, now: now)
-        let recovery = try XCTUnwrap(model.atlasReviews[candidate.id])
+        let recovery = try XCTUnwrap(model.progress.atlasReviews[candidate.id])
         XCTAssertEqual(recovery.lapses, 1)
         XCTAssertEqual(Calendar.current.dateComponents([.day], from: now, to: recovery.due).day, 1)
 
         model.completeReview(candidate, struggled: false, now: recovery.due)
-        let clean = try XCTUnwrap(model.atlasReviews[candidate.id])
+        let clean = try XCTUnwrap(model.progress.atlasReviews[candidate.id])
         XCTAssertGreaterThan(clean.stability, recovery.stability)
         XCTAssertGreaterThan(clean.due, recovery.due)
     }

@@ -52,9 +52,7 @@ differences don't exist.
 
 ## Status
 
-**Phase 2 — story reset and living-atlas proof.** Phase 1 validated narrative pull and
-the app now contains three legacy content packs. D13 replaces their inherited
-editorial centres before public-release production and widens the interface direction
-from a lesson path on a map to a living historical atlas. The next proof is the island
-→ Mayo dossier → Gráinne → evidence → first Irish → collection loop. See `STATUS.md`
-for current work and `docs/DECISIONS.md` for the decision log.
+The atlas is the only app entry point. The current focus is the first five minutes
+in Mayo, from Gráinne’s story and its evidence to the first Irish interaction.
+See [STATUS.md](STATUS.md) for current work and [docs/DECISIONS.md](docs/DECISIONS.md)
+for the decision log.

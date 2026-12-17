@@ -590,7 +590,7 @@ struct PetitionEvidenceView: View {
         .background(Theme.bg.ignoresSafeArea())
         .navigationTitle("Source guide")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { atlas.evidenceInspected = true }
+        .onAppear { atlas.progress.evidenceInspected = true }
     }
 }
 
@@ -761,7 +761,7 @@ struct BreastaghFieldNoteView: View {
                 .font(.system(size: 14, design: .serif)).foregroundStyle(Theme.inkSoft).lineSpacing(4)
             ReconstructionGate(label: "LEAVING RECONSTRUCTION")
             PrimaryButton(title: "Return to what is known", fullWidth: true) {
-                atlas.fieldNoteVisited = true
+                atlas.progress.fieldNoteVisited = true
                 withAnimation(Motion.settle) { stage = 3 }
             }
         }

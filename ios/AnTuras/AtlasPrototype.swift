@@ -2,9 +2,7 @@ import SwiftUI
 
 // MARK: - Living atlas prototype shell
 
-/// The new product vessel. A first-time learner gets one authored encounter before
-/// the wider atlas navigation is revealed. The legacy lesson path remains available
-/// with `--legacy`.
+/// First-time learners see one authored encounter before the wider atlas opens.
 struct AtlasPrototypeView: View {
     @EnvironmentObject private var appState: AppState
     @StateObject private var atlas = AtlasPrototypeModel()
@@ -14,7 +12,7 @@ struct AtlasPrototypeView: View {
     var body: some View {
         NavigationStack(path: $path) {
             Group {
-                if atlas.hasOpenedAtlas {
+                if atlas.progress.hasOpenedAtlas {
                     atlasTabs
                 } else {
                     GrainneOpening(
@@ -70,205 +68,116 @@ struct AtlasPrototypeView: View {
             #if DEBUG
             if args.contains("--demo") {
                 atlas.resetForDemo()
-                atlas.demoMode = true
                 path.removeAll()
-                #if DEBUG
                 if args.contains("--demo-county"),
                    let pack = CountyStoryPackCatalog.pack(id: "mayo.grainne-1593") {
-                    atlas.hasOpenedAtlas = true
-                    atlas.storyInProgress = true
-                    let modeFlag = args.firstIndex(of: "--mode")
-                    let requestedMode = modeFlag.flatMap { index in
-                        args.indices.contains(index + 1) ? CountyStoryMode(rawValue: args[index + 1]) : nil
-                    } ?? .story
-                    _ = atlas.begin(pack, mode: requestedMode)
-                    if let pageFlag = args.firstIndex(of: "--page"),
-                       args.indices.contains(pageFlag + 1),
-                       pack.page(id: args[pageFlag + 1]) != nil {
-                        atlas.setActivePage(args[pageFlag + 1], in: pack)
-                    }
+                    atlas.progress.hasOpenedAtlas = true
+                    atlas.progress.storyInProgress = true
+                    let mode = args.value(after: "--mode").flatMap(CountyStoryMode.init(rawValue:))
+                    atlas.begin(pack, mode: mode ?? .story)
+                    if let page = args.value(after: "--page") { atlas.setActivePage(page, in: pack) }
                     path = [.countyPack(pack.id)]
                 }
-                #endif
             }
             if args.contains("--launch-road-complete") {
-                atlas.storyCompleted = true
-                atlas.storyInProgress = false
-                if !atlas.completedCountyStoryIDs.contains("mayo.grainne-1593") {
-                    atlas.completedCountyStoryIDs.append("mayo.grainne-1593")
+                atlas.progress.storyCompleted = true
+                atlas.progress.storyInProgress = false
+                if !atlas.progress.completedCountyStoryIDs.contains("mayo.grainne-1593") {
+                    atlas.progress.completedCountyStoryIDs.append("mayo.grainne-1593")
                 }
-                for story in LaunchCountyCatalog.stories where !atlas.completedCountyStoryIDs.contains(story.id) {
-                    atlas.completedCountyStoryIDs.append(story.id)
-                    atlas.inspectedEvidenceIDs.append(story.id)
-                    atlas.madeArtifactIDs.append(story.id)
+                for story in LaunchCountyCatalog.stories where !atlas.progress.completedCountyStoryIDs.contains(story.id) {
+                    atlas.progress.completedCountyStoryIDs.append(story.id)
+                    atlas.progress.inspectedEvidenceIDs.append(story.id)
+                    atlas.progress.madeArtifactIDs.append(story.id)
                 }
             }
-            if let flag = args.firstIndex(of: "--county-story"),
-               args.indices.contains(flag + 1),
-               let pack = CountyStoryPackCatalog.pack(id: args[flag + 1]),
-               let beatFlag = args.firstIndex(of: "--county-story-beat"),
-               args.indices.contains(beatFlag + 1),
-               let beat = Int(args[beatFlag + 1]) {
+            if let id = args.value(after: "--county-story"),
+               let pack = CountyStoryPackCatalog.pack(id: id),
+               let beat = args.value(after: "--county-story-beat").flatMap(Int.init) {
                 _ = atlas.begin(pack, mode: .learning)
                 if let page = pack.pages(for: .learning)
                     .first(where: { $0.legacyBeatIndex == beat }) {
                     atlas.setActivePage(page.id, in: pack)
                     if !args.contains("--completed-county-beat") {
-                        atlas.completedCountyPageIDs[pack.id, default: []].removeAll { $0 == page.id }
+                        atlas.progress.completedCountyPageIDs[pack.id, default: []].removeAll { $0 == page.id }
                     }
                 }
             }
             if args.contains("--atlas-due") {
-                if !atlas.storyCompleted { atlas.completeStory() }
+                if !atlas.progress.storyCompleted { atlas.completeStory() }
                 if let candidate = atlas.reviewCandidates().first {
-                    atlas.atlasReviews[candidate.id] = .init(due: Date().addingTimeInterval(-60))
+                    atlas.progress.atlasReviews[candidate.id] = .init(due: Date().addingTimeInterval(-60))
                 }
             }
-            // D29 freeze run: the nine-step Clew Bay fixture through the shared
-            // county shell. Fixture-only; never touches production promotion.
-            if args.contains("--freeze-run"), let pack = CountyFreezeRunFixture.pack() {
-                atlas.hasOpenedAtlas = true
-                atlas.storyInProgress = true
-                if args.contains("--fresh-county-pack") {
-                    atlas.countyStoryModes.removeValue(forKey: pack.id)
-                    atlas.activeCountyPageIDs.removeValue(forKey: pack.id)
-                    atlas.completedCountyPageIDs.removeValue(forKey: pack.id)
-                    atlas.clearRunRecords(for: pack)
-                }
-                _ = atlas.begin(pack, mode: .learning)
-                if let pageFlag = args.firstIndex(of: "--page"),
-                   args.indices.contains(pageFlag + 1),
-                   pack.page(id: args[pageFlag + 1]) != nil {
-                    atlas.setActivePage(args[pageFlag + 1], in: pack)
-                    if !args.contains("--completed-page") {
-                        atlas.completedCountyPageIDs[pack.id, default: []].removeAll { $0 == args[pageFlag + 1] }
-                    }
-                }
-                path = [.freezeRun]
-            } else if args.contains("--farraige-family-b"),
-                      let pack = CountyFarraigeFamilyBFixture.pack() {
-                // D30 phrase-family B proof: surround-change construction fixture.
-                atlas.hasOpenedAtlas = true
-                atlas.storyInProgress = true
-                if args.contains("--fresh-county-pack") {
-                    atlas.countyStoryModes.removeValue(forKey: pack.id)
-                    atlas.activeCountyPageIDs.removeValue(forKey: pack.id)
-                    atlas.completedCountyPageIDs.removeValue(forKey: pack.id)
-                    atlas.clearRunRecords(for: pack)
-                }
-                _ = atlas.begin(pack, mode: .learning)
-                if let pageFlag = args.firstIndex(of: "--page"),
-                   args.indices.contains(pageFlag + 1),
-                   pack.page(id: args[pageFlag + 1]) != nil {
-                    atlas.setActivePage(args[pageFlag + 1], in: pack)
-                    if !args.contains("--completed-page") {
-                        atlas.completedCountyPageIDs[pack.id, default: []].removeAll { $0 == args[pageFlag + 1] }
-                    }
-                }
-                path = [.farraigeFamilyB]
-            } else if args.contains("--farraige-family-c"),
-                      let pack = CountyFarraigeFamilyCFixture.pack() {
-                // D30 phrase-family C proof: delayed reuse via free typing.
-                atlas.hasOpenedAtlas = true
-                atlas.storyInProgress = true
-                if args.contains("--fresh-county-pack") {
-                    atlas.countyStoryModes.removeValue(forKey: pack.id)
-                    atlas.activeCountyPageIDs.removeValue(forKey: pack.id)
-                    atlas.completedCountyPageIDs.removeValue(forKey: pack.id)
-                    atlas.clearRunRecords(for: pack)
-                }
-                _ = atlas.begin(pack, mode: .learning)
-                if let pageFlag = args.firstIndex(of: "--page"),
-                   args.indices.contains(pageFlag + 1),
-                   pack.page(id: args[pageFlag + 1]) != nil {
-                    atlas.setActivePage(args[pageFlag + 1], in: pack)
-                    if !args.contains("--completed-page") {
-                        atlas.completedCountyPageIDs[pack.id, default: []].removeAll { $0 == args[pageFlag + 1] }
-                    }
-                }
-                path = [.farraigeFamilyC]
+            if let pack = requestedFixture(in: args) {
+                atlas.progress.hasOpenedAtlas = true
+                atlas.progress.storyInProgress = true
+                if args.contains("--fresh-county-pack") { resetRun(pack) }
+                atlas.begin(pack, mode: .learning)
+                openRequestedPage(in: pack, arguments: args)
+                path = [.fixture(pack.id)]
             } else if args.contains("--exercise-gallery") {
-                atlas.hasOpenedAtlas = true
+                atlas.progress.hasOpenedAtlas = true
                 path = [.exerciseGallery]
-            } else if let flag = args.firstIndex(of: "--county-pack"),
-                      args.indices.contains(flag + 1),
-                      let pack = CountyStoryPackCatalog.pack(id: args[flag + 1]) {
-                atlas.hasOpenedAtlas = true
-                atlas.storyInProgress = true
+            } else if let id = args.value(after: "--county-pack"),
+                      let pack = CountyStoryPackCatalog.pack(id: id) {
+                atlas.progress.hasOpenedAtlas = true
+                atlas.progress.storyInProgress = true
                 if args.contains("--fresh-county-pack") {
-                    atlas.countyStoryModes.removeValue(forKey: pack.id)
-                    atlas.activeCountyPageIDs.removeValue(forKey: pack.id)
-                    atlas.completedCountyPageIDs.removeValue(forKey: pack.id)
-                    atlas.storyReadCountyIDs.removeAll { $0 == pack.id }
-                    atlas.completedCountyStoryIDs.removeAll { $0 == pack.id }
-                    atlas.clearRunRecords(for: pack)
+                    resetRun(pack)
+                    atlas.progress.storyReadCountyIDs.removeAll { $0 == pack.id }
+                    atlas.progress.completedCountyStoryIDs.removeAll { $0 == pack.id }
                 }
                 if args.contains("--mode-opening") {
-                    atlas.countyStoryModes.removeValue(forKey: pack.id)
-                    atlas.activeCountyPageIDs.removeValue(forKey: pack.id)
+                    atlas.progress.countyStoryModes.removeValue(forKey: pack.id)
+                    atlas.progress.activeCountyPageIDs.removeValue(forKey: pack.id)
                 }
-                let modeFlag = args.firstIndex(of: "--mode")
-                let requestedMode = modeFlag.flatMap { index in
-                    args.indices.contains(index + 1) ? CountyStoryMode(rawValue: args[index + 1]) : nil
+                let mode = args.value(after: "--mode").flatMap(CountyStoryMode.init(rawValue:))
+                if let mode {
+                    atlas.progress.countyStoryModes[pack.id] = mode.rawValue
+                    atlas.progress.activeCountyStoryID = pack.id
                 }
-                let pageFlag = args.firstIndex(of: "--page")
-                let requestedPageID = pageFlag.flatMap { index in
-                    args.indices.contains(index + 1) ? args[index + 1] : nil
-                }
-                if let requestedMode {
-                    atlas.countyStoryModes[pack.id] = requestedMode.rawValue
-                    atlas.activeCountyStoryID = pack.id
-                }
-                if let requestedPageID, pack.page(id: requestedPageID) != nil {
-                    atlas.setActivePage(requestedPageID, in: pack)
-                    if !args.contains("--completed-page") {
-                        atlas.completedCountyPageIDs[pack.id, default: []].removeAll { $0 == requestedPageID }
-                    }
-                } else if let requestedMode {
-                    _ = atlas.begin(pack, mode: requestedMode)
+                if !openRequestedPage(in: pack, arguments: args), let mode {
+                    atlas.begin(pack, mode: mode)
                 }
                 path = [.countyPack(pack.id)]
             } else if args.contains("--mayo-dossier") {
-                atlas.hasOpenedAtlas = true
+                atlas.progress.hasOpenedAtlas = true
                 path = [.mayoDossier]
             } else if args.contains("--grainne-person") {
-                atlas.hasOpenedAtlas = true
+                atlas.progress.hasOpenedAtlas = true
                 path = [.grainnePerson]
             } else if args.contains("--first-takeaway") {
-                atlas.storyCompleted = true
+                atlas.progress.storyCompleted = true
                 path = [.firstTakeaway]
             } else if args.contains("--atlas-open") {
-                atlas.hasOpenedAtlas = true
-                atlas.storyInProgress = false
-            } else if let flag = args.firstIndex(of: "--county-story"),
-                      args.indices.contains(flag + 1),
-                      let pack = CountyStoryPackCatalog.pack(id: args[flag + 1]) {
-                atlas.hasOpenedAtlas = true
+                atlas.progress.hasOpenedAtlas = true
+                atlas.progress.storyInProgress = false
+            } else if let id = args.value(after: "--county-story"),
+                      let pack = CountyStoryPackCatalog.pack(id: id) {
+                atlas.progress.hasOpenedAtlas = true
                 path = [.countyPack(pack.id)]
-            } else if let flag = args.firstIndex(of: "--county-dossier"),
-                      args.indices.contains(flag + 1),
-                      let story = LaunchCountyCatalog.story(id: args[flag + 1]) {
-                atlas.hasOpenedAtlas = true
+            } else if let id = args.value(after: "--county-dossier"),
+                      let story = LaunchCountyCatalog.story(id: id) {
+                atlas.progress.hasOpenedAtlas = true
                 path = [.launchCountyDossier(story.id)]
-            } else if let flag = args.firstIndex(of: "--county-evidence"),
-                      args.indices.contains(flag + 1),
-                      let story = LaunchCountyCatalog.story(id: args[flag + 1]) {
-                atlas.hasOpenedAtlas = true
+            } else if let id = args.value(after: "--county-evidence"),
+                      let story = LaunchCountyCatalog.story(id: id) {
+                atlas.progress.hasOpenedAtlas = true
                 path = [.launchEvidence(story.id)]
-            } else if let flag = args.firstIndex(of: "--personal"),
-               args.indices.contains(flag + 1),
-               PersonalAtlasLoader.subject(id: args[flag + 1]) != nil {
-                atlas.hasOpenedAtlas = true
-                path = [.personalSubject(args[flag + 1])]
+            } else if let id = args.value(after: "--personal"),
+               PersonalAtlasLoader.subject(id: id) != nil {
+                atlas.progress.hasOpenedAtlas = true
+                path = [.personalSubject(id)]
             } else if args.contains("--personal-search") {
-                atlas.hasOpenedAtlas = true
+                atlas.progress.hasOpenedAtlas = true
                 path = [.personalSearch(.either)]
             }
             #endif
             if args.contains("--demo") {
                 // The demo deliberately stays at the portrait so the
                 // recording begins with the public journey, not a deep link.
-            } else if path.isEmpty, atlas.storyCompleted, !atlas.hasOpenedAtlas {
+            } else if path.isEmpty, atlas.progress.storyCompleted, !atlas.progress.hasOpenedAtlas {
                 path = [.firstTakeaway]
             } else if path.isEmpty, let packID = atlas.interruptedCountyPackID {
                 path = [.countyPack(packID)]
@@ -277,7 +186,7 @@ struct AtlasPrototypeView: View {
         .onOpenURL { url in
             guard let id = PersonalAtlasDeepLink.subjectID(from: url),
                   PersonalAtlasLoader.subject(id: id) != nil else { return }
-            atlas.hasOpenedAtlas = true
+            atlas.progress.hasOpenedAtlas = true
             path = [.personalSubject(id)]
         }
     }
@@ -298,7 +207,7 @@ struct AtlasPrototypeView: View {
             CurrentStoryView(
                 onOpenMayoStory: beginStory,
                 onOpenMayoDossier: { path.append(.mayoDossier) },
-                onOpenCountyStory: { path.append(.launchCountyStory($0)) },
+                onOpenCountyStory: { path.append(.countyPack($0)) },
                 onOpenCountyDossier: { path.append(.launchCountyDossier($0)) }
             )
             .tag(AtlasTab.story)
@@ -346,75 +255,29 @@ struct AtlasPrototypeView: View {
                 CountyStoryExperienceView(
                     pack: pack,
                     onOpenEvidence: { showEvidence(for: pack, page: $0) },
-                    onExit: {
-                        atlas.hasOpenedAtlas = true
-                        atlas.storyInProgress = false
-                        atlas.tab = .island
-                        atlas.shouldFocusOpeningRoad = true
-                        path.removeAll()
-                    }
+                    onExit: returnToIsland
                 )
             }
-        case .freezeRun:
-            if let pack = CountyFreezeRunFixture.pack() {
+        case .fixture(let id):
+            if let pack = CountyFixturePackLoader.pack(id: id) {
                 CountyStoryExperienceView(
                     pack: pack,
                     onOpenEvidence: { _ in path.append(.evidence) },
-                    onExit: {
-                        atlas.hasOpenedAtlas = true
-                        atlas.storyInProgress = false
-                        atlas.tab = .island
-                        atlas.shouldFocusOpeningRoad = true
-                        path.removeAll()
-                    }
-                )
-            }
-        case .farraigeFamilyB:
-            if let pack = CountyFarraigeFamilyBFixture.pack() {
-                CountyStoryExperienceView(
-                    pack: pack,
-                    onOpenEvidence: { _ in path.append(.evidence) },
-                    onExit: {
-                        atlas.hasOpenedAtlas = true
-                        atlas.storyInProgress = false
-                        atlas.tab = .island
-                        atlas.shouldFocusOpeningRoad = true
-                        path.removeAll()
-                    }
-                )
-            }
-        case .farraigeFamilyC:
-            if let pack = CountyFarraigeFamilyCFixture.pack() {
-                CountyStoryExperienceView(
-                    pack: pack,
-                    onOpenEvidence: { _ in path.append(.evidence) },
-                    onExit: {
-                        atlas.hasOpenedAtlas = true
-                        atlas.storyInProgress = false
-                        atlas.tab = .island
-                        atlas.shouldFocusOpeningRoad = true
-                        path.removeAll()
-                    }
+                    onExit: returnToIsland
                 )
             }
         case .exerciseGallery:
             CountyExerciseGalleryView { pageID in
                 guard let pack = CountyFreezeRunFixture.pack() else { return }
-                atlas.hasOpenedAtlas = true
-                atlas.storyInProgress = true
+                atlas.progress.hasOpenedAtlas = true
+                atlas.progress.storyInProgress = true
                 _ = atlas.begin(pack, mode: .learning)
                 atlas.setActivePage(pageID, in: pack)
-                atlas.completedCountyPageIDs[pack.id, default: []].removeAll { $0 == pageID }
-                path.append(.freezeRun)
+                atlas.progress.completedCountyPageIDs[pack.id, default: []].removeAll { $0 == pageID }
+                path.append(.fixture(pack.id))
             }
         case .firstTakeaway:
-            FirstEncounterTakeawayView {
-                atlas.hasOpenedAtlas = true
-                atlas.storyInProgress = false
-                atlas.tab = .island
-                atlas.shouldFocusOpeningRoad = true
-                path.removeAll()
-            }
+            FirstEncounterTakeawayView(onContinue: returnToIsland)
         case .evidence:
             PetitionEvidenceView()
         case .pageEvidence(let packID, let pageID):
@@ -429,35 +292,13 @@ struct AtlasPrototypeView: View {
             BreastaghFieldNoteView()
         case .county(let name):
             if let story = LaunchCountyCatalog.story(county: name) {
-                LaunchCountyDossierView(
-                    story: story,
-                    onBegin: { path.append(.launchCountyStory(story.id)) },
-                    onEvidence: { path.append(.launchEvidence(story.id)) }
-                )
+                dossier(for: story)
             } else {
                 AtlasCountyPreviewView(countyName: name)
             }
         case .launchCountyDossier(let id):
             if let story = LaunchCountyCatalog.story(id: id) {
-                LaunchCountyDossierView(
-                    story: story,
-                    onBegin: { path.append(.launchCountyStory(story.id)) },
-                    onEvidence: { path.append(.launchEvidence(story.id)) }
-                )
-            }
-        case .launchCountyStory(let id):
-            if let pack = CountyStoryPackCatalog.pack(id: id) {
-                CountyStoryExperienceView(
-                    pack: pack,
-                    onOpenEvidence: { showEvidence(for: pack, page: $0) },
-                    onExit: {
-                        atlas.hasOpenedAtlas = true
-                        atlas.storyInProgress = false
-                        atlas.tab = .island
-                        atlas.shouldFocusOpeningRoad = true
-                        path.removeAll()
-                    }
-                )
+                dossier(for: story)
             }
         case .launchEvidence(let id):
             if let story = LaunchCountyCatalog.story(id: id) {
@@ -473,6 +314,48 @@ struct AtlasPrototypeView: View {
             }
         }
     }
+
+    private func dossier(for story: LaunchCountyStory) -> some View {
+        LaunchCountyDossierView(
+            story: story,
+            onBegin: { path.append(.countyPack(story.id)) },
+            onEvidence: { path.append(.launchEvidence(story.id)) }
+        )
+    }
+
+    private func returnToIsland() {
+        atlas.progress.hasOpenedAtlas = true
+        atlas.progress.storyInProgress = false
+        atlas.tab = .island
+        atlas.shouldFocusOpeningRoad = true
+        path.removeAll()
+    }
+
+    #if DEBUG
+    private func requestedFixture(in args: [String]) -> CountyStoryPack? {
+        if args.contains("--freeze-run"), let pack = CountyFreezeRunFixture.pack() { return pack }
+        if args.contains("--farraige-family-b"), let pack = CountyFarraigeFamilyBFixture.pack() { return pack }
+        if args.contains("--farraige-family-c") { return CountyFarraigeFamilyCFixture.pack() }
+        return nil
+    }
+
+    private func resetRun(_ pack: CountyStoryPack) {
+        atlas.progress.countyStoryModes.removeValue(forKey: pack.id)
+        atlas.progress.activeCountyPageIDs.removeValue(forKey: pack.id)
+        atlas.progress.completedCountyPageIDs.removeValue(forKey: pack.id)
+        atlas.clearRunRecords(for: pack)
+    }
+
+    @discardableResult
+    private func openRequestedPage(in pack: CountyStoryPack, arguments: [String]) -> Bool {
+        guard let id = arguments.value(after: "--page"), pack.page(id: id) != nil else { return false }
+        atlas.setActivePage(id, in: pack)
+        if !arguments.contains("--completed-page") {
+            atlas.progress.completedCountyPageIDs[pack.id, default: []].removeAll { $0 == id }
+        }
+        return true
+    }
+    #endif
 
     private func appendHandoff(_ routeName: String) {
         switch routeName {
@@ -496,10 +379,19 @@ struct AtlasPrototypeView: View {
     }
 
     private func beginStory() {
-        atlas.storyInProgress = true
+        atlas.progress.storyInProgress = true
         path.append(.countyPack("mayo.grainne-1593"))
     }
 }
+
+#if DEBUG
+private extension Array where Element == String {
+    func value(after flag: String) -> String? {
+        guard let index = firstIndex(of: flag), indices.contains(index + 1) else { return nil }
+        return self[index + 1]
+    }
+}
+#endif
 
 enum AtlasTab: Hashable {
     case island, story, collection, returning, calendar
@@ -509,9 +401,7 @@ enum AtlasRoute: Hashable {
     case mayoDossier
     case grainnePerson
     case countyPack(String)
-    case freezeRun
-    case farraigeFamilyB
-    case farraigeFamilyC
+    case fixture(String)
     case exerciseGallery
     case firstTakeaway
     case evidence
@@ -519,7 +409,6 @@ enum AtlasRoute: Hashable {
     case fieldNote
     case county(String)
     case launchCountyDossier(String)
-    case launchCountyStory(String)
     case launchEvidence(String)
     case personalSearch(PersonalSearchFocus)
     case personalSubject(String)
@@ -528,38 +417,9 @@ enum AtlasRoute: Hashable {
 @MainActor
 final class AtlasPrototypeModel: ObservableObject {
     @Published var tab: AtlasTab = .island
-    @Published var hasOpenedAtlas = false
+    @Published var progress = AppState.AtlasProgress()
     @Published var learnerName = ""
-    @Published var evidenceInspected = false
-    @Published var storyCompleted = false
-    @Published var fieldNoteVisited = false
-    @Published var returnAnswered = false
-    @Published var storyInProgress = false
-    @Published var storyStep = 0
-    @Published var storyFoundName = false
-    @Published var completedStoryBeats: [Int] = []
     @Published var shouldFocusOpeningRoad = false
-    @Published var activeCountyStoryID: String?
-    @Published var completedCountyStoryIDs: [String] = []
-    @Published var countyStorySteps: [String: Int] = [:]
-    @Published var completedCountyStoryBeats: [String: [Int]] = [:]
-    @Published var countyStoryModes: [String: String] = [:]
-    @Published var activeCountyPageIDs: [String: String] = [:]
-    @Published var completedCountyPageIDs: [String: [String]] = [:]
-    @Published var storyReadCountyIDs: [String] = []
-    @Published var countyPackVersions: [String: Int] = [:]
-    @Published var inspectedEvidenceIDs: [String] = []
-    @Published var madeArtifactIDs: [String] = []
-    @Published var atlasReviews: [String: AppState.AtlasReviewProgress] = [:]
-    @Published var calendarDaysVisited: [String] = []
-    /// D27/C3: ordered exercise-page struggles per pack, feeding contextual
-    /// mistake review. Ordered so the earliest slip can win deterministically.
-    @Published var countyExerciseStruggles: [String: [String]] = [:]
-    /// C1: turn-graph position per conversation page, keyed by page id.
-    @Published var countyConversationStates: [String: CountyConversationState] = [:]
-    /// D29 fixture boundary: fixture completion handoffs (pack id -> word ga),
-    /// kept apart from county gold and the review scheduler.
-    @Published var fixtureCollections: [String: [String]] = [:]
     /// DEBUG-only bounded recording route. This never enters the persisted
     /// atlas contract and only changes which already-authored pages are shown.
     @Published var demoMode = false
@@ -578,18 +438,18 @@ final class AtlasPrototypeModel: ObservableObject {
         restore(AppState.AtlasProgress())
         learnerName = ""
         tab = .island
-        hasOpenedAtlas = false
+        progress.hasOpenedAtlas = false
         demoMode = true
         shouldFocusOpeningRoad = false
     }
     #endif
 
     func completeStory() {
-        evidenceInspected = true
-        storyCompleted = true
-        storyInProgress = false
-        if !completedCountyStoryIDs.contains("mayo.grainne-1593") {
-            completedCountyStoryIDs.append("mayo.grainne-1593")
+        progress.evidenceInspected = true
+        progress.storyCompleted = true
+        progress.storyInProgress = false
+        if !progress.completedCountyStoryIDs.contains("mayo.grainne-1593") {
+            progress.completedCountyStoryIDs.append("mayo.grainne-1593")
         }
         seedReviews(storyID: "mayo.grainne-1593", words: carriedWords)
         Haptics.flourish()
@@ -597,45 +457,24 @@ final class AtlasPrototypeModel: ObservableObject {
 
     var completedCountyNames: Set<String> {
         var names = Set<String>()
-        if storyCompleted || completedCountyStoryIDs.contains("mayo.grainne-1593") {
+        if progress.storyCompleted || progress.completedCountyStoryIDs.contains("mayo.grainne-1593") {
             names.insert("Mayo")
         }
-        for story in LaunchCountyCatalog.stories where completedCountyStoryIDs.contains(story.id) {
+        for story in LaunchCountyCatalog.stories where progress.completedCountyStoryIDs.contains(story.id) {
             names.insert(story.countyEn)
         }
         return names
     }
 
     var currentCountyName: String {
-        if !storyCompleted { return "Mayo" }
+        if !progress.storyCompleted { return "Mayo" }
         return LaunchCountyCatalog.stories.first(where: { !isCountyComplete($0.id) })?.countyEn ?? "Meath"
     }
 
     var completedLaunchCountyCount: Int { completedCountyNames.count }
 
     func isCountyComplete(_ storyID: String) -> Bool {
-        completedCountyStoryIDs.contains(storyID)
-    }
-
-    func countyStep(for storyID: String) -> Int {
-        countyStorySteps[storyID] ?? 0
-    }
-
-    func setCountyStep(_ storyID: String, step: Int) {
-        countyStorySteps[storyID] = max(step, 0)
-        activeCountyStoryID = storyID
-    }
-
-    func isCountyBeatComplete(_ storyID: String, step: Int) -> Bool {
-        completedCountyStoryBeats[storyID, default: []].contains(step)
-    }
-
-    func markCountyBeatComplete(_ storyID: String, step: Int) {
-        var beats = completedCountyStoryBeats[storyID, default: []]
-        if !beats.contains(step) {
-            beats.append(step)
-            completedCountyStoryBeats[storyID] = beats.sorted()
-        }
+        progress.completedCountyStoryIDs.contains(storyID)
     }
 
     // MARK: Stable county-pack progress
@@ -643,74 +482,74 @@ final class AtlasPrototypeModel: ObservableObject {
     /// Preserve the last county on relaunch; old saves without a valid county
     /// still resume the original Mayo encounter.
     var interruptedCountyPackID: String? {
-        guard storyInProgress else { return nil }
-        if let activeCountyStoryID, CountyStoryPackCatalog.pack(id: activeCountyStoryID) != nil {
-            return activeCountyStoryID
+        guard progress.storyInProgress else { return nil }
+        if let id = progress.activeCountyStoryID, CountyStoryPackCatalog.pack(id: id) != nil {
+            return id
         }
         return "mayo.grainne-1593"
     }
 
     func mode(for packID: String) -> CountyStoryMode? {
-        countyStoryModes[packID].flatMap(CountyStoryMode.init(rawValue:))
+        progress.countyStoryModes[packID].flatMap(CountyStoryMode.init(rawValue:))
     }
 
     @discardableResult
     func begin(_ pack: CountyStoryPack, mode: CountyStoryMode) -> String? {
-        countyStoryModes[pack.id] = mode.rawValue
-        activeCountyStoryID = pack.id
+        progress.countyStoryModes[pack.id] = mode.rawValue
+        progress.activeCountyStoryID = pack.id
         let pageID = resumePageID(for: pack, mode: mode)
-        if let pageID { activeCountyPageIDs[pack.id] = pageID }
+        if let pageID { progress.activeCountyPageIDs[pack.id] = pageID }
         return pageID
     }
 
     @discardableResult
     func switchMode(in pack: CountyStoryPack, to mode: CountyStoryMode) -> String? {
-        countyStoryModes[pack.id] = mode.rawValue
+        progress.countyStoryModes[pack.id] = mode.rawValue
         let pageID = nextIncompleteVisiblePageID(in: pack, mode: mode)
             ?? pack.pages(for: mode).last?.id
-        if let pageID { activeCountyPageIDs[pack.id] = pageID }
+        if let pageID { progress.activeCountyPageIDs[pack.id] = pageID }
         return pageID
     }
 
     func setActivePage(_ pageID: String, in pack: CountyStoryPack) {
         guard pack.page(id: pageID) != nil else { return }
-        activeCountyStoryID = pack.id
-        activeCountyPageIDs[pack.id] = pageID
+        progress.activeCountyStoryID = pack.id
+        progress.activeCountyPageIDs[pack.id] = pageID
     }
 
     func isPageComplete(_ pageID: String, in packID: String) -> Bool {
-        completedCountyPageIDs[packID, default: []].contains(pageID)
+        progress.completedCountyPageIDs[packID, default: []].contains(pageID)
     }
 
     func markPageComplete(_ pageID: String, in pack: CountyStoryPack) {
         guard pack.page(id: pageID) != nil else { return }
-        var pages = completedCountyPageIDs[pack.id, default: []]
+        var pages = progress.completedCountyPageIDs[pack.id, default: []]
         if !pages.contains(pageID) {
             pages.append(pageID)
-            completedCountyPageIDs[pack.id] = pages
+            progress.completedCountyPageIDs[pack.id] = pages
         }
     }
 
     func nextIncompleteVisiblePageID(in pack: CountyStoryPack, mode: CountyStoryMode) -> String? {
-        let completed = Set(completedCountyPageIDs[pack.id, default: []])
+        let completed = Set(progress.completedCountyPageIDs[pack.id, default: []])
         return pack.pages(for: mode).first { !completed.contains($0.id) }?.id
     }
 
     func resumePageID(for pack: CountyStoryPack, mode: CountyStoryMode) -> String? {
         let visible = pack.pages(for: mode)
-        if let current = activeCountyPageIDs[pack.id], visible.contains(where: { $0.id == current }) {
+        if let current = progress.activeCountyPageIDs[pack.id], visible.contains(where: { $0.id == current }) {
             return current
         }
         return nextIncompleteVisiblePageID(in: pack, mode: mode) ?? visible.last?.id
     }
 
     func completedRequiredPages(in pack: CountyStoryPack, mode: CountyStoryMode) -> Int {
-        let completed = Set(completedCountyPageIDs[pack.id, default: []])
+        let completed = Set(progress.completedCountyPageIDs[pack.id, default: []])
         return pack.requiredPageIDs(for: mode).filter { completed.contains($0) }.count
     }
 
     func hasCompleted(_ pack: CountyStoryPack, mode: CountyStoryMode) -> Bool {
-        let completed = Set(completedCountyPageIDs[pack.id, default: []])
+        let completed = Set(progress.completedCountyPageIDs[pack.id, default: []])
         return Set(pack.requiredPageIDs(for: mode)).isSubset(of: completed)
     }
 
@@ -719,33 +558,29 @@ final class AtlasPrototypeModel: ObservableObject {
     func finish(_ pack: CountyStoryPack, mode: CountyStoryMode) {
         guard hasCompleted(pack, mode: mode), pack.isReleaseCleared else { return }
         if mode == .story {
-            if !storyReadCountyIDs.contains(pack.id) { storyReadCountyIDs.append(pack.id) }
+            if !progress.storyReadCountyIDs.contains(pack.id) { progress.storyReadCountyIDs.append(pack.id) }
             markEvidenceInspected(pack.id)
         } else {
-            if !completedCountyStoryIDs.contains(pack.id) { completedCountyStoryIDs.append(pack.id) }
+            if !progress.completedCountyStoryIDs.contains(pack.id) { progress.completedCountyStoryIDs.append(pack.id) }
             markEvidenceInspected(pack.id)
             markArtifactMade(pack.id)
             seedReviews(storyID: pack.id, words: pack.targetWords)
         }
     }
 
-    func hasReadStory(_ packID: String) -> Bool {
-        storyReadCountyIDs.contains(packID)
-    }
-
     func markEvidenceInspected(_ storyID: String) {
-        if !inspectedEvidenceIDs.contains(storyID) {
-            inspectedEvidenceIDs.append(storyID)
+        if !progress.inspectedEvidenceIDs.contains(storyID) {
+            progress.inspectedEvidenceIDs.append(storyID)
         }
     }
 
     func hasInspectedEvidence(_ storyID: String) -> Bool {
-        inspectedEvidenceIDs.contains(storyID)
+        progress.inspectedEvidenceIDs.contains(storyID)
     }
 
     func markArtifactMade(_ storyID: String) {
-        if !madeArtifactIDs.contains(storyID) {
-            madeArtifactIDs.append(storyID)
+        if !progress.madeArtifactIDs.contains(storyID) {
+            progress.madeArtifactIDs.append(storyID)
         }
     }
 
@@ -755,13 +590,13 @@ final class AtlasPrototypeModel: ObservableObject {
             markPageComplete(pageID, in: pack)
         }
         finish(pack, mode: .learning)
-        activeCountyStoryID = LaunchCountyCatalog.stories
-            .first(where: { !completedCountyStoryIDs.contains($0.id) })?.id
+        progress.activeCountyStoryID = LaunchCountyCatalog.stories
+            .first(where: { !progress.completedCountyStoryIDs.contains($0.id) })?.id
     }
 
     func carriedWordsByCounty() -> [(county: String, words: [AtlasWord])] {
         var result: [(String, [AtlasWord])] = []
-        if storyCompleted { result.append(("Mayo", carriedWords)) }
+        if progress.storyCompleted { result.append(("Mayo", carriedWords)) }
         for story in LaunchCountyCatalog.stories where isCountyComplete(story.id) {
             result.append((story.countyEn, story.words))
         }
@@ -774,7 +609,7 @@ final class AtlasPrototypeModel: ObservableObject {
 
     func reviewCandidates() -> [AtlasReviewCandidate] {
         var candidates: [AtlasReviewCandidate] = []
-        if storyCompleted {
+        if progress.storyCompleted {
             candidates += carriedWords.map { .init(storyID: "mayo.grainne-1593", county: "Mayo", word: $0) }
         }
         for story in LaunchCountyCatalog.stories where isCountyComplete(story.id) {
@@ -785,44 +620,39 @@ final class AtlasPrototypeModel: ObservableObject {
 
     func dueReviewCandidates(now: Date = Date()) -> [AtlasReviewCandidate] {
         reviewCandidates()
-            .filter { atlasReviews[$0.id]?.due ?? .distantPast <= now }
-            .sorted { (atlasReviews[$0.id]?.due ?? .distantPast) < (atlasReviews[$1.id]?.due ?? .distantPast) }
-    }
-
-    func nextReviewCandidate(now: Date = Date()) -> AtlasReviewCandidate? {
-        let candidates = reviewCandidates()
-        return candidates.min { (atlasReviews[$0.id]?.due ?? now) < (atlasReviews[$1.id]?.due ?? now) }
+            .filter { progress.atlasReviews[$0.id]?.due ?? .distantPast <= now }
+            .sorted { (progress.atlasReviews[$0.id]?.due ?? .distantPast) < (progress.atlasReviews[$1.id]?.due ?? .distantPast) }
     }
 
     /// A compact, deterministic scheduler using the FSRS memory variables
     /// (stability and difficulty). The interface presents place and meaning;
     /// these values remain entirely underneath that experience.
     func completeReview(_ candidate: AtlasReviewCandidate, struggled: Bool, now: Date = Date()) {
-        var progress = atlasReviews[candidate.id] ?? .init(due: now)
-        progress.reps += 1
+        var review = progress.atlasReviews[candidate.id] ?? .init(due: now)
+        review.reps += 1
         if struggled {
-            progress.lapses += 1
-            progress.difficulty = min(10, progress.difficulty + 0.8)
-            progress.stability = max(0.6, progress.stability * 0.55)
+            review.lapses += 1
+            review.difficulty = min(10, review.difficulty + 0.8)
+            review.stability = max(0.6, review.stability * 0.55)
         } else {
-            progress.difficulty = max(1, progress.difficulty - 0.25)
-            let growth = progress.reps == 1 ? 2.5 : max(1.35, 2.15 - progress.difficulty * 0.06)
-            progress.stability = max(1, progress.stability * growth)
+            review.difficulty = max(1, review.difficulty - 0.25)
+            let growth = review.reps == 1 ? 2.5 : max(1.35, 2.15 - review.difficulty * 0.06)
+            review.stability = max(1, review.stability * growth)
         }
-        let intervalDays = struggled ? 1 : max(1, min(180, Int(progress.stability.rounded())))
-        progress.due = Calendar.current.date(byAdding: .day, value: intervalDays, to: now)
+        let intervalDays = struggled ? 1 : max(1, min(180, Int(review.stability.rounded())))
+        review.due = Calendar.current.date(byAdding: .day, value: intervalDays, to: now)
             ?? now.addingTimeInterval(Double(intervalDays) * 86_400)
-        atlasReviews[candidate.id] = progress
+        progress.atlasReviews[candidate.id] = review
     }
 
     func markCalendarDayVisited(_ key: String) {
-        if !calendarDaysVisited.contains(key) {
-            calendarDaysVisited.append(key)
+        if !progress.calendarDaysVisited.contains(key) {
+            progress.calendarDaysVisited.append(key)
         }
     }
 
     func hasVisitedCalendarDay(_ key: String) -> Bool {
-        calendarDaysVisited.contains(key)
+        progress.calendarDaysVisited.contains(key)
     }
 
     // MARK: Run-scoped activity records (struggles, conversations, fixture collection)
@@ -830,14 +660,14 @@ final class AtlasPrototypeModel: ObservableObject {
     /// D27 struggle memory event, recorded once per exercise page in run order.
     func recordStruggle(_ pageID: String, in pack: CountyStoryPack) {
         guard pack.page(id: pageID) != nil else { return }
-        var struggles = countyExerciseStruggles[pack.id, default: []]
+        var struggles = progress.countyExerciseStruggles[pack.id, default: []]
         guard !struggles.contains(pageID) else { return }
         struggles.append(pageID)
-        countyExerciseStruggles[pack.id] = struggles
+        progress.countyExerciseStruggles[pack.id] = struggles
     }
 
     func struggledPageIDs(in pack: CountyStoryPack) -> [String] {
-        countyExerciseStruggles[pack.id, default: []]
+        progress.countyExerciseStruggles[pack.id, default: []]
     }
 
     /// Persist one engine memory signal and update per-target review seed flags.
@@ -855,11 +685,10 @@ final class AtlasPrototypeModel: ObservableObject {
         }
     }
 
-    /// Test/debug access to the silent memory ledger.
     /// A chapter-menu jump does not count as practice. Speaking can be
     /// skipped, so it needs an actual response as well as a page visit.
     func practisedWords(in pack: CountyStoryPack, pages: [CountyStoryPage]) -> [AtlasWord] {
-        let completed = Set(completedCountyPageIDs[pack.id, default: []])
+        let completed = Set(progress.completedCountyPageIDs[pack.id, default: []])
         let successes = Set(memoryEvents(for: pack).filter { $0.kind == .success }.map(\.exerciseID))
         let used = Set(pages.compactMap { page -> CountyExercise? in
             guard completed.contains(page.id), let exercise = page.exercise,
@@ -880,42 +709,36 @@ final class AtlasPrototypeModel: ObservableObject {
         return countyTargetMemory.filter { $0.key.hasPrefix(prefix) }
     }
 
-    /// Explainable debug string for one scheduled headword's Learning memory.
-    func explainMemory(for word: AtlasWord, in pack: CountyStoryPack) -> String {
-        let flags = CountyLearnerMemory.flags(for: word, packID: pack.id, in: countyTargetMemory)
-        return CountyLearnerMemory.reviewSeed(from: flags).explanation
-    }
-
     /// C1: persist the turn-graph position after every fitting reply so an
     /// interrupted conversation resumes at the exact node with its transcript.
     func saveConversationState(_ state: CountyConversationState, for pageID: String) {
-        countyConversationStates[pageID] = state
+        progress.countyConversationStates[pageID] = state
     }
 
     func conversationState(for pageID: String) -> CountyConversationState? {
-        countyConversationStates[pageID]
+        progress.countyConversationStates[pageID]
     }
 
     /// C5 fixture handoff: the completion container files its words into the
     /// fixture collection only — no county gold, no scheduled reviews.
     func recordFixtureCollection(_ words: [String], in pack: CountyStoryPack) {
-        var collected = fixtureCollections[pack.id, default: []]
+        var collected = progress.fixtureCollections[pack.id, default: []]
         for word in words where !collected.contains(word) {
             collected.append(word)
         }
-        fixtureCollections[pack.id] = collected
+        progress.fixtureCollections[pack.id] = collected
     }
 
     /// Debug resets (`--fresh-county-pack`) clear every run-scoped record for
     /// one pack alongside its page progress.
     func clearRunRecords(for pack: CountyStoryPack) {
         if pack.id == RockfleetMemory.packID {
-            inspectedEvidenceIDs.removeAll { MayoEvidence(rawValue: $0) != nil }
+            progress.inspectedEvidenceIDs.removeAll { MayoEvidence(rawValue: $0) != nil }
         }
-        countyExerciseStruggles.removeValue(forKey: pack.id)
-        fixtureCollections.removeValue(forKey: pack.id)
+        progress.countyExerciseStruggles.removeValue(forKey: pack.id)
+        progress.fixtureCollections.removeValue(forKey: pack.id)
         let pageIDs = Set(pack.pages.map(\.id))
-        countyConversationStates = countyConversationStates.filter { !pageIDs.contains($0.key) }
+        progress.countyConversationStates = progress.countyConversationStates.filter { !pageIDs.contains($0.key) }
         countyMemoryEvents = countyMemoryEvents.filter { $0.packID != pack.id }
         let flagPrefix = pack.id + "|"
         countyTargetMemory = countyTargetMemory.filter { !$0.key.hasPrefix(flagPrefix) }
@@ -924,10 +747,10 @@ final class AtlasPrototypeModel: ObservableObject {
     private func seedReviews(storyID: String, words: [AtlasWord], now: Date = Date()) {
         for (index, word) in words.enumerated() {
             let key = "\(storyID)|\(word.ga)"
-            guard atlasReviews[key] == nil else { continue }
+            guard progress.atlasReviews[key] == nil else { continue }
             let flags = CountyLearnerMemory.flags(for: word, packID: storyID, in: countyTargetMemory)
             let seed = CountyLearnerMemory.reviewSeed(from: flags, staggerIndex: index)
-            atlasReviews[key] = .init(
+            progress.atlasReviews[key] = .init(
                 due: Calendar.current.date(byAdding: .day, value: seed.intervalDays, to: now)
                     ?? now.addingTimeInterval(Double(seed.intervalDays) * 86_400),
                 stability: seed.stability,
@@ -939,80 +762,36 @@ final class AtlasPrototypeModel: ObservableObject {
     }
 
     var progressSnapshot: AppState.AtlasProgress {
-        AppState.AtlasProgress(
-            hasOpenedAtlas: hasOpenedAtlas,
-            evidenceInspected: evidenceInspected,
-            storyCompleted: storyCompleted,
-            fieldNoteVisited: fieldNoteVisited,
-            returnAnswered: returnAnswered,
-            storyInProgress: storyInProgress,
-            storyStep: storyStep,
-            storyFoundName: storyFoundName,
-            storyArcVersion: 2,
-            completedStoryBeats: completedStoryBeats,
-            activeCountyStoryID: activeCountyStoryID,
-            completedCountyStoryIDs: completedCountyStoryIDs,
-            countyStorySteps: countyStorySteps,
-            completedCountyStoryBeats: completedCountyStoryBeats,
-            countyStoryModes: countyStoryModes,
-            activeCountyPageIDs: activeCountyPageIDs,
-            completedCountyPageIDs: completedCountyPageIDs,
-            storyReadCountyIDs: storyReadCountyIDs,
-            countyPackVersions: countyPackVersions,
-            inspectedEvidenceIDs: inspectedEvidenceIDs,
-            madeArtifactIDs: madeArtifactIDs,
-            atlasReviews: atlasReviews,
-            calendarDaysVisited: calendarDaysVisited,
-            countyExerciseStruggles: countyExerciseStruggles,
-            countyConversationStates: countyConversationStates,
-            fixtureCollections: fixtureCollections,
-            countyMemoryEvents: countyMemoryEvents,
-            countyTargetMemory: countyTargetMemory
-        )
+        var snapshot = progress
+        snapshot.countyMemoryEvents = countyMemoryEvents
+        snapshot.countyTargetMemory = countyTargetMemory
+        return snapshot
     }
 
-    func restore(_ progress: AppState.AtlasProgress) {
-        hasOpenedAtlas = progress.hasOpenedAtlas
-        evidenceInspected = progress.evidenceInspected
-        storyCompleted = progress.storyCompleted
-        fieldNoteVisited = progress.fieldNoteVisited
-        returnAnswered = progress.returnAnswered
-        storyInProgress = progress.storyInProgress
-        if progress.storyArcVersion < 2, progress.storyInProgress {
-            // The approved four-step encounter became Episode 4. Resume old
-            // in-flight saves at the corresponding beat instead of restarting.
-            storyStep = min(max(9 + min(max(progress.storyStep, 0), 2), 0), 17)
+    func restore(_ saved: AppState.AtlasProgress) {
+        var restored = saved
+        if saved.storyArcVersion < 2, saved.storyInProgress {
+            // The original four-step encounter became Episode 4.
+            restored.storyStep = 9 + min(max(saved.storyStep, 0), 2)
         } else {
-            storyStep = min(max(progress.storyStep, 0), 17)
+            restored.storyStep = min(max(saved.storyStep, 0), 17)
         }
-        storyFoundName = progress.storyFoundName
-        completedStoryBeats = progress.completedStoryBeats
-            .filter { (0..<18).contains($0) }
-            .uniqued()
-            .sorted()
-        activeCountyStoryID = progress.activeCountyStoryID
-        completedCountyStoryIDs = progress.completedCountyStoryIDs.uniqued()
-        if storyCompleted, !completedCountyStoryIDs.contains("mayo.grainne-1593") {
-            completedCountyStoryIDs.append("mayo.grainne-1593")
+        restored.storyArcVersion = 2
+        restored.completedStoryBeats = saved.completedStoryBeats.filter { (0..<18).contains($0) }.uniqued().sorted()
+        restored.completedCountyStoryIDs = saved.completedCountyStoryIDs.uniqued()
+        if saved.storyCompleted, !restored.completedCountyStoryIDs.contains("mayo.grainne-1593") {
+            restored.completedCountyStoryIDs.append("mayo.grainne-1593")
         }
-        countyStorySteps = progress.countyStorySteps
-        completedCountyStoryBeats = progress.completedCountyStoryBeats
-        countyStoryModes = progress.countyStoryModes
-        activeCountyPageIDs = progress.activeCountyPageIDs
-        completedCountyPageIDs = progress.completedCountyPageIDs
-        storyReadCountyIDs = progress.storyReadCountyIDs.uniqued()
-        countyPackVersions = progress.countyPackVersions
-        inspectedEvidenceIDs = progress.inspectedEvidenceIDs.uniqued()
-        madeArtifactIDs = progress.madeArtifactIDs.uniqued()
-        atlasReviews = progress.atlasReviews
-        calendarDaysVisited = progress.calendarDaysVisited.uniqued()
-        countyExerciseStruggles = progress.countyExerciseStruggles
-        countyConversationStates = progress.countyConversationStates
-        fixtureCollections = progress.fixtureCollections
-        countyMemoryEvents = progress.countyMemoryEvents
-        countyTargetMemory = progress.countyTargetMemory
-        if storyCompleted { seedReviews(storyID: "mayo.grainne-1593", words: carriedWords) }
-        for story in LaunchCountyCatalog.stories where completedCountyStoryIDs.contains(story.id) {
+        restored.storyReadCountyIDs = saved.storyReadCountyIDs.uniqued()
+        restored.inspectedEvidenceIDs = saved.inspectedEvidenceIDs.uniqued()
+        restored.madeArtifactIDs = saved.madeArtifactIDs.uniqued()
+        restored.calendarDaysVisited = saved.calendarDaysVisited.uniqued()
+        countyMemoryEvents = saved.countyMemoryEvents
+        countyTargetMemory = saved.countyTargetMemory
+        progress = restored
+
+        if progress.storyCompleted { seedReviews(storyID: "mayo.grainne-1593", words: carriedWords) }
+        for story in LaunchCountyCatalog.stories where progress.completedCountyStoryIDs.contains(story.id) {
             seedReviews(storyID: story.id, words: story.words)
         }
         for pack in CountyStoryPackCatalog.packs {
@@ -1023,17 +802,17 @@ final class AtlasPrototypeModel: ObservableObject {
     /// Maps old flat beat indexes to stable page ids once. Legacy progress,
     /// evidence, artifacts and review schedules remain untouched alongside it.
     private func migrateLegacyProgress(into pack: CountyStoryPack) {
-        guard countyPackVersions[pack.id, default: 0] < pack.revision else { return }
-        var completed = completedCountyPageIDs[pack.id, default: []]
+        guard progress.countyPackVersions[pack.id, default: 0] < pack.revision else { return }
+        var completed = progress.completedCountyPageIDs[pack.id, default: []]
 
         let legacyCompleted: [Int]
         let legacyCurrent: Int?
         if pack.id == "mayo.grainne-1593" {
-            legacyCompleted = completedStoryBeats
-            legacyCurrent = storyInProgress ? storyStep : nil
+            legacyCompleted = progress.completedStoryBeats
+            legacyCurrent = progress.storyInProgress ? progress.storyStep : nil
         } else {
-            legacyCompleted = completedCountyStoryBeats[pack.id, default: []]
-            legacyCurrent = countyStorySteps[pack.id]
+            legacyCompleted = progress.completedCountyStoryBeats[pack.id, default: []]
+            legacyCurrent = progress.countyStorySteps[pack.id]
         }
 
         for page in pack.pages {
@@ -1046,20 +825,20 @@ final class AtlasPrototypeModel: ObservableObject {
 
         // The old contract awarded gold after its whole beat path. Preserve
         // that earned state through the reset without awarding it to new saves.
-        if completedCountyStoryIDs.contains(pack.id) || (pack.id == "mayo.grainne-1593" && storyCompleted) {
+        if progress.completedCountyStoryIDs.contains(pack.id) || (pack.id == "mayo.grainne-1593" && progress.storyCompleted) {
             for id in pack.completion.learningPageIDs where !completed.contains(id) {
                 completed.append(id)
             }
-            if !storyReadCountyIDs.contains(pack.id) { storyReadCountyIDs.append(pack.id) }
+            if !progress.storyReadCountyIDs.contains(pack.id) { progress.storyReadCountyIDs.append(pack.id) }
         }
 
-        completedCountyPageIDs[pack.id] = completed
-        if activeCountyPageIDs[pack.id] == nil,
+        progress.completedCountyPageIDs[pack.id] = completed
+        if progress.activeCountyPageIDs[pack.id] == nil,
            let legacyCurrent,
            let mapped = pack.pages.first(where: { $0.legacyBeatIndex == legacyCurrent }) {
-            activeCountyPageIDs[pack.id] = mapped.id
+            progress.activeCountyPageIDs[pack.id] = mapped.id
         }
-        countyPackVersions[pack.id] = pack.revision
+        progress.countyPackVersions[pack.id] = pack.revision
     }
 }
 

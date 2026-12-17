@@ -63,15 +63,6 @@ private enum CollectionShelf: String, CaseIterable, Identifiable {
     case made = "Made"
     case words = "Words"
     var id: String { rawValue }
-
-    var fullTitle: String {
-        switch self {
-        case .matters: return "What matters to you"
-        case .survives: return "What survives"
-        case .made: return "What you made"
-        case .words: return "Words you carry"
-        }
-    }
 }
 
 struct AtlasCollectionView: View {
@@ -202,11 +193,11 @@ struct AtlasCollectionView: View {
 
     private var survivesShelf: some View {
         VStack(alignment: .leading, spacing: 14) {
-            let evidenceCount = (atlas.evidenceInspected ? 1 : 0) + atlas.evidenceStories().count
+            let evidenceCount = (atlas.progress.evidenceInspected ? 1 : 0) + atlas.evidenceStories().count
             ShelfIntroduction(number: evidenceCount > 0 ? "\(evidenceCount) ENCOUNTERED" : "A SHELF WAITING", text: "Documents, objects, places and recordings retain provenance, certainty and the question they answered.")
 
             Button(action: onOpenEvidence) {
-                EvidenceCollectionCard(unlocked: atlas.evidenceInspected)
+                EvidenceCollectionCard(unlocked: atlas.progress.evidenceInspected)
             }
             .buttonStyle(CarvePress())
 
@@ -242,7 +233,7 @@ struct AtlasCollectionView: View {
                             .frame(width: 48)
                         VStack(alignment: .leading, spacing: 4) {
                             HStack { Text("Breastagh Ogham stone").font(.system(size: 17, weight: .semibold, design: .serif)); CertaintyPill(certainty: .material) }
-                            Text(atlas.fieldNoteVisited ? "Field note visited · damaged marks and their limits" : "A field note remains available on the island")
+                            Text(atlas.progress.fieldNoteVisited ? "Field note visited · damaged marks and their limits" : "A field note remains available on the island")
                                 .font(.system(size: 12.5)).foregroundStyle(Theme.inkSoft)
                         }
                         Spacer()
@@ -269,7 +260,7 @@ struct AtlasCollectionView: View {
                     Text(atlas.learnerName.isEmpty ? "Your first Irish introduction" : "Is mise \(atlas.learnerName).")
                         .font(.system(size: 25, weight: .semibold, design: .serif))
                         .foregroundStyle(Theme.ink)
-                    Text(atlas.storyCompleted ? "Carried from the Mayo story · reusable anywhere" : "Complete the Mayo story to carry your introduction here.")
+                    Text(atlas.progress.storyCompleted ? "Carried from the Mayo story · reusable anywhere" : "Complete the Mayo story to carry your introduction here.")
                         .font(.system(size: 12.5)).foregroundStyle(Theme.inkSoft)
                 }
             }
@@ -278,12 +269,12 @@ struct AtlasCollectionView: View {
                     Image(systemName: "hand.draw").font(.system(size: 27, weight: .light)).foregroundStyle(Theme.stone)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Ogham tracing study").font(.system(size: 17, weight: .semibold, design: .serif)).foregroundStyle(Theme.ink)
-                        Text(atlas.fieldNoteVisited ? "Made during the Breastagh reconstruction register." : "Available inside the Breastagh field note.")
+                        Text(atlas.progress.fieldNoteVisited ? "Made during the Breastagh reconstruction register." : "Available inside the Breastagh field note.")
                             .font(.system(size: 12.5)).foregroundStyle(Theme.inkSoft)
                     }
                 }
             }
-            ForEach(LaunchCountyCatalog.stories.filter { atlas.madeArtifactIDs.contains($0.id) }) { story in
+            ForEach(LaunchCountyCatalog.stories.filter { atlas.progress.madeArtifactIDs.contains($0.id) }) { story in
                 HStack(spacing: 14) {
                     LaunchObjectMark(kind: story.objectKind, compact: true)
                         .frame(width: 54, height: 54)
@@ -505,11 +496,11 @@ struct AtlasReturnView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                AtlasScreenHeader("AR AIS · RETURN", atlas.returnAnswered ? "The groove is clear again." : "Return to meaning, not task debt.", detail: "People, places, phrases and sources reappear when a new connection can make them sharper.")
+                AtlasScreenHeader("AR AIS · RETURN", atlas.progress.returnAnswered ? "The groove is clear again." : "Return to meaning, not task debt.", detail: "People, places, phrases and sources reappear when a new connection can make them sharper.")
 
                 reviewReturn
 
-                if atlas.storyCompleted {
+                if atlas.progress.storyCompleted {
                     phraseReturn
                 } else {
                     AtlasCard(accent: Theme.atlasGreen) {
@@ -637,7 +628,7 @@ struct AtlasReturnView: View {
     }
 
     private func reviewDueLabel(_ candidate: AtlasReviewCandidate) -> String {
-        guard let due = atlas.atlasReviews[candidate.id]?.due else { return "ready" }
+        guard let due = atlas.progress.atlasReviews[candidate.id]?.due else { return "ready" }
         return due <= Date() ? "ready now" : "rests until \(due.formatted(date: .abbreviated, time: .omitted))"
     }
 
@@ -657,14 +648,14 @@ struct AtlasReturnView: View {
                     .padding(13)
                     .background(Theme.bg)
                     .clipShape(RoundedRectangle(cornerRadius: 7))
-                if atlas.returnAnswered {
+                if atlas.progress.returnAnswered {
                     Text("Tá tú ar ais · the phrase now belongs to another meeting.")
                         .font(.system(size: 13.5, weight: .semibold, design: .serif)).foregroundStyle(Theme.moss)
                 } else {
                     PrimaryButton(title: "Say it") {
                         let normalized = answer.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
                         if normalized.hasPrefix("is mise") {
-                            atlas.returnAnswered = true
+                            atlas.progress.returnAnswered = true
                             Haptics.chisel()
                         } else { Haptics.error() }
                     }

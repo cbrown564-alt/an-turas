@@ -17,7 +17,7 @@ To deliver an evidence-grounded experience for learning Irish, *An Turas* enforc
 | Path | Role |
 | --- | --- |
 | `ios/AnTuras/Assets.xcassets/` | **Only** shipped stills and evidence images (IDs in this audit) |
-| `art/exploration/` | Style-branch contact sheets (`--art` debug) |
+| `art/exploration/` | Style-branch contact sheets |
 | `art/direction/` | Locked north-star / palette references |
 | `art/archive/` | Superseded prototypes |
 | `art/candidates/` | Generations awaiting promotion |
