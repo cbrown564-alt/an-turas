@@ -106,7 +106,13 @@ struct AtlasPrototypeView: View {
             if args.contains("--atlas-due") {
                 if !atlas.progress.storyCompleted { atlas.completeStory() }
                 if let candidate = atlas.reviewCandidates().first {
-                    atlas.progress.atlasReviews[candidate.id] = .init(due: Date().addingTimeInterval(-60))
+                    let stability = args.value(after: "--atlas-due-stability").flatMap(Double.init) ?? 1.0
+                    let reps = stability >= 1.5 ? 2 : 0
+                    atlas.progress.atlasReviews[candidate.id] = .init(
+                        due: Date().addingTimeInterval(-60),
+                        stability: stability,
+                        reps: reps
+                    )
                 }
             }
             if let pack = requestedFixture(in: args) {
@@ -529,6 +535,9 @@ final class AtlasPrototypeModel: ObservableObject {
             pages.append(pageID)
             progress.completedCountyPageIDs[pack.id] = pages
         }
+        if mode(for: pack.id) != .story {
+            graduateClearedChapters(in: pack)
+        }
     }
 
     func nextIncompleteVisiblePageID(in pack: CountyStoryPack, mode: CountyStoryMode) -> String? {
@@ -556,7 +565,12 @@ final class AtlasPrototypeModel: ObservableObject {
 
     /// Review drafts can be read end to end, but only a complete county pack with
     /// every recorded review gate closed can open the route or award gold.
+    /// D39: individual cleared chapters may still graduate lifecycle-complete
+    /// words into Words you carry and Ar Ais before county gold is awarded.
     func finish(_ pack: CountyStoryPack, mode: CountyStoryMode) {
+        if mode == .learning {
+            graduateClearedChapters(in: pack)
+        }
         guard hasCompleted(pack, mode: mode), pack.isReleaseCleared else { return }
         if mode == .story {
             if !progress.storyReadCountyIDs.contains(pack.id) { progress.storyReadCountyIDs.append(pack.id) }
@@ -567,6 +581,52 @@ final class AtlasPrototypeModel: ObservableObject {
             markArtifactMade(pack.id)
             seedReviews(storyID: pack.id, words: pack.targetWords)
         }
+    }
+
+    /// D39: graduate lifecycle-complete words at the end of any cleared chapter
+    /// whose required Learning pages are all complete, without awarding county
+    /// gold or the county artifact prematurely.
+    func graduateClearedChapters(in pack: CountyStoryPack, now: Date = Date()) {
+        let completed = Set(progress.completedCountyPageIDs[pack.id, default: []])
+        let requiredLearning = Set(pack.requiredPageIDs(for: .learning))
+        let clearedCompletedPageIDs = Set(
+            pack.chapters.filter { chapter in
+                guard pack.isChapterLanguageCleared(chapter) else { return false }
+                let chapterRequired = Set(chapter.pages.map(\.id)).intersection(requiredLearning)
+                return !chapterRequired.isEmpty && chapterRequired.isSubset(of: completed)
+            }
+            .flatMap { $0.pages.map(\.id) }
+        )
+        guard !clearedCompletedPageIDs.isEmpty else { return }
+
+        let eligibleLifecycles = Set(
+            pack.lifecycle.filter { entry in
+                completed.contains(entry.introducedPageID)
+                    && completed.contains(entry.heardPageID)
+                    && completed.contains(entry.producedPageID)
+                    && completed.contains(entry.reusedPageID)
+                    && clearedCompletedPageIDs.contains(entry.reusedPageID)
+            }.map(\.id)
+        )
+        let eligibleWords = pack.targetWords.filter { word in
+            eligibleLifecycles.contains("lex." + CountyStoryPackValidator.foldingFadas(word.ga))
+        }
+        guard !eligibleWords.isEmpty else { return }
+
+        var map = progress.graduatedCountyWords ?? [:]
+        var existing = map[pack.id] ?? []
+        for word in eligibleWords where !existing.contains(word.ga) {
+            existing.append(word.ga)
+        }
+        map[pack.id] = existing
+        progress.graduatedCountyWords = map
+        seedReviews(storyID: pack.id, words: eligibleWords, now: now)
+    }
+
+    func graduatedWords(for pack: CountyStoryPack) -> [AtlasWord] {
+        let saved = Set(progress.graduatedCountyWords?[pack.id] ?? [])
+        guard !saved.isEmpty else { return [] }
+        return pack.targetWords.filter { saved.contains($0.ga) }
     }
 
     func markEvidenceInspected(_ storyID: String) {
@@ -597,9 +657,19 @@ final class AtlasPrototypeModel: ObservableObject {
 
     func carriedWordsByCounty() -> [(county: String, words: [AtlasWord])] {
         var result: [(String, [AtlasWord])] = []
-        if progress.storyCompleted { result.append(("Mayo", carriedWords)) }
-        for story in LaunchCountyCatalog.stories where isCountyComplete(story.id) {
-            result.append((story.countyEn, story.words))
+        if progress.storyCompleted || isCountyComplete("mayo.grainne-1593") {
+            result.append(("Mayo", carriedWords))
+        } else if let mayoPack = CountyStoryPackCatalog.pack(id: "mayo.grainne-1593") {
+            let partial = graduatedWords(for: mayoPack)
+            if !partial.isEmpty { result.append(("Mayo", partial)) }
+        }
+        for story in LaunchCountyCatalog.stories {
+            if isCountyComplete(story.id) {
+                result.append((story.countyEn, story.words))
+            } else {
+                let partial = graduatedWords(for: story.pack)
+                if !partial.isEmpty { result.append((story.countyEn, partial)) }
+            }
         }
         return result
     }
@@ -610,13 +680,64 @@ final class AtlasPrototypeModel: ObservableObject {
 
     func reviewCandidates() -> [AtlasReviewCandidate] {
         var candidates: [AtlasReviewCandidate] = []
-        if progress.storyCompleted {
+        if progress.storyCompleted || isCountyComplete("mayo.grainne-1593") {
             candidates += carriedWords.map { .init(storyID: "mayo.grainne-1593", county: "Mayo", word: $0) }
+        } else if let mayoPack = CountyStoryPackCatalog.pack(id: "mayo.grainne-1593") {
+            candidates += graduatedWords(for: mayoPack).map {
+                .init(storyID: "mayo.grainne-1593", county: "Mayo", word: $0)
+            }
         }
-        for story in LaunchCountyCatalog.stories where isCountyComplete(story.id) {
-            candidates += story.words.map { .init(storyID: story.id, county: story.countyEn, word: $0) }
+        for story in LaunchCountyCatalog.stories {
+            if isCountyComplete(story.id) {
+                candidates += story.words.map { .init(storyID: story.id, county: story.countyEn, word: $0) }
+            } else {
+                candidates += graduatedWords(for: story.pack).map {
+                    .init(storyID: story.id, county: story.countyEn, word: $0)
+                }
+            }
         }
         return candidates
+    }
+
+    func reviewPhraseFrame(for candidate: AtlasReviewCandidate) -> AtlasReviewPhraseFrame? {
+        guard let pack = CountyStoryPackCatalog.pack(id: candidate.storyID) else { return nil }
+        let targetLexeme = "lex." + CountyStoryPackValidator.foldingFadas(candidate.word.ga)
+        for page in pack.pages(for: .learning) {
+            guard let exercise = page.exercise,
+                  exercise.operatesOnSentence,
+                  exercise.authoredUse != "ordering",
+                  exercise.lexemeIDs.contains(targetLexeme),
+                  let meaning = exercise.translation,
+                  !meaning.isEmpty else { continue }
+            let rawLine: String
+            if let discovery = exercise.discovery {
+                rawLine = discovery.produceAnswer
+            } else if exercise.family == .fillGap, let model = exercise.modelText, !model.isEmpty {
+                rawLine = model
+            } else {
+                rawLine = exercise.answer
+            }
+            let words = rawLine
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .split(whereSeparator: \.isWhitespace)
+                .map(String.init)
+            if words.count >= 2 && words.count <= 8 {
+                return AtlasReviewPhraseFrame(
+                    targetSentence: words.joined(separator: " "),
+                    englishMeaning: meaning,
+                    tokens: words
+                )
+            }
+        }
+        return nil
+    }
+
+    func reviewTier(for candidate: AtlasReviewCandidate) -> AtlasReviewTier {
+        let state = progress.atlasReviews[candidate.id]
+        return AtlasReviewTier.tier(
+            for: state,
+            hasPhraseFrame: reviewPhraseFrame(for: candidate) != nil
+        )
     }
 
     func dueReviewCandidates(now: Date = Date()) -> [AtlasReviewCandidate] {
@@ -738,6 +859,9 @@ final class AtlasPrototypeModel: ObservableObject {
         }
         progress.countyExerciseStruggles.removeValue(forKey: pack.id)
         progress.fixtureCollections.removeValue(forKey: pack.id)
+        if !isCountyComplete(pack.id) {
+            progress.graduatedCountyWords?.removeValue(forKey: pack.id)
+        }
         let pageIDs = Set(pack.pages.map(\.id))
         progress.countyConversationStates = progress.countyConversationStates.filter { !pageIDs.contains($0.key) }
         countyMemoryEvents = countyMemoryEvents.filter { $0.packID != pack.id }
@@ -855,7 +979,35 @@ struct AtlasWord: Identifiable, Codable, Equatable {
     let en: String
     let sound: String
     let anchor: String
+    var soundNote: String? = nil
     var id: String { ga }
+}
+
+/// D39: stability-adaptive response depth for Ar Ais returns.
+enum AtlasReviewTier: String, Equatable {
+    case recognition
+    case phraseFrame
+    case typedRecall
+
+    static func tier(
+        for progress: AppState.AtlasReviewProgress?,
+        hasPhraseFrame: Bool = true
+    ) -> AtlasReviewTier {
+        guard let progress else { return .recognition }
+        if progress.reps == 0 || progress.stability < 1.5 {
+            return .recognition
+        }
+        if progress.stability < 4.0 {
+            return hasPhraseFrame ? .phraseFrame : .typedRecall
+        }
+        return .typedRecall
+    }
+}
+
+struct AtlasReviewPhraseFrame: Equatable {
+    let targetSentence: String
+    let englishMeaning: String
+    let tokens: [String]
 }
 
 // MARK: - Shared atlas language

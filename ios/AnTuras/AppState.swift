@@ -112,6 +112,9 @@ final class AppState: ObservableObject {
         var countyMemoryEvents: [CountyPersistedMemoryEvent] = []
         /// Aggregated per-target flags keyed `packID|lexemeID` for review seeding.
         var countyTargetMemory: [String: CountyTargetMemoryFlags] = [:]
+        /// D39: lifecycle-complete headwords graduated at cleared chapter boundaries
+        /// before full 20-word county gold and artifact completion.
+        var graduatedCountyWords: [String: [String]]? = nil
     }
 
     struct Saved: Codable {

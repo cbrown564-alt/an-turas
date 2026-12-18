@@ -9,6 +9,20 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Learning interaction and teaching model pass — 2026-12-17
+
+- **Canonical decisions (`docs/DECISIONS.md`, `PRODUCT.md`, `DESIGN.md`, `docs/COUNTY-ATLAS.md`, `docs/DRILL.md`):**
+  Recorded `D39` (chapter-end graduation of lifecycle-complete words from cleared chapters into **Words you carry** as `N of 20 carried` and stability-adaptive `Ar Ais` review, while reserving county gold and the county artifact for full 20-word completion) and `D40` (English-only historical ordering and source-comprehension tasks carry `lexemeIDs: []` so they emit zero Irish lexical memory events).
+- **Mayo audio bindings and QA policy (`tools/validate_county_pack.py`, `Speech.swift`, `grainne-1593.pack.draft.json`, `mayo.clew-bay-freeze.json`):**
+  Aligned Python `_validate_phrase_family_members` with Swift matching-pair binding (`pairs[].left`), wired all four Mayo matching exercises to phrase-family members, reconciled `ainm.grainne-named` release state in `ainm.name-noun.v2.json` (`audit_chapter_binding.py check`: 0 blocking findings), and added `requiresApprovedQA` gating in `Speech.swift` while honoring `D35` (zero new ElevenLabs TTS generation).
+- **Declarative shell and `IrishTextGrader` (`CountyExerciseSystem.swift`, `IrishTextGrader.swift`, `CountyStoryPack.swift`):**
+  Removed hardcoded Rockfleet page-ID branches from `CountyExerciseView`, driving visual anchors, playback-gated audio builds, completion headlines, comparison scaffolds and post-completion `SpokenWordRow` replay declaratively from `CountyExercise`. Replaced per-page string checks with `IrishTextGrader`, pinpointing single- and multi-word fada near-misses, initial mutations (*séimhiú* and *urú*), VSO word-order errors and authored misconception triggers while tolerating trailing sentence punctuation.
+- **Inductive grammar discovery, sound lenses, `C1` conversation and contracts (`mayo.grainne-1593.json`, `CountyNarrativePacing.swift`):**
+  Upgraded `F8` `CountyGrammarDiscoverySurface` to progressive worked-case reveal followed by an active tile-construction produce step that withholds `ruleSummary` and `scopeGuard` until production succeeds. Added `SoundLensDisclosure` (`soundNote` + `0.7×` slow replay) on non-obvious Mayo spellings across narrative `languageField` rows, single-word exercises, **Words** and `Ar Ais`. Promoted `mayo.rockfleet.dialogue` to a 2-turn branching `C1` `CountyConversationGraph` using inventory-verified bundled audio and authored full `CountyLearningContract`s across all 13 Rockfleet exercises (`13 authored, 0 adapted`, `6/6` distractors mapped).
+- **Chapter word carry and 3-tier `Ar Ais` (`AtlasPrototype.swift`, `AtlasCollectionViews.swift`, `AppState.swift`):**
+  Implemented `graduateClearedChapters(in:)` under `D39` and upgraded `Ar Ais` from static hash-seeded recognition choices into a 3-tier stability-adaptive return card: Tier 1 context recognition with freshly shuffled distractors (`reps == 0` or `stability < 1.5`), Tier 2 phrase-frame tile reconstruction (`1.5 <= stability < 4.0`), and Tier 3 `IrishTextGrader`-backed typed Irish recall (`stability >= 4.0`).
+- **Verification:** All five county packs (`mayo.grainne-1593` representative + 9-chapter draft, Offaly, Dublin, Meath) passed `validate_county_pack.py`; all 77 Python validator/binding tests and `validate_pedagogy_corpus.py check` (21 lessons, 203 lines) passed. All 169 unit tests in `AnTurasTests` (including `IrishTextGraderTests`, `D39`, `D40` and `F8` contract tests) and 6 simulator UI and accessibility suites in `AnTurasUITests` passed on iPhone 18 Pro across Light and Dark appearances, `AX5` Dynamic Type, Reduce Motion and 44 pt touch targets. Spoken VoiceOver on physical hardware and open `D24` specialist/native-speaker gates remain open.
+
 ### Map, collection and Rockfleet interactions — 2026-12-17
 
 The island mark replaces `list.bullet` beside 32 counties. The source

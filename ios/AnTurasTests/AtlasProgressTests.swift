@@ -581,6 +581,74 @@ final class AtlasProgressTests: XCTestCase {
         XCTAssertGreaterThan(clean.stability, recovery.stability)
         XCTAssertGreaterThan(clean.due, recovery.due)
     }
+
+    @MainActor
+    func testChapterEndGraduationCarriesLifecycleCompleteWordsWithoutPrematureCountyGold() throws {
+        let basePack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "offaly.cross-of-the-scriptures"))
+        var chapters = basePack.chapters
+        // Clear only Chapters 1–2 while pack-level review gates remain open (D39).
+        for idx in 0..<min(2, chapters.count) {
+            chapters[idx].reviewGates = [
+                CountyReviewGate(id: "ch.\(idx).cleared", title: "Chapter cleared", status: "complete"),
+            ]
+        }
+        let chapterClearedPack = CountyStoryPack(
+            id: basePack.id,
+            revision: basePack.revision,
+            scope: basePack.scope,
+            title: basePack.title,
+            presentation: basePack.presentation,
+            targetWords: basePack.targetWords,
+            resources: basePack.resources,
+            reviewGates: basePack.reviewGates,
+            chapters: chapters,
+            completion: basePack.completion,
+            lifecycle: basePack.lifecycle,
+            enforceLearningQuality: basePack.enforceLearningQuality
+        )
+
+        let model = AtlasPrototypeModel()
+        _ = model.begin(chapterClearedPack, mode: .learning)
+        let firstTwoPageIDs = chapters.prefix(2).flatMap { $0.pages.map(\.id) }
+        for pageID in firstTwoPageIDs {
+            model.markPageComplete(pageID, in: chapterClearedPack)
+        }
+
+        let graduated = model.graduatedWords(for: chapterClearedPack)
+        XCTAssertFalse(graduated.isEmpty, "Completed lifecycles in cleared chapters must graduate at chapter end")
+        XCTAssertLessThan(graduated.count, 20, "Only lifecycle-complete words from cleared chapters may graduate")
+        XCTAssertFalse(model.isCountyComplete(chapterClearedPack.id), "County gold stays reserved for all 20 words")
+        XCTAssertFalse(model.progress.madeArtifactIDs.contains(chapterClearedPack.id))
+        for word in graduated {
+            XCTAssertNotNil(model.progress.atlasReviews["\(chapterClearedPack.id)|\(word.ga)"])
+        }
+    }
+
+    @MainActor
+    func testReviewTierAdaptsAcrossStabilityThresholds() {
+        XCTAssertEqual(AtlasReviewTier.tier(for: nil), .recognition)
+        XCTAssertEqual(
+            AtlasReviewTier.tier(for: .init(stability: 2.5, difficulty: 5, reps: 0, lapses: 0)),
+            .recognition,
+            "First return (reps == 0) always starts with recognition"
+        )
+        XCTAssertEqual(
+            AtlasReviewTier.tier(for: .init(stability: 1.2, difficulty: 5, reps: 1, lapses: 1)),
+            .recognition
+        )
+        XCTAssertEqual(
+            AtlasReviewTier.tier(for: .init(stability: 2.4, difficulty: 4.5, reps: 1, lapses: 0), hasPhraseFrame: true),
+            .phraseFrame
+        )
+        XCTAssertEqual(
+            AtlasReviewTier.tier(for: .init(stability: 2.4, difficulty: 4.5, reps: 1, lapses: 0), hasPhraseFrame: false),
+            .typedRecall
+        )
+        XCTAssertEqual(
+            AtlasReviewTier.tier(for: .init(stability: 4.5, difficulty: 4.0, reps: 3, lapses: 0)),
+            .typedRecall
+        )
+    }
 }
 
 /// D27: the activity layers, the legacy-vocabulary migration, and the commit model.

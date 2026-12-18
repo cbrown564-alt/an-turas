@@ -173,7 +173,7 @@ final class AtlasFlowUITests: XCTestCase {
             app.navigationBars.buttons.element(boundBy: 0).tap()
             XCTAssertTrue(app.buttons["Follow the tide"].waitForExistence(timeout: 3))
             tapButton("Follow the tide", in: app)
-            XCTAssertTrue(app.staticTexts["Rockfleet · your first Irish word"].waitForExistence(timeout: 3))
+            XCTAssertTrue(app.staticTexts["Rockfleet · the stronghold"].waitForExistence(timeout: 3))
             XCTAssertFalse(app.staticTexts["Caisleán · castle"].exists, "The first sound should be a discovery rather than an exposed answer")
             tapButton("Listen", in: app)
             XCTAssertTrue(app.buttons["Listen again"].waitForExistence(timeout: 3))
@@ -960,14 +960,21 @@ final class AtlasFlowUITests: XCTestCase {
         tapButton("Follow Gráinne’s case", in: app)
 
         XCTAssertTrue(app.staticTexts["Where is the castle?"].waitForExistence(timeout: 5))
-        tapButton("Tá an caisleán anseo.", in: app)
+        let firstTurnReply = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tá an caisleán anseo.")).firstMatch
+        XCTAssertTrue(firstTurnReply.waitForExistence(timeout: 5))
+        firstTurnReply.tap()
+        XCTAssertTrue(app.staticTexts["Cá bhfuil an fharraige?"].waitForExistence(timeout: 5))
+        let secondTurnReply = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tá an fharraige anseo.")).firstMatch
+        XCTAssertTrue(secondTurnReply.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !secondTurnReply.isHittable { app.swipeUp() }
+        secondTurnReply.tap()
         finishExercise(in: app)
 
         XCTAssertTrue(app.staticTexts["Put them in order"].waitForExistence(timeout: 5))
         for event in [
-            "A boat enters the inlet.",
-            "It lands below the castle walls.",
-            "Gráinne’s household collects the supplies on shore.",
+            "A boat comes in from the farraige into the inlet.",
+            "It lands below the walls of the caisleán.",
+            "Gráinne’s teaghlach brings the supplies ashore.",
         ] {
             tapButton(event, in: app)
         }
@@ -982,7 +989,18 @@ final class AtlasFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Where is Rockfleet?"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Compare locations", from: app)
-        tapButton("It says “here” instead of “on the coast”.", in: app)
+        XCTAssertFalse(app.otherElements["discovery-rule-card"].exists)
+        XCTAssertFalse(app.staticTexts["discovery-rule-card"].exists)
+        tapButton("Compare the next example", in: app)
+        for token in ["Tá", "an teaghlach", "anseo."] {
+            let bankBtn = app.buttons["builder-bank-\(token)"]
+            XCTAssertTrue(bankBtn.waitForExistence(timeout: 5))
+            for _ in 0..<5 where !bankBtn.isHittable { app.swipeUp() }
+            bankBtn.tap()
+        }
+        tapButton("Check the pattern", in: app)
+        let ruleCard = app.descendants(matching: .any)["discovery-rule-card"]
+        XCTAssertTrue(ruleCard.waitForExistence(timeout: 5))
         finishExercise(in: app)
 
         XCTAssertTrue(app.staticTexts["Who lived at Rockfleet?"].waitForExistence(timeout: 5))
@@ -1161,7 +1179,7 @@ final class AtlasFlowUITests: XCTestCase {
                                         UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue]
             }
             app.launch()
-            let sentence = "Gráinne’s household collects the supplies on shore."
+            let sentence = "A boat comes in from the farraige into the inlet."
             let tile = app.buttons[sentence]
             XCTAssertTrue(tile.waitForExistence(timeout: 5))
             for _ in 0..<5 where !tile.isHittable { app.swipeUp() }
@@ -1467,5 +1485,135 @@ final class AtlasFlowUITests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    func testRockfleetDiscoveryDialogueAndSoundLensVerifyInDarkAndLargestDynamicType() {
+        continueAfterFailure = false
+
+        // 1. Sound lens disclosure on household narrative in dark appearance (44pt touch target).
+        let narrativeApp = XCUIApplication()
+        narrativeApp.launchArguments = [
+            "--county-pack", "mayo.grainne-1593",
+            "--mode", "learning",
+            "--page", "mayo.rockfleet.household",
+            "--fresh-county-pack",
+            "--transient-test-state",
+            "--appearance", "dark",
+        ]
+        narrativeApp.launch()
+        let lensButton = narrativeApp.buttons["How the spelling works for caisleán"]
+        XCTAssertTrue(lensButton.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(lensButton.frame.height, 44)
+        lensButton.tap()
+        XCTAssertTrue(narrativeApp.staticTexts["kash-lawn"].waitForExistence(timeout: 3))
+        keepScreenshot(named: "Sound lens expanded — dark", from: narrativeApp)
+        narrativeApp.terminate()
+
+        // 2. F8 progressive discovery at largest Dynamic Type (AX5) in dark appearance:
+        // rule withheld before & on wrong VSO order, unlocked only after valid construction.
+        let discoveryApp = XCUIApplication()
+        discoveryApp.launchArguments = [
+            "--county-pack", "mayo.grainne-1593",
+            "--mode", "learning",
+            "--page", "mayo.rockfleet.grammar-pattern",
+            "--fresh-county-pack",
+            "--transient-test-state",
+            "--appearance", "dark",
+            "-UIPreferredContentSizeCategoryName",
+            UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue,
+        ]
+        discoveryApp.launch()
+        func tapClearOfBottomBar(_ element: XCUIElement, in host: XCUIApplication) {
+            let barTop = host.frame.maxY - 140
+            for _ in 0..<8 where !element.isHittable || element.frame.maxY > barTop {
+                host.swipeUp()
+            }
+            if element.frame.minY < 90 {
+                host.swipeDown()
+            }
+            element.tap()
+        }
+
+        XCTAssertTrue(discoveryApp.staticTexts["Where is Rockfleet?"].waitForExistence(timeout: 5))
+        XCTAssertFalse(discoveryApp.descendants(matching: .any)["discovery-rule-card"].exists)
+        let revealNext = discoveryApp.buttons["discovery-reveal-next"]
+        XCTAssertTrue(revealNext.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(revealNext.frame.height, 44)
+        tapClearOfBottomBar(revealNext, in: discoveryApp)
+
+        for wrongToken in ["anseo.", "Tá", "an teaghlach"] {
+            let btn = discoveryApp.buttons["builder-bank-\(wrongToken)"]
+            XCTAssertTrue(btn.waitForExistence(timeout: 5))
+            tapClearOfBottomBar(btn, in: discoveryApp)
+        }
+        tapButton("Check the pattern", in: discoveryApp)
+        XCTAssertTrue(
+            discoveryApp.staticTexts.matching(
+                NSPredicate(format: "label CONTAINS %@", "start the sentence with Tá")
+            ).firstMatch.waitForExistence(timeout: 5)
+        )
+        XCTAssertFalse(discoveryApp.descendants(matching: .any)["discovery-rule-card"].exists)
+
+        // Return tiles and rebuild in valid order.
+        for token in ["anseo.", "Tá", "an teaghlach"] {
+            let placed = discoveryApp.buttons[token]
+            XCTAssertTrue(placed.waitForExistence(timeout: 5))
+            tapClearOfBottomBar(placed, in: discoveryApp)
+        }
+        for token in ["Tá", "an teaghlach", "anseo."] {
+            let btn = discoveryApp.buttons["builder-bank-\(token)"]
+            XCTAssertTrue(btn.waitForExistence(timeout: 5))
+            tapClearOfBottomBar(btn, in: discoveryApp)
+        }
+        tapButton("Check the pattern", in: discoveryApp)
+        XCTAssertTrue(discoveryApp.descendants(matching: .any)["discovery-rule-card"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "F8 progressive discovery — AX5 dark", from: discoveryApp)
+        discoveryApp.terminate()
+
+        // 3. C1 branching dialogue graph on Rockfleet (coast branch).
+        let dialogueApp = XCUIApplication()
+        dialogueApp.launchArguments = [
+            "--county-pack", "mayo.grainne-1593",
+            "--mode", "learning",
+            "--page", "mayo.rockfleet.dialogue",
+            "--fresh-county-pack",
+            "--transient-test-state",
+            "--appearance", "dark",
+        ]
+        dialogueApp.launch()
+        XCTAssertTrue(dialogueApp.staticTexts["Cá bhfuil an caisleán?"].waitForExistence(timeout: 5))
+        let misfit = dialogueApp.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tá an teaghlach anseo.")).firstMatch
+        XCTAssertTrue(misfit.waitForExistence(timeout: 5))
+        misfit.tap()
+        XCTAssertTrue(dialogueApp.staticTexts["That places the household here. Answer where the castle is."].waitForExistence(timeout: 3))
+        let coastBranch = dialogueApp.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tá an caisleán ar an gcósta.")).firstMatch
+        coastBranch.tap()
+        XCTAssertTrue(dialogueApp.staticTexts["Féach ar an gcaisleán."].waitForExistence(timeout: 5))
+        let finalReply = dialogueApp.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tá sé anseo.")).firstMatch
+        XCTAssertTrue(finalReply.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !finalReply.isHittable { dialogueApp.swipeUp() }
+        finalReply.tap()
+        _ = waitForPrimaryBar("Continue", in: dialogueApp)
+        keepScreenshot(named: "C1 Rockfleet dialogue coast branch — dark", from: dialogueApp)
+        dialogueApp.terminate()
+
+        // 4. Stability-adaptive Ar Ais Tier 3 typed recall (stability >= 4.0).
+        let returnApp = XCUIApplication()
+        returnApp.launchArguments = [
+            "--atlas-open",
+            "--atlas-due",
+            "--atlas-due-stability", "5.0",
+            "--transient-test-state",
+            "--appearance", "light",
+        ]
+        returnApp.launch()
+        returnApp.tabBars.buttons["Ar Ais"].tap()
+        let recallField = returnApp.textFields["ar-ais-recall-field"]
+        XCTAssertTrue(recallField.waitForExistence(timeout: 5))
+        recallField.tap()
+        returnApp.typeText("farraige")
+        tapButton("Check the word", in: returnApp)
+        XCTAssertTrue(returnApp.staticTexts["That’s right."].waitForExistence(timeout: 3))
+        keepScreenshot(named: "Ar Ais Tier 3 typed recall — light", from: returnApp)
     }
 }

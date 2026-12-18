@@ -300,19 +300,87 @@ final class CountyContractValidationTests: XCTestCase {
     }
 
     func testEnforceLearningQualityRequiresResolvedContractCompleteness() throws {
-        // Rockfleet is flat + enforceLearningQuality; the adapter must still
-        // produce a complete contract without authored JSON.
+        // Rockfleet now ships 13 authored contracts; Offaly remains flat +
+        // enforceLearningQuality, proving the deterministic adapter still
+        // produces a complete contract without authored JSON.
+        let mayoURL = Bundle.main.url(
+            forResource: "mayo.grainne-1593",
+            withExtension: "json",
+            subdirectory: "CountyStories"
+        ) ?? Bundle.main.url(forResource: "mayo.grainne-1593", withExtension: "json")
+        let mayoEnvelope = try JSONDecoder().decode(
+            CountyStoryPackEnvelope.self,
+            from: try Data(contentsOf: try XCTUnwrap(mayoURL))
+        )
+        XCTAssertTrue(mayoEnvelope.pack.enforceLearningQuality)
+        let mayoReport = try CountyStoryPackValidator.validate(mayoEnvelope)
+        XCTAssertEqual(mayoReport.contractAuthoredCount, 13)
+        XCTAssertEqual(mayoReport.contractAdaptedCount, 0)
+        XCTAssertEqual(mayoReport.distractorsMapped, mayoReport.distractorCount)
+
+        let offalyURL = Bundle.main.url(
+            forResource: "offaly.cross-of-the-scriptures",
+            withExtension: "json",
+            subdirectory: "CountyStories"
+        ) ?? Bundle.main.url(forResource: "offaly.cross-of-the-scriptures", withExtension: "json")
+        let offalyEnvelope = try JSONDecoder().decode(
+            CountyStoryPackEnvelope.self,
+            from: try Data(contentsOf: try XCTUnwrap(offalyURL))
+        )
+        XCTAssertTrue(offalyEnvelope.pack.enforceLearningQuality)
+        let offalyReport = try CountyStoryPackValidator.validate(offalyEnvelope)
+        XCTAssertEqual(offalyReport.contractAuthoredCount, 0)
+        XCTAssertEqual(offalyReport.contractAdaptedCount, 30)
+    }
+
+    func testInvalidGrammarDiscoveryRejected() throws {
         let url = Bundle.main.url(
             forResource: "mayo.grainne-1593",
             withExtension: "json",
             subdirectory: "CountyStories"
         ) ?? Bundle.main.url(forResource: "mayo.grainne-1593", withExtension: "json")
-        let data = try Data(contentsOf: try XCTUnwrap(url))
-        let envelope = try JSONDecoder().decode(CountyStoryPackEnvelope.self, from: data)
-        XCTAssertTrue(envelope.pack.enforceLearningQuality)
-        let report = try CountyStoryPackValidator.validate(envelope)
-        XCTAssertEqual(report.contractAuthoredCount, 0)
-        XCTAssertEqual(report.contractAdaptedCount, 13)
+        var envelope = try XCTUnwrap(
+            try JSONSerialization.jsonObject(with: try Data(contentsOf: try XCTUnwrap(url))) as? [String: Any]
+        )
+        mutateExercise("mayo.rockfleet.grammar-pattern", in: &envelope) { exercise in
+            var discovery = exercise["discovery"] as! [String: Any]
+            discovery["produceTokens"] = ["Tá"]
+            exercise["discovery"] = discovery
+        }
+        let decoded = try JSONDecoder().decode(
+            CountyStoryPackEnvelope.self,
+            from: try JSONSerialization.data(withJSONObject: envelope)
+        )
+        XCTAssertThrowsError(try CountyStoryPackValidator.validate(decoded)) { error in
+            XCTAssertEqual(
+                error as? CountyStoryPackError,
+                .invalidGrammarDiscovery("mayo.rockfleet.grammar-pattern")
+            )
+        }
+    }
+
+    func testEnglishOnlyOrderingRejectsLexemeTargetsD40() throws {
+        let url = Bundle.main.url(
+            forResource: "mayo.grainne-1593",
+            withExtension: "json",
+            subdirectory: "CountyStories"
+        ) ?? Bundle.main.url(forResource: "mayo.grainne-1593", withExtension: "json")
+        var envelope = try XCTUnwrap(
+            try JSONSerialization.jsonObject(with: try Data(contentsOf: try XCTUnwrap(url))) as? [String: Any]
+        )
+        mutateExercise("mayo.rockfleet.sequence-system", in: &envelope) { exercise in
+            exercise["lexemeIDs"] = ["lex.caislean"]
+        }
+        let decoded = try JSONDecoder().decode(
+            CountyStoryPackEnvelope.self,
+            from: try JSONSerialization.data(withJSONObject: envelope)
+        )
+        XCTAssertThrowsError(try CountyStoryPackValidator.validate(decoded)) { error in
+            XCTAssertEqual(
+                error as? CountyStoryPackError,
+                .offTargetMemoryCredit("mayo.rockfleet.sequence-system")
+            )
+        }
     }
 }
 

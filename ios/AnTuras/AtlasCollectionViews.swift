@@ -288,9 +288,9 @@ struct AtlasCollectionView: View {
                     .foregroundStyle(Theme.inkSoft)
             }
             if wordCount > 0 {
-                Text("\(wordCount) WORDS · \(countyWords.count) COUNTIES")
+                Text("\(wordCount) WORDS · \(countyWords.count) \(countyWords.count == 1 ? "COUNTY" : "COUNTIES")")
                     .font(.subheadline).foregroundStyle(Theme.inkSoft)
-                tegProgress(countyCount: countyWords.count)
+                tegProgress(countyCount: atlas.completedLaunchCountyCount)
             }
 
             ForEach(Array(countyWords.enumerated()), id: \.offset) { _, group in
@@ -299,6 +299,7 @@ struct AtlasCollectionView: View {
                         ForEach(group.words) { word in
                             SpokenWordRow(irish: word.ga, meaning: word.en)
                             Text("Say it like · \(word.sound)").font(.subheadline).foregroundStyle(Theme.moss)
+                            SoundLensDisclosure(word: word)
                             Text(word.anchor).font(.footnote).foregroundStyle(Theme.inkSoft)
                             EditorialRule()
                         }
@@ -306,9 +307,16 @@ struct AtlasCollectionView: View {
                     .padding(.top, 10)
                 } label: {
                     HStack {
-                        Text(group.county)
-                            .font(.system(.title3, design: .serif, weight: .semibold))
-                            .foregroundStyle(Theme.ink)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(group.county)
+                                .font(.system(.title3, design: .serif, weight: .semibold))
+                                .foregroundStyle(Theme.ink)
+                            if group.words.count < 20 {
+                                Text("\(group.words.count) of 20 carried")
+                                    .font(.caption)
+                                    .foregroundStyle(Theme.inkSoft)
+                            }
+                        }
                         Spacer()
                         RingOfTwenty(carried: group.words.count, size: 46)
                             .overlay {
@@ -359,11 +367,22 @@ struct AtlasCollectionView: View {
 // MARK: - Ar Ais
 
 struct AtlasReturnView: View {
+    @ObservedObject private var speech = SpeechService.shared
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     let onOpenEvidence: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var answer = ""
+    @State private var showIntroductionHint = false
+    @AccessibilityFocusState private var hintFocused: Bool
     @State private var reviewCandidate: AtlasReviewCandidate?
+    @State private var currentTier: AtlasReviewTier = .recognition
+    @State private var currentReviewOptions: [String] = []
+    @State private var currentPhraseFrame: AtlasReviewPhraseFrame?
+    @State private var shuffledFrameTokens: [String] = []
+    @State private var placedFrameIndices: Set<Int> = []
+    @State private var chosenFrameIndices: [Int] = []
+    @State private var typedRecallInput = ""
+    @State private var reviewDiagnostic: String?
     @State private var reviewComplete = false
     @State private var reviewStruggled = false
 
@@ -441,20 +460,15 @@ struct AtlasReturnView: View {
                     Text(candidate.word.anchor)
                         .font(.system(.title3, design: .serif, weight: .semibold))
                         .foregroundStyle(Theme.ink)
-                    if reviewComplete {
-                        SpokenWordRow(irish: candidate.word.ga, meaning: candidate.word.en)
-                        Text("Say it like · \(candidate.word.sound)").font(.subheadline).foregroundStyle(Theme.moss)
-                    } else {
-                        Button {
-                            SpeechService.shared.speak(candidate.word.ga)
-                        } label: {
-                            Label("Hear the word", systemImage: "speaker.wave.2.fill").frame(minHeight: 44)
-                        }
-                        .disabled(!SpeechService.shared.canSpeak(candidate.word.ga))
-                        .foregroundStyle(Theme.moss)
-                    }
 
                     if reviewComplete {
+                        if currentTier == .phraseFrame, let frame = currentPhraseFrame {
+                            SpokenWordRow(irish: frame.targetSentence, meaning: frame.englishMeaning)
+                        } else {
+                            SpokenWordRow(irish: candidate.word.ga, meaning: candidate.word.en)
+                        }
+                        Text("Say it like · \(candidate.word.sound)").font(.subheadline).foregroundStyle(Theme.moss)
+                        SoundLensDisclosure(word: candidate.word)
                         Label {
                             Text(reviewStruggled ? "You’ll see this word again tomorrow." : "That’s right.")
                         } icon: {
@@ -468,34 +482,17 @@ struct AtlasReturnView: View {
                             .frame(minHeight: 44)
                             .buttonStyle(CarvePress())
                     } else {
-                        Text("What does \(candidate.word.ga) mean here?")
-                            .font(.headline)
-                            .foregroundStyle(Theme.ink)
-                        ForEach(reviewOptions(for: candidate), id: \.self) { option in
-                            Button {
-                                if option == candidate.word.en {
-                                    atlas.completeReview(candidate, struggled: reviewStruggled)
-                                    reviewComplete = true
-                                    Haptics.chisel()
-                                } else {
-                                    reviewStruggled = true
-                                    Haptics.error()
-                                }
-                            } label: {
-                                Text(option)
-                                    .font(.body.weight(.semibold))
-                                    .foregroundStyle(Theme.ink)
-                                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                    .padding(.horizontal, 14)
-                                    .background(Theme.bg)
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                        switch currentTier {
+                        case .recognition:
+                            recognitionTierBody(for: candidate)
+                        case .phraseFrame:
+                            if let frame = currentPhraseFrame {
+                                phraseFrameTierBody(for: candidate, frame: frame)
+                            } else {
+                                typedRecallTierBody(for: candidate)
                             }
-                            .buttonStyle(CarvePress())
-                        }
-                        if reviewStruggled {
-                            Label("Listen again and try another meaning.", systemImage: "arrow.counterclockwise")
-                                .font(.subheadline)
-                                .foregroundStyle(Theme.rust)
+                        case .typedRecall:
+                            typedRecallTierBody(for: candidate)
                         }
                     }
                 }
@@ -503,24 +500,243 @@ struct AtlasReturnView: View {
         }
     }
 
+    @ViewBuilder
+    private func recognitionTierBody(for candidate: AtlasReviewCandidate) -> some View {
+        hearWordButton(for: candidate)
+        Text("What does \(candidate.word.ga) mean here?")
+            .font(.headline)
+            .foregroundStyle(Theme.ink)
+        ForEach(currentReviewOptions, id: \.self) { option in
+            Button {
+                if option == candidate.word.en {
+                    atlas.completeReview(candidate, struggled: reviewStruggled)
+                    reviewComplete = true
+                    reviewDiagnostic = nil
+                    Haptics.chisel()
+                } else {
+                    reviewStruggled = true
+                    reviewDiagnostic = "Listen again and try another meaning."
+                    Haptics.error()
+                }
+            } label: {
+                Text(option)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .padding(.horizontal, 14)
+                    .background(Theme.bg)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+            .buttonStyle(CarvePress())
+        }
+        if let diagnostic = reviewDiagnostic {
+            Label(diagnostic, systemImage: "arrow.counterclockwise")
+                .font(.subheadline)
+                .foregroundStyle(Theme.rust)
+        }
+    }
+
+    @ViewBuilder
+    private func phraseFrameTierBody(for candidate: AtlasReviewCandidate, frame: AtlasReviewPhraseFrame) -> some View {
+        Text("Put \(candidate.word.ga) back into its phrase:")
+            .font(.headline)
+            .foregroundStyle(Theme.ink)
+        Text(frame.englishMeaning)
+            .font(.subheadline)
+            .foregroundStyle(Theme.inkSoft)
+
+        FlowLayout(spacing: 8) {
+            ForEach(Array(chosenFrameIndices.enumerated()), id: \.offset) { pos, idx in
+                Button {
+                    placedFrameIndices.remove(idx)
+                    chosenFrameIndices.remove(at: pos)
+                } label: {
+                    Text(shuffledFrameTokens[idx])
+                        .font(.system(.body, design: .serif, weight: .semibold))
+                        .foregroundStyle(Theme.ink)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .background(Theme.bg)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Theme.moss, lineWidth: 1.5)
+                        }
+                }
+                .buttonStyle(CarvePress())
+                .accessibilityLabel(shuffledFrameTokens[idx])
+                .accessibilityHint("In your phrase. Double-tap to remove.")
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+        .padding(10)
+        .background(Theme.sunk)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+
+        FlowLayout(spacing: 8) {
+            ForEach(Array(shuffledFrameTokens.enumerated()), id: \.offset) { idx, token in
+                if !placedFrameIndices.contains(idx) {
+                    Button {
+                        placedFrameIndices.insert(idx)
+                        chosenFrameIndices.append(idx)
+                    } label: {
+                        Text(token)
+                            .font(.system(.body, design: .serif))
+                            .foregroundStyle(Theme.ink)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 44)
+                            .background(Theme.bg)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Theme.line, lineWidth: 1)
+                            }
+                    }
+                    .buttonStyle(CarvePress())
+                    .accessibilityIdentifier("ar-ais-token-\(token)")
+                }
+            }
+        }
+
+        if let diagnostic = reviewDiagnostic {
+            Label(diagnostic, systemImage: "arrow.counterclockwise")
+                .font(.subheadline)
+                .foregroundStyle(Theme.rust)
+        }
+        if reviewStruggled {
+            hearWordButton(for: candidate)
+        }
+
+        PrimaryButton(
+            title: "Check the phrase",
+            fullWidth: true,
+            enabled: chosenFrameIndices.count == shuffledFrameTokens.count,
+            accessibilityIdentifier: "ar-ais-check-phrase"
+        ) {
+            let assembled = chosenFrameIndices.map { shuffledFrameTokens[$0] }.joined(separator: " ")
+            let result = IrishTextGrader.grade(
+                input: assembled,
+                target: frame.targetSentence,
+                fallbackRecovery: "Start with the opening word and place \(candidate.word.ga) in the line."
+            )
+            if result.isCorrect {
+                atlas.completeReview(candidate, struggled: reviewStruggled)
+                reviewComplete = true
+                reviewDiagnostic = nil
+                Haptics.chisel()
+            } else {
+                reviewStruggled = true
+                reviewDiagnostic = result.diagnostic
+                Haptics.error()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func typedRecallTierBody(for candidate: AtlasReviewCandidate) -> some View {
+        Text("Write the Irish for “\(candidate.word.en)”:")
+            .font(.headline)
+            .foregroundStyle(Theme.ink)
+        TextField("Type in Irish", text: $typedRecallInput)
+            .font(.system(.title3, design: .serif))
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .padding(13)
+            .frame(minHeight: 48)
+            .background(Theme.bg)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .accessibilityLabel("Irish recall answer")
+            .accessibilityIdentifier("ar-ais-recall-field")
+        FadaKeyRow(text: $typedRecallInput, disabled: false)
+
+        if let diagnostic = reviewDiagnostic {
+            Label(diagnostic, systemImage: "arrow.counterclockwise")
+                .font(.subheadline)
+                .foregroundStyle(Theme.rust)
+        }
+        if reviewStruggled {
+            hearWordButton(for: candidate)
+        }
+
+        PrimaryButton(
+            title: "Check the word",
+            fullWidth: true,
+            enabled: !typedRecallInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            accessibilityIdentifier: "ar-ais-check-recall"
+        ) {
+            let result = IrishTextGrader.grade(
+                input: typedRecallInput,
+                target: candidate.word.ga,
+                fallbackRecovery: "Listen once and try writing the word again, including any fada."
+            )
+            if result.isCorrect {
+                atlas.completeReview(candidate, struggled: reviewStruggled)
+                reviewComplete = true
+                reviewDiagnostic = nil
+                Haptics.chisel()
+            } else {
+                reviewStruggled = true
+                reviewDiagnostic = result.diagnostic
+                Haptics.error()
+            }
+        }
+    }
+
+    private func hearWordButton(for candidate: AtlasReviewCandidate) -> some View {
+        Button {
+            speech.speak(candidate.word.ga)
+        } label: {
+            Label {
+                Text("Hear the word")
+            } icon: {
+                TurasGlyph(mark: .listen, playing: speech.isSpeaking(candidate.word.ga))
+            }
+            .frame(minHeight: 44)
+        }
+        .buttonStyle(CarvePress())
+        .disabled(!speech.canSpeak(candidate.word.ga))
+        .foregroundStyle(Theme.moss)
+    }
+
     private func chooseReview(excluding excludedID: String? = nil) {
         let due = atlas.dueReviewCandidates().first { $0.id != excludedID }
         reviewCandidate = due
         reviewComplete = false
         reviewStruggled = false
+        reviewDiagnostic = nil
+        typedRecallInput = ""
+        placedFrameIndices = []
+        chosenFrameIndices = []
+        if let due {
+            currentPhraseFrame = atlas.reviewPhraseFrame(for: due)
+            currentTier = atlas.reviewTier(for: due)
+            currentReviewOptions = freshReviewOptions(for: due)
+            if let frame = currentPhraseFrame {
+                var shuffled = frame.tokens.shuffled()
+                if shuffled == frame.tokens, frame.tokens.count > 1 {
+                    shuffled.swapAt(0, 1)
+                }
+                shuffledFrameTokens = shuffled
+            } else {
+                shuffledFrameTokens = []
+            }
+        } else {
+            currentPhraseFrame = nil
+            currentReviewOptions = []
+            shuffledFrameTokens = []
+        }
     }
 
-    private func reviewOptions(for candidate: AtlasReviewCandidate) -> [String] {
-        let distractors = atlas.reviewCandidates()
+    private func freshReviewOptions(for candidate: AtlasReviewCandidate) -> [String] {
+        var pool = atlas.reviewCandidates()
             .map(\.word.en)
             .filter { $0 != candidate.word.en }
-        let uniqueDistractors = uniqueStrings(distractors)
-        let seed = candidate.id.utf8.reduce(0) { ($0 &* 31 &+ Int($1)) & 0x7fffffff }
-        let chosen = uniqueDistractors.isEmpty ? ["another meaning"] : uniqueStrings([
-            uniqueDistractors[seed % uniqueDistractors.count],
-            uniqueDistractors[(seed / 7 + 1) % uniqueDistractors.count],
-        ])
-        return ([candidate.word.en] + chosen).sorted()
+        if let packWords = CountyStoryPackCatalog.pack(id: candidate.storyID)?.targetWords {
+            pool += packWords.map(\.en).filter { $0 != candidate.word.en }
+        }
+        let chosen = Array(uniqueStrings(pool).shuffled().prefix(2))
+        let distractors = chosen.isEmpty ? ["another meaning"] : chosen
+        return ([candidate.word.en] + distractors).shuffled()
     }
 
     private func uniqueStrings(_ values: [String]) -> [String] {
