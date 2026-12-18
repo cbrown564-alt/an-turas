@@ -458,6 +458,39 @@ final class AtlasFlowUITests: XCTestCase {
         }
     }
 
+    func testSwitchStoryPreservesBothReadingPositions() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--county-pack", "offaly.cross-of-the-scriptures",
+                               "--mode", "learning", "--page", "offaly.inscription.read-limit",
+                               "--fresh-county-pack", "--transient-test-state", "--appearance", "dark"]
+        app.launch()
+        let offaly = app.staticTexts["Choose the honest inscription claim"]
+        XCTAssertTrue(offaly.waitForExistence(timeout: 6))
+        tapButton("Chapter menu", in: app)
+        tapButton("Switch story", in: app)
+        keepScreenshot(named: "Other stories", from: app)
+        tapButton("switch-dublin.sihtric-penny", in: app)
+        XCTAssertTrue(app.staticTexts["How did a Dublin penny reach Glendalough?"].waitForExistence(timeout: 6))
+        tapButton("Choose a mode", in: app)
+        let story = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Story mode'")).firstMatch
+        XCTAssertTrue(story.waitForExistence(timeout: 5))
+        story.tap()
+        tapButton("Chapter menu", in: app)
+        tapButton("Switch story", in: app)
+        keepScreenshot(named: "Resume Offaly", from: app)
+        tapButton("switch-offaly.cross-of-the-scriptures", in: app)
+        XCTAssertTrue(offaly.waitForExistence(timeout: 6))
+        tapButton("Chapter menu", in: app)
+        tapButton("Return to the island", in: app)
+        tapButton("An Scéal", in: app)
+        XCTAssertTrue(offaly.waitForExistence(timeout: 5))
+        keepScreenshot(named: "Story choices", from: app)
+        tapButton("switch-dublin.sihtric-penny", in: app)
+        XCTAssertTrue(app.buttons["Chapter menu"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Enter the port"].exists)
+    }
+
     func testResumeOffalyFromStoryTab() {
         let app = XCUIApplication()
         app.launchArguments = ["--county-pack", "offaly.cross-of-the-scriptures",

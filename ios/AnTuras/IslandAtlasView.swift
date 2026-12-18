@@ -83,15 +83,6 @@ struct IslandAtlasView: View {
                     .accessibilitySortPriority(stacked ? -1 : 0)
                     .padding(.horizontal, -16)
 
-                if filter != .all {
-                    Button { filter = .all } label: {
-                        Label("Show all stories", systemImage: "xmark.circle")
-                            .font(.headline)
-                            .foregroundStyle(Theme.moss)
-                            .frame(minHeight: 44)
-                    }
-                }
-
                 if stacked {
                     ForEach(stories) { story in
                         EditorialRule()
@@ -132,6 +123,20 @@ struct IslandAtlasView: View {
     }
 
     private var filters: some View {
+        HStack(spacing: 4) {
+            filterMenu
+            if filter != .all {
+                Button { filter = .all } label: {
+                    Image(systemName: "xmark.circle")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Show all stories")
+            }
+        }
+    }
+
+    private var filterMenu: some View {
         Menu {
             Picker("Stories", selection: $filter) {
                 Text(AtlasFilter.all.rawValue).tag(AtlasFilter.all)
@@ -449,6 +454,56 @@ private struct CountyListSheet: View {
 
 // MARK: - Story tab and unresearched county state
 
+struct StoryChoices: View {
+    @EnvironmentObject private var atlas: AtlasPrototypeModel
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let excluding: String
+    let onSelect: (String) -> Void
+
+    var body: some View {
+        ForEach(CountyStoryPackCatalog.packs.filter { $0.id != excluding }) { pack in
+            let mode = atlas.mode(for: pack.id)
+            let page = mode.flatMap { atlas.resumePageID(for: pack, mode: $0) }
+                .flatMap { pack.page(id: $0) }
+            Button { onSelect(pack.id) } label: {
+                HStack(spacing: 14) {
+                    if !typeSize.isAccessibilitySize {
+                        Image(pack.introduction?.image ?? "grainne-crossing")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 68, height: 68)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .accessibilityHidden(true)
+                    }
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(pack.presentation.countyEn)
+                            .font(.headline)
+                            .foregroundStyle(Theme.ink)
+                        Text(page?.title ?? pack.introduction?.question ?? pack.presentation.question)
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.inkSoft)
+                        if let mode {
+                            Text(mode == .story ? "Continue reading" : "Continue learning")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Theme.moss)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").foregroundStyle(Theme.inkSoft)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 8)
+                .frame(minHeight: 44)
+                .multilineTextAlignment(.leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(CarvePress())
+            .accessibilityIdentifier("switch-\(pack.id)")
+        }
+    }
+}
+
 struct CurrentStoryView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     let onOpenMayoStory: () -> Void
@@ -472,6 +527,20 @@ struct CurrentStoryView: View {
                     launchCurrent(nextStory)
                 } else {
                     completedRoad
+                }
+                if !atlas.progress.storyCompleted || nextStory != nil || atlas.savedStory != nil {
+                    EditorialRule()
+                    Text("Other stories").font(.tideSection).foregroundStyle(Theme.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    StoryChoices(excluding: atlas.savedStory?.id ?? nextStory?.id ?? RockfleetMemory.packID) { id in
+                        if id == RockfleetMemory.packID {
+                            if atlas.mode(for: id) == nil { onOpenMayoDossier() } else { onOpenMayoStory() }
+                        } else if atlas.mode(for: id) == nil {
+                            onOpenCountyDossier(id)
+                        } else {
+                            onOpenCountyStory(id)
+                        }
+                    }
                 }
             }
             .padding(20)
@@ -531,12 +600,15 @@ struct CurrentStoryView: View {
         return VStack(alignment: .leading, spacing: 16) {
             Text(story.countyGa).font(.tideDisplay)
                 .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-            LaunchObjectMark(kind: story.objectKind)
-                .frame(height: 200).frame(maxWidth: .infinity)
-                .accessibilityHidden(true)
-            Text(story.title).font(.tideSection)
-            Text(finished ? "Chapter complete" : page?.title ?? story.question)
-                .foregroundStyle(Theme.inkSoft)
+            if let opening = story.pack.introduction {
+                Image(opening.image)
+                    .resizable().scaledToFit()
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .accessibilityLabel("Illustration. \(opening.imageDescription)")
+                Text("Illustration · \(story.clearance.rawValue)").font(.caption).foregroundStyle(Theme.inkSoft)
+            }
+            Text(page?.title ?? story.pack.introduction?.question ?? story.question).font(.tideSection)
+            if finished { Text("Chapter complete").foregroundStyle(Theme.inkSoft) }
             PrimaryButton(title: finished ? "Revisit the chapter" : mode == nil ? "Open the story" :
                             mode == .learning ? "Continue learning" : "Continue reading", fullWidth: true) {
                 if finished, let mode, let first = story.pack.pages(for: mode).first {

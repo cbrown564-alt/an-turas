@@ -256,7 +256,8 @@ struct AtlasPrototypeView: View {
                 CountyStoryExperienceView(
                     pack: pack,
                     onOpenEvidence: { showEvidence(for: pack, page: $0) },
-                    onExit: returnToIsland
+                    onExit: returnToIsland,
+                    onSwitchStory: switchStory
                 )
             }
         case .fixture(let id):
@@ -324,6 +325,16 @@ struct AtlasPrototypeView: View {
             onBegin: { path.append(.countyPack(story.id)) },
             onEvidence: { path.append(.launchEvidence(story.id)) }
         )
+    }
+
+    private func switchStory(to id: String) {
+        atlas.progress.hasOpenedAtlas = true
+        // Replace the old stack so Back cannot walk through unrelated stories.
+        if atlas.mode(for: id) != nil {
+            path = [.countyPack(id)]
+        } else {
+            path = [id == RockfleetMemory.packID ? .mayoDossier : .launchCountyDossier(id)]
+        }
     }
 
     private func returnToIsland() {

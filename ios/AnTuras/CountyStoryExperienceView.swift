@@ -7,6 +7,8 @@ struct CountyStoryExperienceView: View {
     let pack: CountyStoryPack
     let onOpenEvidence: (CountyStoryPage?) -> Void
     let onExit: () -> Void
+    var onSwitchStory: ((String) -> Void)?
+    @State private var nextStoryID: String?
 
     @State private var keyboardOwnsCheck = false
     @State private var showingChapterMenu = false
@@ -73,8 +75,16 @@ struct CountyStoryExperienceView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingChapterMenu) {
-            CountyChapterMenuView(pack: pack, visiblePages: visiblePages(for:)) { selectedMode in
+        .sheet(isPresented: $showingChapterMenu, onDismiss: {
+            if let id = nextStoryID {
+                nextStoryID = nil
+                onSwitchStory?(id)
+            }
+        }) {
+            CountyChapterMenuView(pack: pack, visiblePages: visiblePages(for:), onSwitchStory: onSwitchStory == nil ? nil : { id in
+                nextStoryID = id
+                showingChapterMenu = false
+            }) { selectedMode in
                 _ = atlas.switchMode(in: pack, to: selectedMode)
                 finishedMode = nil
                 showingChapterMenu = false
@@ -87,7 +97,9 @@ struct CountyStoryExperienceView: View {
             }
             .environmentObject(atlas)
         }
-        .onAppear {
+        .onChange(of: mode, initial: true) { _, chosen in
+            // Browsing the mode chooser must leave the last reading position intact.
+            guard chosen != nil else { return }
             atlas.progress.activeCountyStoryID = pack.id
             atlas.progress.storyInProgress = true
         }
@@ -819,6 +831,7 @@ private struct CountyChapterMenuView: View {
     @Environment(\.dismiss) private var dismiss
     let pack: CountyStoryPack
     let visiblePages: (CountyStoryMode) -> [CountyStoryPage]
+    let onSwitchStory: ((String) -> Void)?
     let onSelectMode: (CountyStoryMode) -> Void
     let onSelectPage: (String) -> Void
     let onReturnToIsland: () -> Void
@@ -845,6 +858,23 @@ private struct CountyChapterMenuView: View {
                     }
                 } header: {
                     Text("Mode").foregroundStyle(Theme.inkSoft)
+                }
+
+                if let onSwitchStory {
+                    Section {
+                        NavigationLink {
+                            List {
+                                StoryChoices(excluding: pack.id, onSelect: onSwitchStory)
+                            }
+                            .navigationTitle("Other stories")
+                            .navigationBarTitleDisplayMode(.inline)
+                        } label: {
+                            Label("Switch story", systemImage: "books.vertical")
+                                .frame(minHeight: 44)
+                        }
+                    } footer: {
+                        Text("Your place in each story is saved.")
+                    }
                 }
 
                 let visibleIDs = Set(visiblePages(mode).map(\.id))
