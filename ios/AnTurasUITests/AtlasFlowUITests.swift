@@ -541,6 +541,16 @@ final class AtlasFlowUITests: XCTestCase {
                           question: "How did a Dublin penny reach Glendalough?", appearance: "light")
     }
 
+    func testOffalyCrossIntroduction() {
+        checkIntroduction("offaly.cross-of-the-scriptures", word: "cros · cross",
+                          question: "Why was a prayer carved into this cross?", appearance: "dark")
+    }
+
+    func testMeathCastleIntroduction() {
+        checkIntroduction("meath.trim-de-lacy", word: "caisleán · castle",
+                          question: "What was here before Trim Castle?", appearance: "light")
+    }
+
     private func checkIntroduction(_ id: String, word: String, question: String, appearance: String) {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -549,6 +559,7 @@ final class AtlasFlowUITests: XCTestCase {
         let heading = app.staticTexts[question]
         XCTAssertTrue(heading.waitForExistence(timeout: 6))
         XCTAssertTrue(app.staticTexts[word].isHittable)
+        XCTAssertTrue(app.images.matching(NSPredicate(format: "label BEGINSWITH 'Illustration.'")).firstMatch.exists)
         XCTAssertTrue(heading.isHittable)
         keepScreenshot(named: "\(id) introduction", from: app)
         let evidence = app.buttons["Open the evidence record"]
@@ -564,6 +575,8 @@ final class AtlasFlowUITests: XCTestCase {
         begin.tap()
         let story = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Story mode'")).firstMatch
         XCTAssertTrue(story.waitForExistence(timeout: 5))
+        XCTAssertTrue(heading.isHittable)
+        keepScreenshot(named: "\(id) modes", from: app)
         if !story.isHittable { app.swipeUp() }
         story.tap()
         XCTAssertTrue(app.buttons["Chapter menu"].waitForExistence(timeout: 5))

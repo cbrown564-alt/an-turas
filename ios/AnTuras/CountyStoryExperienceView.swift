@@ -548,6 +548,13 @@ private struct CountyModeOpeningView: View {
             VStack(alignment: .leading, spacing: 28) {
                 if isMayoSample {
                     mayoArrival
+                } else if let opening = pack.introduction {
+                    EditorialScreenHeader(
+                        context: pack.presentation.countyGa,
+                        title: opening.question,
+                        detail: nil,
+                        accent: Theme.moss
+                    )
                 } else {
                     EditorialScreenHeader(
                         context: pack.presentation.countyGa,

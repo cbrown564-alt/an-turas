@@ -172,6 +172,53 @@ struct AtlasReviewCandidate: Identifiable {
 
 // MARK: - Shared county dossier
 
+// The illustration introduces a question. The evidence record owns identification,
+// transcription and provenance, including the limits of each interpretation.
+struct CountyIntroduction {
+    let image: String
+    let aspectRatio: CGFloat
+    let imageDescription: String
+    let word: AtlasWord
+    let question: String
+    let invitation: String
+}
+
+extension CountyStoryPack {
+    var introduction: CountyIntroduction? {
+        switch id {
+        case "dublin.sihtric-penny":
+            guard let penny = targetWords.first(where: { $0.ga == "pingin" }) else { return nil }
+            return CountyIntroduction(
+                image: "dublin-coin-relief", aspectRatio: 1.45,
+                imageDescription: "A silver penny in dark soil, with a king’s profile at its centre.",
+                word: penny,
+                question: "How did a Dublin penny reach Glendalough?",
+                invitation: "Sihtric’s penny names a king and his city. Archaeologists found it at the monastery in Glendalough. Who carried it there is still unknown."
+            )
+        case "offaly.cross-of-the-scriptures":
+            guard let cross = targetWords.first(where: { $0.ga == "cros" }) else { return nil }
+            return CountyIntroduction(
+                image: "offaly-cross-carving-relief", aspectRatio: 1.35,
+                imageDescription: "Figures carved in panels on the cross, beside a narrow band of interlacing stonework.",
+                word: cross,
+                question: "Why was a prayer carved into this cross?",
+                invitation: "At Clonmacnoise, a worn inscription asks for prayer. Its surviving letters hint at a bond between a king and an abbot."
+            )
+        case "meath.trim-de-lacy":
+            guard let castle = targetWords.first(where: { $0.ga == "caisleán" }) else { return nil }
+            return CountyIntroduction(
+                image: "meath-trim-curtain-sunset", aspectRatio: 16.0 / 9.0,
+                imageDescription: "The stone walls of Trim Castle reflected in the River Boyne at sunset.",
+                word: castle,
+                question: "What was here before Trim Castle?",
+                invitation: "Look past the walls to the Boyne. Long before the stone towers rose, people crossed the river here at a ford called Áth Troim."
+            )
+        default:
+            return nil
+        }
+    }
+}
+
 struct LaunchCountyDossierView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     let story: LaunchCountyStory
@@ -181,25 +228,8 @@ struct LaunchCountyDossierView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: EditorialLayout.sectionGap) {
-                if story.id == "dublin.sihtric-penny" {
-                    pennyOpening
-                } else {
-                    EditorialScreenHeader(
-                        context: "\(story.countyGa) · \(story.countyEn) · \(story.era)",
-                        title: story.title,
-                        detail: story.anchor,
-                        accent: atlas.isCountyComplete(story.id) ? Theme.atlasGold : Theme.atlasGreen
-                    )
-
-                    objectOpening
-
-                    EditorialSectionHeader(
-                        context: "The question",
-                        title: story.question,
-                        detail: story.opening
-                    )
-                }
-
+                introduction
+                EditorialScreenHeader(context: story.era, title: story.title, detail: story.opening)
                 launchState
 
                 VStack(alignment: .leading, spacing: 12) {
@@ -229,10 +259,6 @@ struct LaunchCountyDossierView: View {
                         .foregroundStyle(Theme.ink)
                     Text(story.tegCanDo).font(.body).foregroundStyle(Theme.inkSoft)
                 }
-
-                if story.id != "dublin.sihtric-penny" {
-                    beginButton
-                }
             }
             .padding(EditorialLayout.pageInset)
             .padding(.bottom, 34)
@@ -252,37 +278,44 @@ struct LaunchCountyDossierView: View {
         )
     }
 
-    private var pennyOpening: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Color.clear
-                .aspectRatio(1.45, contentMode: .fit)
-                .overlay {
-                    Image("dublin-coin-relief")
-                        .resizable()
-                        .scaledToFill()
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Illustration of a silver penny in dark soil, with a king’s profile at its centre.")
+    private var introduction: some View {
+        let opening = story.pack.introduction
+        return VStack(alignment: .leading, spacing: 14) {
+            if let opening {
+                Color.clear
+                    .aspectRatio(opening.aspectRatio, contentMode: .fit)
+                    .overlay {
+                        Image(opening.image)
+                            .resizable()
+                            .scaledToFill()
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityAddTraits(.isImage)
+                    .accessibilityLabel("Illustration. \(opening.imageDescription)")
 
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    objectName.fixedSize()
-                    Spacer()
-                    illustrationCredit.fixedSize()
+                let name = Text("\(opening.word.ga) · \(opening.word.en)")
+                    .font(.system(.title3, design: .serif, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        name.fixedSize()
+                        Spacer()
+                        illustrationCredit.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        name
+                        illustrationCredit
+                    }
                 }
-                VStack(alignment: .leading, spacing: 4) {
-                    objectName
-                    illustrationCredit
-                }
+                EditorialRule()
             }
-            EditorialRule()
             EditorialContextLabel(text: story.countyGa, color: Theme.moss)
-            Text("How did a Dublin penny reach Glendalough?")
+            Text(opening?.question ?? story.question)
                 .font(.system(.largeTitle, design: .serif, weight: .semibold))
                 .foregroundStyle(Theme.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("Sihtric’s silver penny bears the name of a king and his city. We know where it was found. Who carried it there remains a mystery.")
+            Text(opening?.invitation ?? story.anchor)
                 .font(.body)
                 .foregroundStyle(Theme.inkSoft)
             beginButton
@@ -296,47 +329,13 @@ struct LaunchCountyDossierView: View {
             .buttonStyle(CarvePress())
             .accessibilityHint("Opens provenance, certainty and release status")
             EditorialRule()
-            EditorialScreenHeader(context: story.era, title: story.title, detail: story.opening)
         }
-    }
-
-    private var objectName: some View {
-        Text("pingin · penny")
-            .font(.system(.title3, design: .serif, weight: .semibold))
-            .foregroundStyle(Theme.ink)
     }
 
     private var illustrationCredit: some View {
         Text("Illustration · \(story.clearance.rawValue)")
             .font(.caption)
             .foregroundStyle(Theme.inkSoft)
-    }
-
-    private var objectOpening: some View {
-        Button(action: onEvidence) {
-            HStack(spacing: 20) {
-                LaunchObjectMark(kind: story.objectKind)
-                    .frame(width: 116, height: 116)
-                VStack(alignment: .leading, spacing: 7) {
-                    Text(story.sourceTitle)
-                        .font(.system(.title3, design: .serif, weight: .semibold))
-                        .foregroundStyle(Theme.ink)
-                    Text(story.sourceDetail)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.inkSoft)
-                    Label("Open the evidence record", systemImage: "doc.text.magnifyingglass")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.moss)
-                        .frame(minHeight: 44)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(CarvePress())
-        .accessibilityLabel("Open the evidence record")
-        .accessibilityHint("Opens provenance, certainty and release status")
     }
 
     private var launchState: some View {
