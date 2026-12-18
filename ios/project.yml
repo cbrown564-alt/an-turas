@@ -57,6 +57,8 @@ targets:
     settings:
       base:
         SWIFT_VERSION: "5.9"
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: QCVP3CNMP6
         CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]: "NO"
   AnTurasUITests:
     type: bundle.ui-testing
@@ -68,4 +70,6 @@ targets:
     settings:
       base:
         SWIFT_VERSION: "5.9"
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: QCVP3CNMP6
         CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]: "NO"
