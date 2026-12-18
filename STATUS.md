@@ -9,6 +9,23 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Phase 13 · Collection and Return — 2026-12-18
+
+An Cnuasach keeps the words encountered at Rockfleet, including farraige,
+and the questions and replies from the learner’s own conversation. Ar Ais
+uses the coast, Gráinne’s name and practised sentences for recall. It can
+start with a word the learner struggled with and resumes after the last
+answer revealed. This preview leaves county awards and scheduled reviews
+unchanged.
+
+On iPhone 17e with Reduce Motion enabled, the isolated build of 3dcdcf3
+passed 174 unit tests and the full light Learning and dark Story journeys.
+The opening-only return check passed separately. The working copy also
+passed the largest-text partial memory, word-covering and sentence replay
+checks. Xcode warned about audio activation on the main thread and an
+invalid frame when the typing keyboard opened. Spoken VoiceOver, physical
+audio and retention over time still need checking.
+
 ### Phase 12 · Gráinne’s family and the royal response — 2026-12-18
 
 Rockfleet retains ten Story pages. The family diagram distinguishes the two
