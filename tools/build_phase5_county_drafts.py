@@ -13,6 +13,8 @@ import json
 import unicodedata
 from pathlib import Path
 
+import phase5_historical_depth as depth
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -129,6 +131,125 @@ def pair(pair_id: str, left: str, right: str) -> dict:
     return {"id": pair_id, "left": left, "right": right}
 
 
+_FADA_TABLE = str.maketrans("áéíóúÁÉÍÓÚ", "aeiouaeiou")
+
+
+def _fold_check(text: str) -> str:
+    return unicodedata.normalize("NFC", text or "").translate(_FADA_TABLE).lower().strip()
+
+
+def _capability_for_exercise(family: str, authored_use: str | None) -> str:
+    if family == "recordCompare":
+        return "spokenForComparison"
+    if family == "grammarDiscovery":
+        return "interpreted"
+    if family == "fillGap" or authored_use == "delayedRecall":
+        return "recalled"
+    if family in ("listenChoose", "matching", "readRespond"):
+        return "recognised"
+    return "produced"
+
+
+def _completion_evidence_for_exercise(family: str, authored_use: str | None) -> str:
+    if family == "recordCompare":
+        return "completedRecordCompare"
+    if family == "conversation":
+        return "validDialogueTurn"
+    if family == "matching":
+        return "reconstructedResponse"
+    if authored_use == "ordering":
+        return "orderedSequence"
+    if family in ("listenChoose", "fillGap", "readRespond", "grammarDiscovery"):
+        return "correctSelection"
+    return "correctConstruction"
+
+
+def _required_response_prompt(family: str, authored_use: str | None) -> str:
+    if family == "recordCompare":
+        return "Compare your voice with the model or continue after listening again."
+    if family == "matching":
+        return "Match each remaining pair to complete the board."
+    if family == "conversation":
+        return "Choose the fitting Irish reply for this prompt."
+    if authored_use == "ordering":
+        return "Put the sequence steps in causal order and check again."
+    if family == "sentenceConstruction":
+        return "Rebuild the complete line in order and check again."
+    if family == "freeTyping":
+        return "Type the complete Irish sentence and check again."
+    return "Review the diagnostic note and choose the supported answer."
+
+
+def _build_authored_contract(
+    *,
+    family: str,
+    authored_use: str | None,
+    objective: str,
+    answer: str,
+    feedback: str,
+    hint: str,
+    recovery: str,
+    lexeme_ids: list[str],
+    options: list[dict],
+    pairs: list[dict],
+) -> dict:
+    capability = _capability_for_exercise(family, authored_use)
+    targets = [{"id": lid, "capability": capability} for lid in lexeme_ids]
+    misconceptions: list[dict] = []
+
+    for opt in options:
+        if opt.get("isCorrect"):
+            opt["misconceptionID"] = None
+            continue
+        mid = f"misconception-{opt['id']}"
+        opt["misconceptionID"] = mid
+        misconceptions.append(
+            {
+                "id": mid,
+                "rationale": opt["rationale"],
+                "feedback": opt["rationale"],
+            }
+        )
+
+    if not misconceptions:
+        if family == "matching" and pairs:
+            first = pairs[0]
+            misconceptions.append(
+                {
+                    "id": f"mismatch-{first['id']}",
+                    "rationale": f"Confuses {first['left']} with another meaning on the board.",
+                    "feedback": recovery,
+                    "trigger": first["id"],
+                }
+            )
+        else:
+            misconceptions.append(
+                {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": recovery,
+                }
+            )
+
+    safe_hint = hint
+    folded_ans = _fold_check(answer)
+    if folded_ans and folded_ans in _fold_check(safe_hint):
+        safe_hint = "Re-read the context clue above and check each word's role in the line."
+
+    return {
+        "objective": objective,
+        "targets": targets,
+        "misconceptions": misconceptions,
+        "successFeedback": feedback,
+        "hint": safe_hint,
+        "recovery": {
+            "guidance": recovery,
+            "requiredResponse": _required_response_prompt(family, authored_use),
+        },
+        "completionEvidence": _completion_evidence_for_exercise(family, authored_use),
+    }
+
+
 def exercise(
     page_id: str,
     title: str,
@@ -171,6 +292,21 @@ def exercise(
         and audio_text is None
         else lexemes
     )
+    resolved_options = [dict(opt) for opt in (options or [])]
+    resolved_pairs = [dict(p) for p in (pairs or [])]
+    resolved_lexeme_ids = [lexeme_id(word) for word in effective_lexemes]
+    learning_contract = _build_authored_contract(
+        family=family,
+        authored_use=authored_use,
+        objective=objective,
+        answer=answer,
+        feedback=feedback,
+        hint=hint,
+        recovery=recovery,
+        lexeme_ids=resolved_lexeme_ids,
+        options=resolved_options,
+        pairs=resolved_pairs,
+    )
     return {
         "id": page_id,
         "legacyBeatIndex": None,
@@ -190,19 +326,20 @@ def exercise(
             "objective": objective,
             "prompt": prompt,
             "answer": answer,
-            "options": options or [],
+            "options": resolved_options,
             "tokens": tokens or [],
-            "pairs": pairs or [],
+            "pairs": resolved_pairs,
             "sentenceTemplate": sentence_template,
             "translation": translation,
             "audioText": audio_text,
             "modelText": model_text,
             "feedback": feedback,
-            "hint": hint,
+            "hint": learning_contract["hint"],
             "recovery": recovery,
-            "lexemeIDs": [lexeme_id(word) for word in effective_lexemes],
+            "lexemeIDs": resolved_lexeme_ids,
             "operatesOnSentence": operates_on_sentence,
             "recognitionMultipleChoice": recognition_multiple_choice,
+            "learningContract": learning_contract,
         },
         "presentation": None,
         "advanceLabel": None,
@@ -225,16 +362,54 @@ def lifecycle(
 
 
 def assemble(spec: dict) -> dict:
+    brief_path = depth.BRIEF_PATHS[spec["id"]]
     pages = [
         page
         for chapter in spec["chapters"]
         for page in chapter["pages"]
     ]
     for page in pages:
+        if page["kind"] == "narrative":
+            enrichment = depth.PAGE_ENRICHMENTS.get(page["id"])
+            if enrichment:
+                extra_body, new_detail = enrichment
+                if extra_body and extra_body not in page["body"]:
+                    page["body"] = f"{page['body']} {extra_body}"
+                if new_detail:
+                    page["detail"] = new_detail
+            # Derive realistic reading + word/evidence inspection timing from actual prose length
+            prose_words = len(
+                " ".join(
+                    part
+                    for part in (
+                        page.get("title") or "",
+                        page.get("context") or "",
+                        page.get("body") or "",
+                        page.get("detail") or "",
+                    )
+                ).split()
+            )
+            word_audio_bonus = 8 * len(page.get("introducedLexemeIDs") or [])
+            visual_bonus = 10 if page.get("visualResourceID") else 0
+            page["estimatedSeconds"] = max(
+                62,
+                round((prose_words / 130.0) * 60) + 22 + word_audio_bonus + visual_bonus,
+            )
         member_ids = PHRASE_FAMILY_MEMBER_BINDINGS.get(page["id"])
         if member_ids and page["exercise"]:
             page["exercise"]["phraseFamilyMemberIDs"] = list(member_ids)
-    resources = list(spec["resources"])
+
+    resources: list[dict] = []
+    for raw_res in spec["resources"]:
+        res = dict(raw_res)
+        if res["kind"] in ("evidence", "source"):
+            rec = depth.EVIDENCE_RECORDS.get(res["id"])
+            if rec is None:
+                raise KeyError(f"Missing evidenceRecord in phase5_historical_depth for {res['id']}")
+            res["evidenceRecord"] = rec
+            res["d36BriefPath"] = brief_path
+        resources.append(res)
+
     resources.extend(
         {
             "id": audio_word_id(word["ga"]),
@@ -279,17 +454,25 @@ def assemble(spec: dict) -> dict:
         "schemaVersion": 2,
         "pack": {
             "id": spec["id"],
-            "revision": 2,
+            "revision": 3,
             "scope": "completeCounty",
             "title": spec["title"],
             "presentation": spec["presentation"],
             "targetWords": spec["targetWords"],
             "resources": resources,
-            "reviewGates": spec["reviewGates"],
+            "reviewGates": [
+                {
+                    **gate,
+                    "detail": gate.get("detail")
+                    or f"Requires qualified specialist review and D24 disposition before {spec['id']} leaves review-draft status.",
+                }
+                for gate in spec["reviewGates"]
+            ],
             "chapters": spec["chapters"],
             "completion": completion,
             "lifecycle": spec["lifecycle"],
             "enforceLearningQuality": True,
+            "enforceHistoricalEvidence": True,
         },
     }
 
@@ -714,12 +897,12 @@ def offaly_spec() -> dict:
         ),
         exercise(
             f"{c2}.retrieve-crossing",
-            "Bring the crossing back",
-            "Tá baile anseo, idir abhainn agus bóthar",
-            "Retrieve the place logic after learning about the settlement.",
+            "Bring the settlement and monastery back",
+            "Tá baile agus mainistir anseo; tá obair agus foghlaim ann gach lá",
+            "Retrieve the inhabited settlement and monastery together in one complete line.",
             family="freeTyping", authored_use="delayedRecall",
-            objective="Reuse the route and place words in a complete line.",
-            prompt="Type: A settlement is here, between river and road.",
+            objective="Reuse settlement, monastery, work, learning and day in a complete line.",
+            prompt="Type: A settlement and monastery are here; work and learning happen there every day.",
             answer="Tá baile agus mainistir anseo; tá obair agus foghlaim ann gach lá.",
             lexemes=("baile", "mainistir", "anseo", "obair", "foghlaim", "lá"),
             feedback="The complete sentence retrieves the inhabited and ecclesiastical place together.",
@@ -789,7 +972,7 @@ def offaly_spec() -> dict:
             feedback="The line joins patron, making, monumental scale and close detail.",
             hint="Keep rí long and clear; beaga closes the line.",
             recovery="If recording is unavailable, listen once more and continue with the model line.",
-            translation="Make a big cross for the king and look at the small details.",
+            translation="Make a big cross for the king with small details.",
             audio_text="Déan cros mhór don rí le sonraí beaga.",
             model_text="Déan cros mhór don rí le sonraí beaga.",
         ),
@@ -1007,16 +1190,16 @@ def offaly_spec() -> dict:
         exercise(
             f"{c4}.type-attention",
             "Type the viewing instruction",
-            "Seas anseo agus féach",
-            "Use both attention verbs in one short line.",
+            "Seas anseo agus féach ar an gcros chloiche",
+            "Use both attention verbs with the stone cross in one complete instruction.",
             family="freeTyping",
-            objective="Produce a complete instruction using seas, anseo and féach.",
-            prompt="Type: Stand here and look.",
+            objective="Produce a complete instruction using seas, anseo, féach, cros and cloch.",
+            prompt="Type: Stand here and look at the stone cross.",
             answer="Seas anseo agus féach ar an gcros chloiche.",
             lexemes=("seas", "anseo", "féach", "cros", "cloch"),
             feedback="Position, attention, object and material now sit in one instruction.",
             hint="Begin with Seas anseo; ar an gcros chloiche completes the line.",
-            recovery="Check that anseo comes before agus féach.",
+            recovery="Check that anseo comes before agus féach ar an gcros chloiche.",
             translation="Stand here and look at the stone cross.",
             model_text="Seas anseo agus féach ar an gcros chloiche.",
         ),
@@ -1271,18 +1454,18 @@ def offaly_spec() -> dict:
         exercise(
             f"{c5}.type-prayer",
             "Carry the request in Irish",
-            "Guí ar son Flann · Pray for Flann",
-            "Type the short line the inscription's conventional reading makes meaningful.",
+            "Léigh anois agus guí ar son Fhlainn · Read now and pray for Flann",
+            "Type the complete reading-and-prayer line the plinth inscription invites.",
             family="freeTyping",
-            objective="Produce guí in a phrase linked to the named king.",
-            prompt="Type: Pray for Flann.",
-            answer="Léigh anois agus guí ar son Flann.",
+            objective="Produce léigh, anois and guí in a phrase linked to the named king.",
+            prompt="Type: Read now and pray for Flann.",
+            answer="Léigh anois agus guí ar son Fhlainn.",
             lexemes=("léigh", "anois", "guí", "rí"),
             feedback="The line carries reading, present time and prayer for the named king.",
-            hint="Begin Léigh anois; guí carries a fada.",
-            recovery="Keep ar son Flann together at the end.",
+            hint="Begin Léigh anois; guí carries a fada and ar son lenites Flann to Fhlainn.",
+            recovery="Keep ar son Fhlainn together at the end.",
             translation="Read now and pray for Flann.",
-            model_text="Léigh anois agus guí ar son Flann.",
+            model_text="Léigh anois agus guí ar son Fhlainn.",
         ),
     ]
 
@@ -2533,7 +2716,7 @@ def dublin_spec() -> dict:
         narrative(
             f"{c6}.opening",
             "A Dublin penny surfaces at Glendalough",
-            "Sevenchurches or Camaderry · excavated 2016",
+            "Glendalough monastic complex · UCD excavation, 2016",
             "The National Museum's named penny was found at Glendalough. It tháinig from a Dublin minting world and chuaigh beyond the city before entering the archaeological record. Téigh and tar return as evidence verbs: go from issue to findspot, then come back to the claims on the coin.",
             "A documented find gives the object a later location without supplying every step of its journey.",
             visibility="both",
@@ -2590,7 +2773,7 @@ def dublin_spec() -> dict:
             recovery="The other lines reverse the directions or use present-tense movement.",
             options=[
                 option("past", "Tháinig an phingin ó Bhaile Átha Cliath agus chuaigh sí go Gleann Dá Loch.", True, "This keeps both past directions."),
-                option("reverse", "Chuaigh an phingin ó Gleann Dá Loch agus tháinig sí go Baile Átha Cliath.", False, "This reverses the documented mint and find places."),
+                option("reverse", "Chuaigh an phingin ó Ghleann Dá Loch agus tháinig sí go Baile Átha Cliath.", False, "This reverses the documented mint and find places."),
                 option("present", "Tháinig an phingin ó Bhaile Átha Cliath agus chuaigh sí go dtí an margadh.", False, "The journey starts in Dublin but ends at the market in this line."),
             ],
             translation="The penny came from Dublin and went to Glendalough.",
@@ -2709,7 +2892,7 @@ def dublin_spec() -> dict:
         {"id": c2, "title": "Rí Ainmnithe · A named king", "place": "Dublin · Sihtric's rule", "pages": c2_pages},
         {"id": c3, "title": "Cén Fáth Mionta? · Why a mint?", "place": "Dublin market · exchange and authority", "pages": c3_pages},
         {"id": c4, "title": "An Chéad Phingin · The first penny", "place": "Dublin mint · c. 995–997", "pages": c4_pages},
-        {"id": c5, "title": "Léigh an Finscéal · Read the legend", "place": "Silver penny · obverse and reverse", "pages": c5_pages},
+        {"id": c5, "title": "Léigh an Inscríbhinn · Read the inscription", "place": "Silver penny · obverse and reverse", "pages": c5_pages},
         {"id": c6, "title": "Turas na Pingine · The penny travels", "place": "Dublin to Glendalough · route unknown", "pages": c6_pages},
     ]
 
@@ -2879,7 +3062,7 @@ def meath_spec() -> dict:
             "The county opens with existing place and authority before the new documentary claim arrives.",
             visibility="both",
             introduced=("talamh", "sean", "baile", "ainm"),
-            resources=("evidence.meath.m07", "source.meath.source-brief"),
+            resources=("evidence.meath.m07", "source.meath.grant-copy"),
             presentation="coastalOpening",
             advance_label="Enter the existing land",
             visual_resource_id="video.meath-boyne-ford",
@@ -4056,13 +4239,8 @@ def meath_spec() -> dict:
         ),
         source(
             "source.meath.grant-copy",
-            "Grant of Meath from Henry II to Hugh de Lacy (surviving through later manuscript copies)",
-            "source-identification-open",
-        ),
-        source(
-            "source.meath.source-brief",
-            "Trim historical source brief · Anglo-Norman grant, site fabric and dispossession context",
-            "internal-research-draft",
+            "National Library of Ireland MS_UR_038189 · Carta Henrici Regis Angliae Hugoni de Lacy, de terris in Hibernia (14th-century copy of 1172 grant)",
+            "catalogued-copy-specialist-review-open",
         ),
     ]
 

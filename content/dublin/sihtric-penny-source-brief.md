@@ -8,14 +8,21 @@ cleared**. Replaces the inherited Chapter 3 795–900 raid-to-market composite (
 `sihtric-penny.pack.draft.json` now applies the complete Mayo authoring pattern and
 is bundled in the app as review-only content:
 
-- six chapters and 68 stable pages, with variable chapter lengths;
-- a 49.4-minute estimated Story path and a causally complete 67.2-minute Learning
-  path projected from the same pages;
-- 30 exercises across all 12 mechanic families;
+- six chapters and 68 stable pages, with variable chapter lengths and word-count-derived
+  reading pacing (~47.8-minute Story path, ~67.1-minute Learning path);
+- 30 exercises across all 9 D27 mechanic families with 30/30 authored `learningContract`s
+  and 24/24 mapped distractor diagnostics;
 - one introduction, heard use, active production and later reuse for each of the 20
-  provisional headwords; and
-- object-specific work on port context, mint motive, hammered manufacture,
-  obverse/reverse reading, legend expansion and the Glendalough findspot.
+  provisional headwords (including Chapter 5 retitled *Léigh an Inscríbhinn · Read the
+  inscription* and lenited `ó Ghleann Dá Loch`); and
+- `enforceHistoricalEvidence: true` with structured L2/L3 `evidenceRecord`s across all
+  10 historical/source resources (Wood Quay / Fishamble Street plots, Poddle–Liffey
+  *Dubhlinn* vs *Áth Cliath*, pre-mint hack-silver and imported pennies, Sitric mac
+  Amlaíb's Uí Ímair / Gormlaith / Máel Mórda / Brian Boru dynastic web, Old Norse and
+  Latin loanwords *margadh*, *pingin*, *long*, Æthelred II *Crux*/*Long Cross* models,
+  both-face rim legends `+SIHTRC REX DYFLNI` and `+FAENEMIN MO DYFLI` / `+FÆREMIN MO
+  DYFLI`, and the 2016 UCD Glendalough monastic excavation of **NMI `E4431:1115:112`**),
+  paired with the interactive obverse/reverse `DublinPennyExplorerView`.
 
 The draft passes `tools/validate_county_pack.py` with `scope: completeCounty` and
 learning-quality enforcement enabled. `completeCounty` describes the authored data,

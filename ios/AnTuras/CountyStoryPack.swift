@@ -176,12 +176,177 @@ enum CountyResourceKind: String, Codable {
     case grammarPattern
 }
 
+/// Unified historical certainty vocabulary implementing DESIGN.md's Evidence-Mark
+/// Rule and D15's 3-level Evidence Ladder across county packs and atlas views.
+enum HistoricalCertainty: String, Codable, CaseIterable, Hashable {
+    case recorded
+    case supportedInterpretation
+    case possible
+    case tradition
+    case afterlife
+    case disputed
+    case unknown
+    case reconstruction
+
+    var symbolName: String {
+        switch self {
+        case .recorded: return "doc.text"
+        case .supportedInterpretation: return "info.circle"
+        case .possible, .unknown: return "questionmark.circle"
+        case .tradition, .afterlife: return "quote.bubble"
+        case .disputed: return "arrow.triangle.branch"
+        case .reconstruction: return "hand.draw"
+        }
+    }
+
+    var shortLabel: String {
+        switch self {
+        case .recorded: return "Recorded source"
+        case .supportedInterpretation: return "Supported interpretation"
+        case .possible: return "Possible reading"
+        case .tradition: return "Tradition"
+        case .afterlife: return "Later tradition"
+        case .disputed: return "Competing accounts"
+        case .unknown: return "Open in the record"
+        case .reconstruction: return "Reconstruction"
+        }
+    }
+
+    /// DESIGN.md Evidence-Mark Rule: persistent visible text labels are reserved
+    /// for disputed, traditional/afterlife, reconstructed, or unknown boundaries.
+    var requiresPersistentLabel: Bool {
+        switch self {
+        case .recorded, .supportedInterpretation, .possible:
+            return false
+        case .tradition, .afterlife, .disputed, .unknown, .reconstruction:
+            return true
+        }
+    }
+
+    var explanation: String {
+        switch self {
+        case .recorded:
+            return "Directly attested in the cited surviving source."
+        case .supportedInterpretation:
+            return "A bounded historical reading supported by the cited evidence."
+        case .possible:
+            return "Consistent with surviving evidence, though not settled by it."
+        case .tradition:
+            return "Preserved in named cultural or hagiographical tradition rather than contemporary record."
+        case .afterlife:
+            return "Part of later cultural memory and reception, kept distinct from period evidence."
+        case .disputed:
+            return "Surviving witnesses or modern scholars disagree in consequential ways."
+        case .unknown:
+            return "Surviving evidence leaves this question genuinely open."
+        case .reconstruction:
+            return "An explicitly bounded imaginative or physical bridge; never treated as historical proof."
+        }
+    }
+}
+
+enum CountyEvidenceKind: String, Codable, CaseIterable, Hashable {
+    case manuscript
+    case inscription
+    case coin
+    case charter
+    case architecture
+    case annal
+    case memoir
+    case place
+    case tradition
+    case archaeology
+    case secondarySynthesis
+
+    var label: String {
+        switch self {
+        case .manuscript: return "Archival manuscript"
+        case .inscription: return "Carved inscription"
+        case .coin: return "Struck coin"
+        case .charter: return "Royal or legal charter"
+        case .architecture: return "Standing fabric"
+        case .annal: return "Annalistic chronicle"
+        case .memoir: return "Official memoir or letter"
+        case .place: return "Place & landscape"
+        case .tradition: return "Reception & tradition"
+        case .archaeology: return "Excavated archaeology"
+        case .secondarySynthesis: return "Scholarly synthesis"
+        }
+    }
+}
+
+enum CountyRightsPosture: String, Codable, CaseIterable, Hashable {
+    case clearedFreeEducational
+    case clearedCommercial
+    case publicDomain
+    case citationOnlyNoImage
+    case permissionPending
+
+    var label: String {
+        switch self {
+        case .clearedFreeEducational:
+            return "Cleared for free educational use only (D19 commercial gate applies)"
+        case .clearedCommercial:
+            return "Cleared for commercial distribution"
+        case .publicDomain:
+            return "Public domain / open licence with attribution"
+        case .citationOnlyNoImage:
+            return "Bibliographic citation & paraphrase only (no facsimile bundled)"
+        case .permissionPending:
+            return "Reproduction rights pending clearance"
+        }
+    }
+}
+
+enum CountyReleaseTarget: String, Codable, CaseIterable {
+    case educational
+    case commercial
+}
+
+struct CountyStructuredCitation: Codable, Equatable, Hashable {
+    let repository: String
+    let reference: String
+    var editionOrCalendar: String? = nil
+    var url: String? = nil
+}
+
+struct CountyCompetingReading: Codable, Equatable, Hashable {
+    let attribution: String
+    let reading: String
+}
+
+/// D15 3-level Evidence Ladder payload attached to `.evidence` and `.source`
+/// resources: L2 Closer Look + L3 Editorial Record.
+struct CountyEvidenceRecord: Codable, Equatable {
+    let claimIDs: [String]
+    let evidenceKind: CountyEvidenceKind
+    let certainty: HistoricalCertainty
+    var dateBounds: String? = nil
+    var reconstructionState: String? = nil
+    // L2 — Closer look
+    let title: String
+    let summary: String
+    let supports: [String]
+    let leavesUncertain: [String]
+    var transcription: String? = nil
+    var calendarOrNormalizedText: String? = nil
+    var translation: String? = nil
+    var sourceBiasNote: String? = nil
+    // L3 — Editorial record
+    let citations: [CountyStructuredCitation]
+    var competingReadings: [CountyCompetingReading]? = nil
+    let rightsPosture: CountyRightsPosture
+    let attributionCredit: String
+}
+
 struct CountyPackResource: Identifiable, Codable, Equatable {
     let id: String
     let kind: CountyResourceKind
     let value: String
     let status: String
     let fallbackResourceID: String?
+    var evidenceRecord: CountyEvidenceRecord? = nil
+    var d36BriefPath: String? = nil
 }
 
 enum CountyVisual: Equatable {
@@ -653,10 +818,41 @@ struct CountyLexemeLifecycle: Identifiable, Codable, Equatable {
     let reusedPageID: String
 }
 
+/// D24 public review provenance and revision-linked gate disposition. Private
+/// identity (when naming consent is withheld), payment, contact, working notes,
+/// qualification dossier, and conflict disclosures stay in internal records.
+struct CountyReviewDisposition: Codable, Equatable {
+    let reviewedRevision: Int
+    let scopeSummary: String
+    let completedAt: String
+    let namingConsent: Bool
+    var publicReviewerName: String? = nil
+    var qualifiedRoleLabel: String? = nil
+    var secondReviewerRoleOrName: String? = nil
+
+    var publicAttributionLine: String {
+        let who: String
+        if namingConsent, let name = publicReviewerName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+            who = name
+        } else if let role = qualifiedRoleLabel?.trimmingCharacters(in: .whitespacesAndNewlines), !role.isEmpty {
+            who = role
+        } else {
+            who = "Qualified specialist"
+        }
+        return "\(who) · \(scopeSummary) · \(completedAt) (rev \(reviewedRevision))"
+    }
+}
+
 struct CountyReviewGate: Identifiable, Codable, Equatable {
     let id: String
     let title: String
     let status: String
+    var disposition: CountyReviewDisposition? = nil
+}
+
+enum CountyNarrativeRegister: String, Codable, Hashable {
+    case standard
+    case solemn
 }
 
 struct CountyPackPresentation: Codable, Equatable {
@@ -689,8 +885,29 @@ struct CountyStoryPack: Identifiable, Codable, Equatable {
     let completion: CountyPackCompletion
     let lifecycle: [CountyLexemeLifecycle]
     let enforceLearningQuality: Bool
+    var enforceHistoricalEvidence: Bool? = nil
+    var narrativeRegister: CountyNarrativeRegister? = nil
 
     var pages: [CountyStoryPage] { chapters.flatMap(\.pages) }
+
+    var evidenceResources: [CountyPackResource] {
+        resources.filter { $0.kind == .evidence || $0.kind == .source }
+    }
+
+    func evidenceResources(for page: CountyStoryPage?) -> [CountyPackResource] {
+        guard let page else { return evidenceResources }
+        let wanted = Set(page.resourceIDs)
+        return evidenceResources.filter { wanted.contains($0.id) }
+    }
+
+    func primaryCertainty(for page: CountyStoryPage) -> HistoricalCertainty? {
+        let records = evidenceResources(for: page).compactMap { $0.evidenceRecord?.certainty }
+        // Surface consequential boundaries first when a page mixes record and dispute/tradition.
+        for priority: HistoricalCertainty in [.reconstruction, .disputed, .afterlife, .tradition, .unknown, .possible, .supportedInterpretation, .recorded] {
+            if records.contains(priority) { return priority }
+        }
+        return nil
+    }
 
     func pages(for mode: CountyStoryMode) -> [CountyStoryPage] {
         pages.filter { $0.visibility.includes(mode) }
@@ -735,13 +952,23 @@ struct CountyStoryPack: Identifiable, Codable, Equatable {
     }
 
     /// Complete authoring can be reviewed in-app before it is allowed to award
-    /// county completion. Release effects stay locked until every gate is closed.
+    /// county completion. Release effects stay locked until mandatory gates exist
+    /// and every gate is closed at the current pack revision.
     var isReleaseCleared: Bool {
-        scope == .completeCounty && openReviewGateTitles.isEmpty
+        guard scope == .completeCounty, !reviewGates.isEmpty else { return false }
+        let ids = reviewGates.map { $0.id.lowercased() }
+        let coversRequiredDomains = ["history", "irish", "audio", "rights"].allSatisfy { domain in
+            ids.contains { $0.contains(domain) }
+        }
+        guard coversRequiredDomains, openReviewGateTitles.isEmpty else { return false }
+        return reviewGates.allSatisfy { gate in
+            guard let disposition = gate.disposition else { return true }
+            return disposition.reviewedRevision == revision
+        }
     }
 
     var isReviewDraft: Bool {
-        scope == .completeCounty && !openReviewGateTitles.isEmpty
+        scope == .completeCounty && !isReleaseCleared
     }
 
     /// D39: true when either the entire county pack is release-cleared or this
@@ -831,6 +1058,11 @@ enum CountyStoryPackError: LocalizedError, Equatable {
     case phraseFamilyMemberMismatch(String)
     case incompleteLearningContract(String)
     case recoveryOmitsFreshResponse(String)
+    case missingMandatoryReviewGates
+    case invalidReviewDisposition(String)
+    case incompleteEvidenceRecord(String)
+    case certaintyPlacementMismatch(String)
+    case commercialRightsBlocked(String)
 
     var errorDescription: String? {
         switch self {
@@ -866,15 +1098,24 @@ enum CountyStoryPackError: LocalizedError, Equatable {
         case .phraseFamilyMemberMismatch(let id): return "Exercise \(id) phrase-family member text does not match answer/audio/model under the bind rule (D30)."
         case .incompleteLearningContract(let id): return "Exercise \(id) lacks a complete learning contract (objective, feedback, hint, recovery)."
         case .recoveryOmitsFreshResponse(let id): return "Exercise \(id) recovery completes without requiring a fresh learner response."
+        case .missingMandatoryReviewGates: return "A complete county pack must declare review gates covering history, Irish, audio, and rights."
+        case .invalidReviewDisposition(let id): return "Review gate \(id) carries an incomplete or stale D24 disposition."
+        case .incompleteEvidenceRecord(let id): return "Evidence or source resource \(id) lacks a complete L2/L3 evidenceRecord."
+        case .certaintyPlacementMismatch(let id): return "Page \(id) places an afterlife or reconstruction claim on the required Learning spine without an explicit boundary."
+        case .commercialRightsBlocked(let id): return "Resource \(id) is cleared only for free educational use (D19) and cannot enter a commercial release."
         }
     }
 }
 
 enum CountyStoryPackValidator {
     static let schemaVersion = 2
+    static let validConversationSettings: Set<String> = ["present-day", "historical-bounded"]
 
     @discardableResult
-    static func validate(_ envelope: CountyStoryPackEnvelope) throws -> CountyPackReport {
+    static func validate(
+        _ envelope: CountyStoryPackEnvelope,
+        releaseTarget: CountyReleaseTarget = .educational
+    ) throws -> CountyPackReport {
         guard envelope.schemaVersion == schemaVersion else {
             throw CountyStoryPackError.unsupportedSchema
         }
@@ -912,6 +1153,7 @@ enum CountyStoryPackValidator {
         }
 
         let resources = Dictionary(uniqueKeysWithValues: pack.resources.map { ($0.id, $0) })
+        try validateReviewGatesAndEvidence(pack: pack, resources: resources, releaseTarget: releaseTarget)
         for page in pack.pages {
             for resourceID in page.resourceIDs where resources[resourceID] == nil {
                 throw CountyStoryPackError.missingResource(resourceID)
@@ -1074,6 +1316,10 @@ enum CountyStoryPackValidator {
             let singleWordListening = exercises.filter { $0.family == .listenChoose && !$0.operatesOnSentence }.count
             guard Double(singleWordListening) / total <= 0.1 else {
                 throw CountyStoryPackError.exerciseDistribution("Single-word listen-and-pick exceeds 10 percent of the path.")
+            }
+            let orderedUses = exercises.map { $0.authoredUse ?? $0.family.rawValue }
+            for idx in 1..<orderedUses.count where orderedUses[idx - 1] == orderedUses[idx] {
+                throw CountyStoryPackError.exerciseDistribution("Consecutive exercises repeat the same mechanic family or authored use (\(orderedUses[idx])).")
             }
         }
 
@@ -1245,7 +1491,7 @@ enum CountyStoryPackValidator {
     ) throws {
         let nodeIDs = Set(graph.nodes.map(\.id))
         let replies = graph.nodes.flatMap(\.replies)
-        let valid = !graph.setting.isEmpty
+        let valid = validConversationSettings.contains(graph.setting)
             && graph.nodes.count >= 2
             && nodeIDs.contains(graph.start)
             && graph.nodes.allSatisfy { !$0.replies.isEmpty }
@@ -1254,6 +1500,83 @@ enum CountyStoryPackValidator {
             && graph.nodes.contains { $0.replies.filter(\.isFitting).count >= 2 }
         guard valid else {
             throw CountyStoryPackError.invalidConversationGraph(pageID)
+        }
+    }
+
+    static func validateReviewGatesAndEvidence(
+        pack: CountyStoryPack,
+        resources: [String: CountyPackResource],
+        releaseTarget: CountyReleaseTarget
+    ) throws {
+        let strictEvidence = pack.enforceHistoricalEvidence == true
+        if pack.scope == .completeCounty || strictEvidence {
+            let gateIDs = pack.reviewGates.map { $0.id.lowercased() }
+            let coversDomains = ["history", "irish", "audio", "rights"].allSatisfy { domain in
+                gateIDs.contains { $0.contains(domain) }
+            }
+            guard !pack.reviewGates.isEmpty, coversDomains else {
+                throw CountyStoryPackError.missingMandatoryReviewGates
+            }
+        }
+
+        for gate in pack.reviewGates {
+            if let disp = gate.disposition {
+                let scopeOK = !disp.scopeSummary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                let dateOK = disp.completedAt.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil
+                let whoOK: Bool = disp.namingConsent
+                    ? !(disp.publicReviewerName ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    : !(disp.qualifiedRoleLabel ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                let revOK = disp.reviewedRevision > 0 && (gate.status != "complete" || disp.reviewedRevision <= pack.revision)
+                guard scopeOK, dateOK, whoOK, revOK else {
+                    throw CountyStoryPackError.invalidReviewDisposition(gate.id)
+                }
+            }
+        }
+
+        for resource in pack.resources {
+            if releaseTarget == .commercial {
+                if resource.status == "cleared-free-educational"
+                    || resource.evidenceRecord?.rightsPosture == .clearedFreeEducational {
+                    throw CountyStoryPackError.commercialRightsBlocked(resource.id)
+                }
+            }
+            let isHistorical = resource.kind == .evidence || resource.kind == .source
+            if strictEvidence, isHistorical, resource.evidenceRecord == nil {
+                throw CountyStoryPackError.incompleteEvidenceRecord(resource.id)
+            }
+            if let record = resource.evidenceRecord {
+                let title = record.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                let summary = record.summary.trimmingCharacters(in: .whitespacesAndNewlines)
+                let credit = record.attributionCredit.trimmingCharacters(in: .whitespacesAndNewlines)
+                let claimsOK = !record.claimIDs.isEmpty && record.claimIDs.allSatisfy {
+                    !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                }
+                let supportsOK = !record.supports.isEmpty && record.supports.allSatisfy {
+                    !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                }
+                let uncertainOK = !record.leavesUncertain.isEmpty && record.leavesUncertain.allSatisfy {
+                    !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                }
+                let citationsOK = !record.citations.isEmpty && record.citations.allSatisfy {
+                    !$0.repository.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        && !$0.reference.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                }
+                let leaksRepoPath = title.contains(".md") || resource.value.hasPrefix("content/")
+                guard !title.isEmpty, !summary.isEmpty, !credit.isEmpty,
+                      claimsOK, supportsOK, uncertainOK, citationsOK, !leaksRepoPath else {
+                    throw CountyStoryPackError.incompleteEvidenceRecord(resource.id)
+                }
+            }
+        }
+
+        for page in pack.pages where page.kind == .narrative && page.requirement == .bothRequired {
+            let pageRecords = page.resourceIDs
+                .compactMap { resources[$0]?.evidenceRecord }
+            if !pageRecords.isEmpty,
+               page.presentation != .evidenceBoundary,
+               pageRecords.allSatisfy({ $0.certainty == .afterlife || $0.certainty == .reconstruction }) {
+                throw CountyStoryPackError.certaintyPlacementMismatch(page.id)
+            }
         }
     }
 

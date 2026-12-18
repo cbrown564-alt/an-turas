@@ -158,6 +158,7 @@ struct CountyStoryExperienceView: View {
                         // Remove the previous text immediately so two pages never overlap.
                         .transition(.asymmetric(insertion: .opacity, removal: .identity))
                     }
+                    .clipped()
                     .scrollDismissesKeyboard(.interactively)
                     .onAppear { scrollToTaskStart(proxy, page: page) }
                     .onChange(of: isComplete) { wasComplete, complete in
@@ -734,10 +735,11 @@ private struct CountyStoryChrome: View {
         VStack(spacing: showLabels ? 8 : 0) {
             if showLabels {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(mode.title)
-                    Spacer()
-                    Text(chapter?.title ?? pack.title).lineLimit(1)
-                    Text("\(current)/\(total)").monospacedDigit()
+                    Text(mode.title).fixedSize()
+                    Text(chapter?.title ?? pack.title)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    Text("\(current)/\(total)").monospacedDigit().fixedSize()
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Theme.inkSoft)
@@ -808,7 +810,7 @@ private struct CountyPageControls: View {
         }
         .padding(.horizontal, EditorialLayout.pageInset)
         .padding(.vertical, 12)
-        .background(Theme.bg.opacity(0.98))
+        .background(Theme.bg)
     }
 }
 
@@ -826,7 +828,7 @@ private struct CountyChapterMenuView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Mode") {
+                Section {
                     ForEach(CountyStoryMode.allCases) { candidate in
                         Button { onSelectMode(candidate) } label: {
                             HStack {
@@ -841,12 +843,14 @@ private struct CountyChapterMenuView: View {
                         }
                         .accessibilityValue(candidate == mode ? "Selected" : "")
                     }
+                } header: {
+                    Text("Mode").foregroundStyle(Theme.inkSoft)
                 }
 
                 let visibleIDs = Set(visiblePages(mode).map(\.id))
                 let required = Set(pack.requiredPageIDs(for: mode))
                 ForEach(pack.chapters) { chapter in
-                    Section(chapter.title) {
+                    Section {
                         ForEach(chapter.pages.filter { visibleIDs.contains($0.id) }) { page in
                             Button { onSelectPage(page.id) } label: {
                                 HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -873,6 +877,8 @@ private struct CountyChapterMenuView: View {
                                 ].compactMap { $0 }.joined(separator: ", ")
                             )
                         }
+                    } header: {
+                        Text(chapter.title).foregroundStyle(Theme.inkSoft)
                     }
                 }
 
@@ -881,18 +887,25 @@ private struct CountyChapterMenuView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    Button("Done", systemImage: "checkmark") { dismiss() }
+                        .labelStyle(.iconOnly)
+                        .foregroundStyle(Theme.ink)
                 }
-                ToolbarItem(placement: .bottomBar) {
-                    Button(action: onReturnToIsland) {
-                        HStack(spacing: 8) {
-                            TurasGlyph(mark: .island)
-                            Text("Return to the island")
-                        }
-                        .frame(minHeight: 44)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Button(action: onReturnToIsland) {
+                    HStack(spacing: 8) {
+                        TurasGlyph(mark: .island)
+                        Text("Return to the island")
                     }
-                    .accessibilityHint("Your place is saved so you can continue later.")
+                    .font(.headline)
+                    .foregroundStyle(Theme.ink)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(CarvePress())
+                .background(Theme.bg)
+                .accessibilityHint("Your place is saved so you can continue later.")
             }
         }
     }

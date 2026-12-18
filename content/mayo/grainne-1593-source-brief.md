@@ -48,11 +48,14 @@ Island as supporting shore geography.
 **Recognition source (pre-crisis):** Sidney's description of the feminine / famous sea
 captain with galleys and fighting men.
 
-The approved prototype's interactive name-find binds to the July interrogatory and
-answers in `SP 63/170`. The published State Papers calendar renders the heading as
-“Grany Ne Malley”; the answers then reveal
-family, marriages, lands and maintenance. The September draft supports the later royal
-answer rather than serving as the handled manuscript.
+The approved prototype's interactive name-find binds to the July interrogatory questions
+in `SP 63/170 f. 201` (articles 1–16 on the recto; articles 17–18 continue overleaf, with
+the answers and Burghley's marginalia on `f. 202+`). On `f. 201`, the clerk's compact
+endorsement reads *“To be answered by Grany Nimaly”*; Hans Claude Hamilton's 1890 printed
+State Papers calendar standardises the heading as “Grany Ne Malley” (item 62) and “Grany
+Ne Maelly” (item 63). The answers then reveal family, marriages, lands, and maintenance.
+The 6 September 1593 draft letter (`Salisbury MSS / NLI MS_UR_010761`) supports the later
+royal answer rather than serving as the handled manuscript.
 
 For the Rockfleet preview, C08, C10 and C13–14 also draw on Emmett O’Byrne’s
 [Dictionary of Irish Biography account](https://www.dib.ie/biography/omalley-grainne-grace-granuaile-a6886)
@@ -124,37 +127,45 @@ model. A later commercial model triggers a new rights review.
 
 *Working English for story view. Not final app copy. Bracketed words mark soft claims.*
 
-### Petition (Ep3 prepare / Ep4 open)
+### Petition (Ep3 prepare / Ep4 open — `SP 63/170 f. 204`)
 
-> In 1593 Gráinne asked the Queen for enough to live on in the time left to her. She
-> offered to surrender certain family lands at the Queen's hands, and asked leave to
-> move with sword and fire against the Queen's enemies. Behind the polite plea was a
-> harder truth: Bingham's pressure had left her without the maintenance she had long
-> taken by land and sea.
+> In July 1593 Gráinne petitioned the Queen for reasonable maintenance in the small time
+> left to her. Telling the court that continual discord among chieftains had compelled
+> mothers and widows to take arms, she offered to surrender her sons' and cousins' lands
+> at the Queen's hands and asked leave under tender license to prosecute the Queen's
+> enemies with sword and fire. Behind the formal plea stood Bingham's pressure around
+> Clew Bay, which had stripped away the maintenance she had long taken by land and sea.
 
-### Interrogatory voice (Ep4 prepare)
+### Interrogatory voice (Ep4 prepare — `SP 63/170 f. 201` & `f. 202+`)
 
-> Burghley sent eighteen written questions. Her answers name her father Dubhdara, once
-> chief in Upper Owles; her marriages; her children; and how she had maintained herself
-> and her people. She tells the court that discord among chieftains had forced her to
-> take arms, and that Bingham's officers had seized, bound, and stripped her of goods
-> [when she tried to move under his command]. The answers are her voice shaped for
-> English paperwork—not a private diary.
+> Burghley sent eighteen written articles (`f. 201` carries articles 1–16 under the
+> clerkly heading *“To be answered by Grany Nimaly”*; 17–18 continue overleaf). Her
+> answers (`f. 202+`, annotated by Burghley) name her father Dubhdara, once chief in
+> Upper Owles, and her mother Margaret; her two marriages; and her sons. In Answer 11 she
+> states that after Risdeárd an Iarainn Bourke's death she gathered her followers with a
+> thousand cows and mares to dwell at Carrigahowley, recounts how Bingham seized, bound,
+> and built a gallows before her in 1586 until Richard “the Devil's Hook” Burke stood
+> bond, and says she then gave over her *“former trade of maintenance by sea and land.”*
+> (The *“discord among chieftains”* phrasing belongs to the separate July petition on
+> `f. 204`, not to the answers.) The answers are her case shaped for English paperwork—not
+> a private diary.
 
 ### Interrogatory and answers (Ep4 climax)
 
-> Eighteen questions place the name calendar-rendered as “Grany Ne Malley” at their
-> head. Her answers name her
-> parents, marriages and children, then describe the lands and maintenance that
-> sustained her and her people. The answers are her case shaped by the questions of
-> the English state—not a private account.
+> Eighteen questions place the clerkly heading *“Grany Nimaly”*—rendered in the 1890
+> calendar as “Grany Ne Malley”—at their head. Her answers name her parents, marriages,
+> and children, then describe the lands, cattle, and maritime maintenance that sustained
+> her and her people. The answers are her case shaped by the questions of the English
+> state—not a private account.
 
-### Royal answer (Ep5)
+### Royal answer (Ep5 — 6 Sept 1593 Cecil draft, `NLI MS_UR_010761`)
 
-> Before September was out, the Queen ordered Bingham to release the imprisoned kin and
-> to see that Gráinne had maintenance from her sons' estates, living in peace. Bingham
-> did not hurry to obey. Relief existed on paper while force on the coast still answered
-> to him.
+> On 6 September 1593 the royal draft instructed Bingham to release her imprisoned son
+> Tibbott Bourke and her captive half-brother Donell O'Piper (Donal na Píopa) upon bonds,
+> while distinguishing her elder surviving son Sir Murrough O'Flaherty—already free and
+> noted as well-favoured for loyal service—and directing maintenance deductions from her
+> sons' livings so she might live in peace. Bingham did not hurry to obey. Relief existed
+> on paper while force on the coast still answered to him.
 
 ### Afterlife (Ep6)
 
@@ -239,13 +250,16 @@ expanded chapters.
 
 ## Status
 
-**Approved production plan; revision-6 pre-clearance candidate; expanded review still
-open.** The compact prototype copy
-and first-pass claim and language review are complete. The broader claim map and
-nine-chapter storyboard are approved. The non-bundled review draft now contains both
-mode projections and the complete four-stage 20-word lifecycle. Revision 6 applies
-the July research packet's reversible copy, citation, and evidence-status corrections
-before historian review; it does not close `history.expanded` or approve release copy.
-Before the next external round, review that draft and close the targeted historian,
-pedagogue, audio, visual-rights, accessibility, device, and four-county
-tester-readiness gates.
+**Approved production plan; revision-9 pre-clearance candidate; expanded review still
+open.** The compact prototype copy and first-pass claim and language review are complete.
+The broader claim map and nine-chapter storyboard are approved. The non-bundled review
+draft (`content/mayo/grainne-1593.pack.draft.json`, revision 9) now contains both mode
+projections, the complete four-stage 20-word lifecycle, structured L2/L3 `evidenceRecord`
+ladders across all 21 historical/archival resources, and the documentary separations
+between `SP 63/170 f. 204` (petition), `f. 201` (articles 1–16, scribal *“Grany Nimaly”*
+vs 1890 calendar *“Grany Ne Malley”*), `f. 202+` (answers), the 6 September 1593 Cecil
+draft (`NLI MS_UR_010761`, separating captive Tibbott Bourke and Donal na Píopa from free
+Sir Murrough O'Flaherty), and `SP 63/179` (April–May 1595 return petition). It does not
+close `history.expanded` or approve release copy. Before the next external round, review
+that draft and close the targeted historian, pedagogue, audio, visual-rights,
+accessibility, device, and four-county tester-readiness gates.

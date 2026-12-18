@@ -30,7 +30,12 @@ struct CountyNarrativePage: View {
     @ViewBuilder
     private func evidence(_ title: String, inverted: Bool = false) -> some View {
         if hasEvidence {
-            EvidenceTextLink(title: title, inverted: inverted, action: onOpenEvidence)
+            EvidenceTextLink(
+                title: title,
+                certainty: pack.primaryCertainty(for: page),
+                inverted: inverted,
+                action: onOpenEvidence
+            )
         }
     }
 
@@ -295,7 +300,7 @@ private extension CountyNarrativePage {
         case .connectedSystem: "The castle and the family"
         case .evidenceBoundary: "The walls and the papers"
         case .closingQuestion: "The petition and the release"
-        default: page.resourceIDs.contains(MayoEvidence.pressure.id)
+        default: page.resourceIDs.contains("evidence.pressure-c08")
             ? "Gráinne’s July petition" : "Her family in the July papers"
         }
     }
@@ -591,11 +596,11 @@ private struct GrainneManuscript: View {
                 Button(revealed ? "Show the page" : "Reveal her name", action: toggle)
                     .font(.headline).foregroundStyle(Theme.rust).frame(minHeight: 44)
                 if revealed {
-                    Text("The published calendar of state papers calls her “Grany Ne Malley”. In Irish, she is Gráinne Ní Mháille.")
+                    Text("The clerk wrote “Grany Nimaly” here (“Grany Ne Malley” in 1890). In Irish, Gráinne Ní Mháille.")
                     OpeningSound(irish: "Gráinne Ní Mháille", english: nil, tint: Theme.rust)
                 }
                 NarrativeProse(page: page)
-                EvidenceTextLink(title: "About the July questions", action: onOpenEvidence)
+                EvidenceTextLink(title: "About the July questions", certainty: .recorded, action: onOpenEvidence)
             }
             .foregroundStyle(Theme.ink)
             .padding(EditorialLayout.pageInset)
@@ -607,7 +612,7 @@ private struct GrainneManuscript: View {
         // At larger text sizes the reader may have scrolled past the image.
         if revealed {
             atlas.progress.storyFoundName = true
-            atlas.markEvidenceInspected(MayoEvidence.questions.id)
+            atlas.markEvidenceInspected("source.sp63-170")
             onReveal()
         }
     }
@@ -990,29 +995,41 @@ private struct NarrativeProse: View {
 struct EvidenceTextLink: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let title: String
+    var certainty: HistoricalCertainty? = nil
     var inverted = false
     let action: () -> Void
 
+    private var iconName: String {
+        certainty?.symbolName ?? "doc.text.magnifyingglass"
+    }
+
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                if !dynamicTypeSize.isAccessibilitySize {
-                    Image(systemName: "doc.text.magnifyingglass")
-                        .frame(minWidth: 28, minHeight: 28)
-                        .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                if let certainty, certainty.requiresPersistentLabel {
+                    EvidenceBoundaryTag(certainty: certainty)
                 }
-                Text(title)
-                    .font(.headline)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                HStack(spacing: 10) {
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Image(systemName: iconName)
+                            .frame(minWidth: 28, minHeight: 28)
+                            .accessibilityHidden(true)
+                    }
+                    Text(title)
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                }
             }
             .foregroundStyle(inverted ? Theme.salt : Theme.moss)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(certainty?.shortLabel ?? "")
         .accessibilityHint("Opens the source, claim status and evidence limit without losing this page")
     }
 }

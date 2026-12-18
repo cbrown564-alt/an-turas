@@ -121,11 +121,20 @@ before it can be presented as ready:
    reused in a later chapter. Mere exposure does not fulfil the promise.
 5. `spineRefs` — the era/grammar/artifact rails the story uses. These are sequencing
    metadata, not the county's learner-facing identity.
-6. `reviewState`, historian source notes, a rights record, and Irish-language
-   pedagogue sign-off before public release.
-7. Evidence metadata — `evidenceKind`, `certainty`, dated bounds, source object or
-   record, and `reconstructionState` — so the interface can distinguish what survives,
-   what is inferred, what is traditional, and what has been imagined.
+6. `reviewGates` with mandatory domain coverage (`history`, `irish`, `audio`, `rights`)
+   and optional `D24` `disposition` records (`reviewedRevision`, `scopeSummary`,
+   `completedAt`, `namingConsent`, `publicReviewerName` or `qualifiedRoleLabel`) before
+   public release. A `completeCounty` pack with empty or stale review gates cannot clear.
+7. Structured `evidenceRecord` metadata on every `.evidence` and `.source` resource
+   when `enforceHistoricalEvidence: true` — `claimIDs`, `evidenceKind`,
+   `certainty` (`recorded`, `supportedInterpretation`, `possible`, `tradition`,
+   `afterlife`, `disputed`, `unknown`, `reconstruction`), `dateBounds`,
+   `reconstructionState`, **L2 Closer Look** (`title`, `summary`, `supports`,
+   `leavesUncertain`, optional `transcription`, `calendarOrNormalizedText`,
+   `translation`, `sourceBiasNote`), and **L3 Editorial Record** (`citations`,
+   `competingReadings`, `rightsPosture`, `attributionCredit`) — so one shared runtime
+   distinguishes what survives, what is inferred, what is traditional, and what has been
+   reconstructed.
 8. Chapters and stable page ids, with page-level mode visibility and separate
    Story-mode, Learning-mode, and optional completion requirements.
 9. Exercise metadata: mechanic family, learning objective, answer, distractor

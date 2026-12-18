@@ -328,9 +328,38 @@ final class CountyContractValidationTests: XCTestCase {
             from: try Data(contentsOf: try XCTUnwrap(offalyURL))
         )
         XCTAssertTrue(offalyEnvelope.pack.enforceLearningQuality)
+        XCTAssertEqual(offalyEnvelope.pack.enforceHistoricalEvidence, true)
         let offalyReport = try CountyStoryPackValidator.validate(offalyEnvelope)
-        XCTAssertEqual(offalyReport.contractAuthoredCount, 0)
-        XCTAssertEqual(offalyReport.contractAdaptedCount, 30)
+        XCTAssertEqual(offalyReport.contractAuthoredCount, 30)
+        XCTAssertEqual(offalyReport.contractAdaptedCount, 0)
+        XCTAssertEqual(offalyReport.distractorsMapped, offalyReport.distractorCount)
+
+        // Verify the flat-exercise adapter path still produces 30 complete
+        // contracts when authored learningContract objects are stripped.
+        var stripped = try XCTUnwrap(
+            try JSONSerialization.jsonObject(with: try Data(contentsOf: try XCTUnwrap(offalyURL))) as? [String: Any]
+        )
+        var packDict = stripped["pack"] as! [String: Any]
+        var chapters = packDict["chapters"] as! [[String: Any]]
+        for cIdx in chapters.indices {
+            var pages = chapters[cIdx]["pages"] as! [[String: Any]]
+            for pIdx in pages.indices {
+                if var ex = pages[pIdx]["exercise"] as? [String: Any] {
+                    ex.removeValue(forKey: "learningContract")
+                    pages[pIdx]["exercise"] = ex
+                }
+            }
+            chapters[cIdx]["pages"] = pages
+        }
+        packDict["chapters"] = chapters
+        stripped["pack"] = packDict
+        let strippedEnvelope = try JSONDecoder().decode(
+            CountyStoryPackEnvelope.self,
+            from: try JSONSerialization.data(withJSONObject: stripped)
+        )
+        let adaptedReport = try CountyStoryPackValidator.validate(strippedEnvelope)
+        XCTAssertEqual(adaptedReport.contractAuthoredCount, 0)
+        XCTAssertEqual(adaptedReport.contractAdaptedCount, 30)
     }
 
     func testInvalidGrammarDiscoveryRejected() throws {
@@ -382,6 +411,40 @@ final class CountyContractValidationTests: XCTestCase {
             )
         }
     }
+
+    func testEmptyReviewGatesCannotBypassReleaseClearance() throws {
+        let base = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "mayo.grainne-1593"))
+        let emptyGatesPack = CountyStoryPack(
+            id: base.id,
+            revision: base.revision,
+            scope: .completeCounty,
+            title: base.title,
+            presentation: base.presentation,
+            targetWords: base.targetWords,
+            resources: base.resources,
+            reviewGates: [],
+            chapters: base.chapters,
+            completion: base.completion,
+            lifecycle: base.lifecycle,
+            enforceLearningQuality: base.enforceLearningQuality
+        )
+        XCTAssertFalse(emptyGatesPack.isReleaseCleared)
+        XCTAssertTrue(emptyGatesPack.isReviewDraft)
+    }
+
+    func testCommercialTargetBlocksD19EducationalOnlyResource() throws {
+        let envelope = try XCTUnwrap(
+            CountyStoryPackCatalog.envelopes.first { $0.pack.id == "mayo.grainne-1593" }
+        )
+        XCTAssertThrowsError(
+            try CountyStoryPackValidator.validate(envelope, releaseTarget: .commercial)
+        ) { error in
+            XCTAssertEqual(
+                error as? CountyStoryPackError,
+                .commercialRightsBlocked("source.sp63-170")
+            )
+        }
+    }
 }
 
 /// The runtime enums and the shared documented list in
@@ -429,6 +492,22 @@ final class CountyContractEnumsParityTests: XCTestCase {
         // authoredUse has no runtime enum; assert the documented D27 list from
         // CountyExercise.authoredUse.
         XCTAssertEqual(strings("authoredUses"), ["ordering", "audioPrompted", "delayedRecall"])
+        XCTAssertEqual(
+            strings("historicalCertainties"),
+            Set(HistoricalCertainty.allCases.map(\.rawValue))
+        )
+        XCTAssertEqual(
+            strings("evidenceKinds"),
+            Set(CountyEvidenceKind.allCases.map(\.rawValue))
+        )
+        XCTAssertEqual(
+            strings("rightsPostures"),
+            Set(CountyRightsPosture.allCases.map(\.rawValue))
+        )
+        XCTAssertEqual(
+            strings("conversationSettings"),
+            CountyStoryPackValidator.validConversationSettings
+        )
     }
 
     func testCompatibilityTableCoversTheAdapterDefaults() throws {

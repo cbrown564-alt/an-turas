@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "pack": {
     "id": "meath.trim-de-lacy",
-    "revision": 2,
+    "revision": 3,
     "scope": "completeCounty",
     "title": "Trim: an old land, a grant and a castle at the ford",
     "presentation": {
@@ -200,61 +200,403 @@
         "id": "evidence.meath.m01",
         "kind": "evidence",
         "value": "1172 royal grant of Meath to Hugh de Lacy",
-        "status": "historian-review-open"
+        "status": "historian-review-open",
+        "evidenceRecord": {
+          "claimIDs": [
+            "M01"
+          ],
+          "evidenceKind": "charter",
+          "certainty": "recorded",
+          "dateBounds": "1172 Wexford grant · 14th-century manuscript copy",
+          "reconstructionState": "none",
+          "title": "Henry II's 1172 charter granting Meath to Hugh de Lacy for fifty knights' service",
+          "summary": "Before sailing from Wexford in spring 1172, King Henry II granted the kingdom of Meath (Mide) to Hugh de Lacy in fee for the service of fifty knights, defining the territory explicitly 'as Murchad Ua Máel Sechlainn held it' (sicut Murchardus Hu-Melachlin eam tenuit).",
+          "supports": [
+            "Proves both the sweeping Anglo-Norman feudal claim and its dependence on an older Gaelic royal territory—Henry had to name King Murchad Ua Máel Sechlainn (d. 1153) to define what he was giving away.",
+            "Sharpens the Irish grammar of possession (Tá … agam / agat): holding a parchment grant was a claim from above, not immediate control or local consent."
+          ],
+          "leavesUncertain": [
+            "No original 1172 wax-sealed parchment sheet survives; the Latin charter text survives through fourteenth-century administrative copies (including NLI MS_UR_038189 / BL Hargrave MS 313 and Goran/Gormanston cartulary traditions)."
+          ],
+          "attributionCredit": "National Library of Ireland MS_UR_038189 (14th-c. copy); Gormanston Register; CELT Annales Hiberniae s.a. 1172",
+          "rightsPosture": "citationOnlyNoImage",
+          "citations": [
+            {
+              "repository": "National Library of Ireland",
+              "reference": "MS_UR_038189 — Carta Henrici Regis Angliae Hugoni de Lacy, de terris in Hibernia (14th-century copy of 1172 grant)",
+              "editionOrCalendar": "NLI microfilm n.1182, p. 1383 / British Library Hargrave MS 313",
+              "url": "https://catalogue.nli.ie/Record/MS_UR_038189"
+            },
+            {
+              "repository": "CELT — Corpus of Electronic Texts (UCC)",
+              "reference": "James Grace / Annales Hiberniae s.a. 1172 & Note 38 (charter text)",
+              "editionOrCalendar": "Printed Latin charter text defining Meath sicut Murchardus Hu-Melachlin eam tenuit for 50 knights' service",
+              "url": "https://celt.ucc.ie/published/L100001/note038.html"
+            }
+          ],
+          "transcription": "“…dedisse et concessisse, et presenti charta mea confirmasse Hugoni de Lacy pro servitio suo terram de Midia cum omnibus pertinentiis suis per servitium quinquaginta militum… sicut Murchardus Hu-Melachlin melius eam tenuit…”",
+          "translation": "“…I have given and granted, and by my present charter confirmed, to Hugh de Lacy for his service the land of Meath with all its appurtenances by the service of fifty knights… just as Murchad Ua Máel Sechlainn best held it…”",
+          "competingReadings": []
+        },
+        "d36BriefPath": "content/meath/trim-de-lacy-source-brief.md"
       },
       {
         "id": "evidence.meath.m02",
         "kind": "evidence",
         "value": "Trim chosen as caput at the Boyne ford",
-        "status": "historian-review-open"
+        "status": "historian-review-open",
+        "evidenceRecord": {
+          "claimIDs": [
+            "M02"
+          ],
+          "evidenceKind": "place",
+          "certainty": "recorded",
+          "dateBounds": "Early medieval Áth Troim – 1172 caput selection",
+          "reconstructionState": "none",
+          "title": "Áth Troim ('ford of the elder-tree'): Boyne crossing, St Loman's church, and lordship caput",
+          "summary": "Long before 1172, Áth Troim was an established ford across the River Boyne and a venerable Gaelic ecclesiastical settlement associated with St Loman; Hugh de Lacy selected its high south-bank limestone bluff as the caput (chief administrative and military seat) of the new lordship of Meath.",
+          "supports": [
+            "Anchors áth, abhainn, baile, ainm, anseo, and ansiúd in real Boyne geography and place-name continuity (Baile Átha Troim / Trim).",
+            "Shows why the crossing commanded inland movement from the Irish Sea port at Drogheda deep into Mide and Bréifne without confusing strategic utility with local consent."
+          ],
+          "leavesUncertain": [
+            "Topography and church records explain why the Boyne bluff was chosen, not an eyewitness diary of Hugh de Lacy's first arrival."
+          ],
+          "attributionCredit": "Logainm 100028 / Baile Átha Troim (CC BY 4.0); OPW Heritage Ireland Trim Castle; Michael Potterton Medieval Trim (2005)",
+          "rightsPosture": "clearedCommercial",
+          "citations": [
+            {
+              "repository": "Logainm — Placenames Database of Ireland",
+              "reference": "Baile Átha Troim / Trim (ID 100028 / Áth Troim)",
+              "editionOrCalendar": "Attested early medieval ford name ('ford of the elder-tree', trom); CC BY 4.0",
+              "url": "https://www.logainm.ie/en/100028"
+            },
+            {
+              "repository": "Four Courts Press / Michael Potterton",
+              "reference": "Medieval Trim: History and Archaeology (Dublin, 2005)",
+              "editionOrCalendar": "Pre-Norman ecclesiastical settlement of Áth Troim and caput selection",
+              "url": null
+            }
+          ],
+          "transcription": null,
+          "translation": null,
+          "competingReadings": []
+        },
+        "d36BriefPath": "content/meath/trim-de-lacy-source-brief.md"
       },
       {
         "id": "evidence.meath.m03",
         "kind": "evidence",
         "value": "Early house, trench, stockade, attack and refortification",
-        "status": "castle-specialist-review-open"
+        "status": "castle-specialist-review-open",
+        "evidenceRecord": {
+          "claimIDs": [
+            "M03"
+          ],
+          "evidenceKind": "archaeology",
+          "certainty": "recorded",
+          "dateBounds": "1172–1174 · timber ringwork, 1174 burning & refortification",
+          "reconstructionState": "none",
+          "title": "1172–1174 earth-and-timber ringwork, Ruaidrí Ua Conchobair's attack, and excavated burn layer",
+          "summary": "Both The Song of Dermot and the Earl and Alan Hayden's 1995–98 OPW excavations confirm that Trim Castle began not in stone, but as a ditched earth-and-timber ringwork enclosing a fortified house entrusted to Hugh Tyrrel—abandoned and burned during High King Ruaidrí Ua Conchobair's 1174 offensive before Tyrrel reoccupied and refortified it.",
+          "supports": [
+            "Unites Old French textual narrative with hard stratigraphic archaeology: Hayden's trenches beneath the stone keep exposed the curved ringwork ditch, post-holes, charred grain, and burned timber destruction layer from 1174.",
+            "Refutes any smooth, uncontested 'castle building' story—Trim's first Norman stronghold was evacuated, burned to the ground, and rebuilt amid active Gaelic coalition resistance."
+          ],
+          "leavesUncertain": [
+            "Exact troop counts and heroic speeches in the Song of Dermot reflect partisan Anglo-Norman verse rhetoric rather than neutral military reporting."
+          ],
+          "attributionCredit": "Alan R. Hayden, Trim Castle, Co. Meath: Excavations 1995–8 (OPW Archaeological Monograph, 2011); CELT Song of Dermot lines 3221–3340",
+          "rightsPosture": "clearedCommercial",
+          "citations": [
+            {
+              "repository": "Department of Arts, Heritage and the Gaeltacht / Alan R. Hayden",
+              "reference": "Trim Castle, Co. Meath: Excavations 1995–8 (Archaeological Monograph Series 6, Dublin, 2011)",
+              "editionOrCalendar": "Phase 1 ringwork ditch, timber structure, charred grain, and 1174 destruction horizon cut by Phase 2 keep foundations",
+              "url": null
+            },
+            {
+              "repository": "CELT — Corpus of Electronic Texts (UCC)",
+              "reference": "The Song of Dermot and the Earl (ed. G. H. Orpen, 1892), lines 3221–3340",
+              "editionOrCalendar": "1172/1174 fortification under Hugh Tyrrel, Ruaidrí Ua Conchobair's advance, burning, and refortification",
+              "url": "https://celt.ucc.ie/published/T250001-001.html"
+            }
+          ],
+          "transcription": null,
+          "translation": null,
+          "competingReadings": [
+            {
+              "attribution": "Anglo-Norman verse perspective (Song of Dermot)",
+              "reading": "Celebrates Hugh de Lacy and castellan Hugh Tyrrel as chivalric barons while framing Ruaidrí Ua Conchobair's coalition of Gaelic kings as destructive hostings."
+            },
+            {
+              "attribution": "Gaelic annalistic & territorial perspective",
+              "reading": "Frames the 1174 burning of the foreign strongpoint at Áth Troim as legitimate military defence by High King Ruaidrí Ua Conchobair and regional rulers against violent encroachment in Mide."
+            }
+          ]
+        },
+        "d36BriefPath": "content/meath/trim-de-lacy-source-brief.md"
       },
       {
         "id": "evidence.meath.m04",
         "kind": "evidence",
         "value": "Stone castle developed under Hugh and Walter de Lacy and their successors",
-        "status": "castle-specialist-review-open"
+        "status": "castle-specialist-review-open",
+        "evidenceRecord": {
+          "claimIDs": [
+            "M04"
+          ],
+          "evidenceKind": "architecture",
+          "certainty": "recorded",
+          "dateBounds": "c. 1175–1220s · Hugh de Lacy (d. 1186), Walter de Lacy & successors",
+          "reconstructionState": "none",
+          "title": "Three-phase masonry growth of the 20-sided cruciform keep and D-towered curtain wall",
+          "summary": "Built over roughly three to four decades across two generations, Trim's surviving masonry rose in distinct phases: initial plinth/lower keep work begun under Hugh de Lacy before his 1186 killing at Durrow, major raising and internal remodelling of the 20-sided cruciform keep and Dublin Gate under his son Walter de Lacy (c. 1196–1206), and the curtain wall with innovative D-shaped flanking towers (c. 1200–1220s).",
+          "supports": [
+            "Lets learners read masonry joints, putlog lifts, chapel windows, and ground-plan geometry (féach, cloch, balla, mór) as historical layers rather than one single building season.",
+            "Holds domestic elite administration (great hall chambers, chapel, Boyne watergate supply) together with military coercion over three enclosed acres."
+          ],
+          "leavesUncertain": [
+            "Specialists still debate the exact height reached by the central keep before Hugh de Lacy's death in 1186 versus Walter de Lacy's c. 1196–1206 campaign (David Sweetman vs Tadhg O'Keeffe & Alan Hayden)."
+          ],
+          "attributionCredit": "OPW Heritage Ireland Trim Castle; Alan Hayden (2011); P. David Sweetman (1998); Tadhg O'Keeffe",
+          "rightsPosture": "clearedCommercial",
+          "citations": [
+            {
+              "repository": "Office of Public Works / Heritage Ireland",
+              "reference": "Trim Castle National Monument record",
+              "editionOrCalendar": "Cruciform 20-sided keep, three-acre enclosure, Dublin Gate, and Barbican",
+              "url": "https://heritageireland.ie/places-to-visit/trim-castle/"
+            },
+            {
+              "repository": "Proceedings of the Royal Irish Academy / P. David Sweetman",
+              "reference": "'Archaeological excavations at Trim Castle, Co. Meath, 1971–74', PRIA 78C (1978), & Alan Hayden (2011)",
+              "editionOrCalendar": "Stratigraphic and masonry phasing of keep and curtain towers",
+              "url": null
+            }
+          ],
+          "transcription": null,
+          "translation": null,
+          "competingReadings": [
+            {
+              "attribution": "Early Hugh de Lacy keep inception (Hayden / Sweetman)",
+              "reading": "Places the laying out and lower stages of the stone keep in the late 1170s–1180s under Hugh de Lacy following the 1174 burning, completed and heightened under Walter de Lacy."
+            },
+            {
+              "attribution": "Later Walter de Lacy monumentalisation emphasis",
+              "reading": "Emphasises how much of the visible upper keep, internal floor reconfiguration, and D-towered curtain defence belongs to Walter de Lacy's turn-of-the-thirteenth-century lordship."
+            }
+          ]
+        },
+        "d36BriefPath": "content/meath/trim-de-lacy-source-brief.md"
       },
       {
         "id": "evidence.meath.m05",
         "kind": "evidence",
         "value": "Medieval town developed beside the castle",
-        "status": "historian-review-open"
+        "status": "historian-review-open",
+        "evidenceRecord": {
+          "claimIDs": [
+            "M05"
+          ],
+          "evidenceKind": "place",
+          "certainty": "recorded",
+          "dateBounds": "Late 12th century – present · walled borough & living town",
+          "reconstructionState": "none",
+          "title": "Medieval borough of Trim, town walls, religious houses, and present civic afterlife",
+          "summary": "Alongside the castle grew one of medieval Ireland's major walled towns—chartered by Walter de Lacy, bridged across the Boyne, ringed by monasteries (St Mary's Abbey with the Yellow Steeple, Newtown Trim cathedral priory, friaries), and inhabited continuously into modern Baile Átha Troim.",
+          "supports": [
+            "Prevents monumental castle walls from swallowing the merchants, craftspeople, clergy, and modern residents who lived around the Boyne ford.",
+            "Connects Meath's twelfth-century rupture to the long linguistic afterlife on the 32-county spine, where Anglo-Norman surnames themselves eventually entered Irish (de Búrca, Mac Gearailt, Buitléir) while Baile Átha Troim retained its pre-Norman ford name."
+          ],
+          "leavesUncertain": [
+            "Surviving borough charters and religious ruins document institutional urban life more fully than the daily speech of ordinary bilingual townspeople."
+          ],
+          "attributionCredit": "Michael Potterton, Medieval Trim (2005); Irish Historic Towns Atlas No. 14: Trim (Anngret Simms, H. B. Clarke, Raymond Gillespie, & Michael Potterton, RIA, 2004)",
+          "rightsPosture": "clearedCommercial",
+          "citations": [
+            {
+              "repository": "Royal Irish Academy — Irish Historic Towns Atlas",
+              "reference": "Michael Potterton, IHTA No. 14: Trim (Dublin, 2004)",
+              "editionOrCalendar": "Cartographic, documentary, and archaeological record of Trim's medieval streets, bridge, walls, and religious houses",
+              "url": null
+            }
+          ],
+          "transcription": null,
+          "translation": null,
+          "competingReadings": []
+        },
+        "d36BriefPath": "content/meath/trim-de-lacy-source-brief.md"
       },
       {
         "id": "evidence.meath.m07",
         "kind": "evidence",
         "value": "Anglo-Norman conquest marked by violence and dispossession",
-        "status": "sensitivity-review-open"
+        "status": "sensitivity-review-open",
+        "evidenceRecord": {
+          "claimIDs": [
+            "M07"
+          ],
+          "evidenceKind": "annal",
+          "certainty": "recorded",
+          "dateBounds": "1171–1186 · Kingdom of Mide, Hill of Ward (1172), Durrow (1186)",
+          "reconstructionState": "none",
+          "title": "Pre-1172 Gaelic Mide and the violence and dispossession of the de Lacy conquest",
+          "summary": "Gaelic annals and Gerald of Wales record that turning Henry II's 1172 parchment into the Lordship of Meath entailed armed dispossession of Ua Máel Sechlainn and regional dynasties, the killing of Bréifne king Tigernán Ua Ruairc at the 1172 Hill of Ward (Tlachtga) parley, monastic plunder, and Hugh de Lacy's own assassination by a young Irishman (Gilla Gan Inathar Ua Miadaig) while building a castle on Columba's monastery at Durrow in 1186.",
+          "supports": [
+            "Ensures pre-1172 Mide has named rulers (Ua Máel Sechlainn, Tigernán Ua Ruairc) and real institutional weight before Henry's charter appears.",
+            "Satisfies An Turas's multi-voice historical ethic: admiring Trim Castle's masonry never requires treating conquest as empty-land settlement or bloodless progress."
+          ],
+          "leavesUncertain": [
+            "Surviving chronicles record named kings, abbots, and barons far more completely than displaced tenant families whose tenures shifted beneath new manorial grants."
+          ],
+          "attributionCredit": "Annals of Ulster, Annals of Loch Cé & Annals of Tigernach (1172–1186, CELT); Expugnatio Hibernica",
+          "rightsPosture": "publicDomain",
+          "citations": [
+            {
+              "repository": "CELT — Corpus of Electronic Texts (UCC)",
+              "reference": "Annals of Loch Cé & Annals of Ulster s.a. 1172 (killing of Tigernán Ua Ruairc at Tlachtga) & s.a. 1186 (killing of Hugh de Lacy at Durrow)",
+              "editionOrCalendar": "Contemporary Gaelic annalistic testimony on the conquest of Mide",
+              "url": "https://celt.ucc.ie/published/T100010A/"
+            },
+            {
+              "repository": "Royal Irish Academy / A. B. Scott & F. X. Martin (eds.)",
+              "reference": "Expugnatio Hibernica: The Conquest of Ireland by Giraldus Cambrensis (Dublin, 1978)",
+              "editionOrCalendar": "Contrasting Cambro-Norman account of the Hill of Ward parley and Meath incastellation",
+              "url": null
+            }
+          ],
+          "transcription": "AU 1186: Hugo de Laci, malis Hibernie onustus, a quodam iuvene de Mide in Durmagh Coluim Cille decollatus est.",
+          "translation": "“Hugh de Lacy, laden with the injuries of Ireland, was beheaded at Durrow of Colum Cille by a certain young man of Mide.”",
+          "competingReadings": [
+            {
+              "attribution": "Gaelic annalistic judgment (AU / ALC 1172–1186)",
+              "reading": "Portrays de Lacy as 'destroyer and profaner of sanctuaries and churches' whose seizure of secular and monastic lands in Mide provoked his 1186 killing at Durrow."
+            },
+            {
+              "attribution": "Anglo-Norman administrative & chronicler view",
+              "reading": "Presents de Lacy as the Crown's chief feudatory and organizer of manors, boroughs, and castles in Meath, blaming the 1172 Hill of Ward bloodshed on treachery during parley."
+            }
+          ]
+        },
+        "d36BriefPath": "content/meath/trim-de-lacy-source-brief.md"
       },
       {
         "id": "source.meath.trim-opw",
         "kind": "source",
         "value": "Heritage Ireland · Trim Castle",
-        "status": "official-source-castle-review-open"
+        "status": "official-source-castle-review-open",
+        "evidenceRecord": {
+          "claimIDs": [
+            "M02",
+            "M04",
+            "M05"
+          ],
+          "evidenceKind": "secondarySynthesis",
+          "certainty": "recorded",
+          "dateBounds": "Current OPW National Monument record",
+          "reconstructionState": "none",
+          "title": "OPW Heritage Ireland — Trim Castle National Monument Guide",
+          "summary": "Official Office of Public Works monument synthesis covering Ireland's largest Anglo-Norman castle (~30,000 sq m / 3 acres), the ~30-year building span under Hugh and Walter de Lacy, the 20-sided cruciform keep, Dublin Gate, Barbican, and Boyne water defences.",
+          "supports": [
+            "Provides verified public architectural metrics and multi-decade phasing overview.",
+            "Frames present-day conservation and visitor access inside living Trim."
+          ],
+          "leavesUncertain": [
+            " commissioned OPW site photography requires written reuse permission unless using disclosed CC BY-SA 4.0 photography or original measured diagrams."
+          ],
+          "attributionCredit": "Office of Public Works / Heritage Ireland — Trim Castle",
+          "rightsPosture": "citationOnlyNoImage",
+          "citations": [
+            {
+              "repository": "Office of Public Works / Heritage Ireland",
+              "reference": "Trim Castle Visitor & Monument Record",
+              "editionOrCalendar": "Official national monument guide",
+              "url": "https://heritageireland.ie/places-to-visit/trim-castle/"
+            }
+          ],
+          "transcription": null,
+          "translation": null,
+          "competingReadings": []
+        },
+        "d36BriefPath": "content/meath/trim-de-lacy-source-brief.md"
       },
       {
         "id": "source.meath.song",
         "kind": "source",
         "value": "CELT · The Song of Dermot and the Earl (Trim fortification and attack, lines 3221–3340)",
-        "status": "primary-text-historian-review-open"
+        "status": "primary-text-historian-review-open",
+        "evidenceRecord": {
+          "claimIDs": [
+            "M03",
+            "M07"
+          ],
+          "evidenceKind": "manuscript",
+          "certainty": "recorded",
+          "dateBounds": "Events of 1172–1174 · Anglo-Norman Old French verse c. 1190s–1225",
+          "reconstructionState": "none",
+          "title": "The Song of Dermot and the Earl (La Geste des Engleis en Yrlande), lines 3221–3340",
+          "summary": "Surviving in Lambeth Palace MS Carew 596 (published on CELT from Goddard Henry Orpen's 1892 edition), the Old French rhymed chronicle narrates Hugh de Lacy fortifying a house (meisun) at Trim with trench and stockade under Hugh Tyrrel, High King Ruaidrí Ua Conchobair's 1174 advance, Tyrrel's abandonment, the burning and levelling of the fort, and its immediate refortification.",
+          "supports": [
+            "Supplies the earliest detailed narrative of Trim's Phase 1 fortified house, trench, stockade, evacuation, burning, and rebuilding—strikingly confirmed in the ground by Hayden's 1995–98 burn-layer excavations.",
+            "Lets learners inspect source bias directly: vivid physical sequence wrapped in partisan chivalric praise."
+          ],
+          "leavesUncertain": [
+            "Composed decades after 1174 for an Anglo-Norman audience in Ireland; troop totals and speeches cannot be treated as stenography."
+          ],
+          "attributionCredit": "CELT (UCC) T250001-001 · G. H. Orpen (ed.), The Song of Dermot and the Earl (Oxford, 1892), lines 3221–3340",
+          "rightsPosture": "publicDomain",
+          "citations": [
+            {
+              "repository": "CELT — Corpus of Electronic Texts (UCC)",
+              "reference": "The Song of Dermot and the Earl, lines 3221–3340 (Lambeth Palace Carew MS 596)",
+              "editionOrCalendar": "Goddard Henry Orpen, 1892 public-domain edition and translation",
+              "url": "https://celt.ucc.ie/published/T250001-001.html"
+            }
+          ],
+          "transcription": "“Un chastel i ferma / E d'un fossé l'enviruna, / Puis l'enclost d'un heriçun… La meisun unt tut arsé / E le heriçun tut geté…” (ll. 3223–3225, 3307–3308, summary excerpt)",
+          "translation": "“He fortified a castle there and surrounded it with a trench, then enclosed it with a stockade… They burned the house completely and threw down the stockade…”",
+          "competingReadings": []
+        },
+        "d36BriefPath": "content/meath/trim-de-lacy-source-brief.md"
       },
       {
         "id": "source.meath.grant-copy",
         "kind": "source",
-        "value": "Grant of Meath from Henry II to Hugh de Lacy (surviving through later manuscript copies)",
-        "status": "source-identification-open"
-      },
-      {
-        "id": "source.meath.source-brief",
-        "kind": "source",
-        "value": "Trim historical source brief · Anglo-Norman grant, site fabric and dispossession context",
-        "status": "internal-research-draft"
+        "value": "National Library of Ireland MS_UR_038189 · Carta Henrici Regis Angliae Hugoni de Lacy, de terris in Hibernia (14th-century copy of 1172 grant)",
+        "status": "catalogued-copy-specialist-review-open",
+        "evidenceRecord": {
+          "claimIDs": [
+            "M01"
+          ],
+          "evidenceKind": "charter",
+          "certainty": "recorded",
+          "dateBounds": "1172 Wexford text · 14th-century manuscript copy (NLI MS_UR_038189)",
+          "reconstructionState": "none",
+          "title": "NLI MS_UR_038189 — Fourteenth-century copy of Henry II's 1172 Charter of Meath",
+          "summary": "Catalogued at the National Library of Ireland as Carta Henrici Regis Angliae Hugoni de Lacy, de terris in Hibernia ('A grant of lands in Meath and Dublin in 1172, 14th century copy', NLI microfilm n.1182 p. 1383 / British Library Hargrave MS 313), preserving the Latin text of the Wexford grant.",
+          "supports": [
+            "Pins the 1172 grant to a specific, inspectable archival catalogue record rather than a vague textbook reference.",
+            "Makes manuscript transmission honest: we read a fourteenth-century clerk's copy of a twelfth-century royal grant, never a fabricated 1172 parchment facsimile."
+          ],
+          "leavesUncertain": [
+            "Manuscript image reproduction requires advance NLI/BL permission; An Turas cites the verified catalogue record and printed Latin text without bundling an unlicensed folio scan."
+          ],
+          "attributionCredit": "National Library of Ireland Catalogue · MS_UR_038189 (microfilm n.1182, p. 1383; BL Hargrave MS 313)",
+          "rightsPosture": "citationOnlyNoImage",
+          "citations": [
+            {
+              "repository": "National Library of Ireland",
+              "reference": "Catalogue Record MS_UR_038189 — Carta Henrici Regis Angliae Hugoni de Lacy, de terris in Hibernia",
+              "editionOrCalendar": "14th-century copy of the 1172 grant; microfilm n.1182, p. 1383 (original in BL Hargrave MS 313)",
+              "url": "https://catalogue.nli.ie/Record/MS_UR_038189"
+            }
+          ],
+          "transcription": "Carta Henrici Regis Angliae Hugoni de Lacy, de terris in Hibernia (Wexford, 1172; 14th-c. copy)",
+          "translation": "Charter of King Henry of England to Hugh de Lacy concerning the land of Meath in Ireland, held by the service of fifty knights as Murchad Ua Máel Sechlainn held it.",
+          "competingReadings": []
+        },
+        "d36BriefPath": "content/meath/trim-de-lacy-source-brief.md"
       },
       {
         "id": "audio.word.agam",
@@ -423,32 +765,38 @@
       {
         "id": "history.grant",
         "title": "Grant copy and expanded Meath history review",
-        "status": "open"
+        "status": "open",
+        "detail": "Requires qualified specialist review and D24 disposition before meath.trim-de-lacy leaves review-draft status."
       },
       {
         "id": "castle.phasing",
         "title": "Trim fortification and stone phasing review",
-        "status": "open"
+        "status": "open",
+        "detail": "Requires qualified specialist review and D24 disposition before meath.trim-de-lacy leaves review-draft status."
       },
       {
         "id": "sensitivity.conquest",
         "title": "Conquest and dispossession sensitivity review",
-        "status": "open"
+        "status": "open",
+        "detail": "Requires qualified specialist review and D24 disposition before meath.trim-de-lacy leaves review-draft status."
       },
       {
         "id": "irish.expanded",
         "title": "Meath exercise and possession review",
-        "status": "open"
+        "status": "open",
+        "detail": "Requires qualified specialist review and D24 disposition before meath.trim-de-lacy leaves review-draft status."
       },
       {
         "id": "audio.native",
         "title": "Native-speaker audio QA",
-        "status": "open"
+        "status": "open",
+        "detail": "Requires qualified specialist review and D24 disposition before meath.trim-de-lacy leaves review-draft status."
       },
       {
         "id": "rights.trim",
         "title": "Trim imagery and plan rights",
-        "status": "open"
+        "status": "open",
+        "detail": "Requires qualified specialist review and D24 disposition before meath.trim-de-lacy leaves review-draft status."
       }
     ],
     "chapters": [
@@ -462,12 +810,12 @@
             "legacyBeatIndex": null,
             "title": "A grant does not begin the land",
             "context": "Mide · before 1172",
-            "body": "The talamh that Henry II would grant already held an old kingdom, churches, routes, settlements and political claims. Sean means old; baile means town or settlement; ainm means name. Those words come first so the story cannot present Meath as blank space awaiting a castle.",
-            "detail": "The county opens with existing place and authority before the new documentary claim arrives.",
+            "body": "The talamh that Henry II would grant already held an old kingdom, churches, routes, settlements and political claims. Sean means old; baile means town or settlement; ainm means name. Those words come first so the story cannot present Meath as blank space awaiting a castle. For centuries before any Anglo-Norman knight rode north of Dublin, Mide ('the Middle Kingdom') stretched across fertile midland plains from the Irish Sea toward the Shannon—ruled by the Clann Cholmáin kings of the Ua Máel Sechlainn (O'Melaghlin) dynasty, studded with royal assembly hills like Tara and Tlachtga (the Hill of Ward), and dense with monasteries, bishoprics, and cattle wealth.",
+            "detail": "Pre-1172 Mide was the historic Clann Cholmáin kingdom of the Ua Máel Sechlainn dynasty, never blank ground awaiting a charter.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 126,
             "introducedLexemeIDs": [
               "lex.talamh",
               "lex.sean",
@@ -476,7 +824,7 @@
             ],
             "resourceIDs": [
               "evidence.meath.m07",
-              "source.meath.source-brief",
+              "source.meath.grant-copy",
               "audio.word.talamh",
               "audio.word.sean",
               "audio.word.baile",
@@ -514,12 +862,12 @@
             "legacyBeatIndex": null,
             "title": "Mide was a political country, not a future estate",
             "context": "Kingdom and province",
-            "body": "Medieval Mide extended beyond the boundaries of the modern county. Its rulers, churches and communities had their own histories and rivalries. The later lordship reused a famous territorial name while changing who claimed authority over it.",
-            "detail": "Modern county, earlier kingdom and Anglo-Norman lordship overlap; they are not identical shapes.",
+            "body": "Medieval Mide extended beyond the boundaries of the modern county. Its rulers, churches and communities had their own histories and rivalries. The later lordship reused a famous territorial name while changing who claimed authority over it. In the decades before 1172, Mide had been fiercely contested and partitioned among Murchad Ua Máel Sechlainn (d. 1153), his heirs, High King Ruaidrí Ua Conchobair of Connacht, Tigernán Ua Ruairc of Bréifne, and Diarmait Mac Murchada of Leinster. When Henry II drew up a feudal lordship of Meath, he poured new Norman tenure into the mould of that older Gaelic over-kingdom.",
+            "detail": "Twelfth-century Mide encompassed modern Meath, Westmeath, and parts of Longford and Offaly under competing Gaelic kingships.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 80,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m07"
@@ -555,12 +903,12 @@
             "legacyBeatIndex": null,
             "title": "Place-names carry older ground",
             "context": "Áth Troim · Trim",
-            "body": "Áth Troim will matter later as the ford chosen for the new lordship's centre. Naming it now establishes continuity: the castle takes position at an already named crossing. A new fortification does not create the river, ford or memory of the place.",
-            "detail": "The name is evidence of place continuity, not proof that every later story about its origin is exact.",
+            "body": "Áth Troim will matter later as the ford chosen for the new lordship's centre. Naming it now establishes continuity: the castle takes position at an already named crossing. A new fortification does not create the river, ford or memory of the place. Áth Troim means 'ford of the elder-tree' (trom): an early medieval Boyne crossing and church settlement linked in seventh-century Patrician tradition in the Book of Armagh to St Loman, hosting abbots, bishops, and kings centuries before 1172.",
+            "detail": "Book of Armagh traditions and annal notices attest Áth Troim as an ecclesiastical and river-crossing centre centuries before de Lacy.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 71,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m02"
@@ -617,19 +965,22 @@
                   "id": "existing",
                   "text": "The old land has a name and a settlement is there.",
                   "isCorrect": true,
-                  "rationale": "This carries all four words."
+                  "rationale": "This carries all four words.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "empty",
                   "text": "The settlement has a name and the land is old.",
                   "isCorrect": false,
-                  "rationale": "Listen for ar an talamh. It is the land that has a name."
+                  "rationale": "Listen for ar an talamh. It is the land that has a name.",
+                  "misconceptionID": "misconception-empty"
                 },
                 {
                   "id": "castle",
                   "text": "The new land has a name and a settlement is there.",
                   "isCorrect": false,
-                  "rationale": "Sean means old. Listen for it after talamh."
+                  "rationale": "Sean means old. Listen for it after talamh.",
+                  "misconceptionID": "misconception-castle"
                 }
               ],
               "tokens": [],
@@ -649,6 +1000,46 @@
               ],
               "operatesOnSentence": true,
               "recognitionMultipleChoice": true,
+              "learningContract": {
+                "objective": "Recognise talamh, sean, ainm and baile in a complete sentence.",
+                "targets": [
+                  {
+                    "id": "lex.talamh",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.sean",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.ainm",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.baile",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "misconception-empty",
+                    "rationale": "Listen for ar an talamh. It is the land that has a name.",
+                    "feedback": "Listen for ar an talamh. It is the land that has a name."
+                  },
+                  {
+                    "id": "misconception-castle",
+                    "rationale": "Sean means old. Listen for it after talamh.",
+                    "feedback": "Sean means old. Listen for it after talamh."
+                  }
+                ],
+                "successFeedback": "The sentence establishes named, inhabited land before the charter.",
+                "hint": "Listen for talamh sean and ainm in the first clause.",
+                "recovery": {
+                  "guidance": "That answer erases either the name or the settlement. Replay the full line.",
+                  "requiredResponse": "Review the diagnostic note and choose the supported answer."
+                },
+                "completionEvidence": "correctSelection"
+              },
               "phraseFamilyMemberIDs": [
                 "meath.baile.before-grant"
               ]
@@ -664,12 +1055,12 @@
             "legacyBeatIndex": null,
             "title": "No surviving account speaks for everyone in Meath",
             "context": "Sources and silence",
-            "body": "Royal documents, conquest narratives, annals, archaeology and later built fabric preserve different interests. None is the neutral voice of the land. A royal grant can state its claim without that claim becoming local consent.",
+            "body": "Royal documents, conquest narratives, annals, archaeology and later built fabric preserve different interests. None is the neutral voice of the land. A royal grant can state its claim without that claim becoming local consent. Even the violent parley of 1172 at Tlachtga (the Hill of Ward near Athboy)—where Bréifne king Tigernán Ua Ruairc was slain during negotiations with Hugh de Lacy—is narrated in flatly opposite moral terms by the Gaelic Annals of Tigernán/Ulster and by Gerald of Wales.",
             "detail": "Before Henry II's charter enters the record, Mide was already inhabited, named and governed.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 70,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m01",
@@ -727,7 +1118,38 @@
                 "lex.baile"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Produce talamh, ainm and baile in a sentence that precedes the grant.",
+                "targets": [
+                  {
+                    "id": "lex.ainm",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.talamh",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.baile",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Keep tá baile ann together in the second clause."
+                  }
+                ],
+                "successFeedback": "The land is named and inhabited before any new lordship is described.",
+                "hint": "Build Tá ainm ar an talamh first.",
+                "recovery": {
+                  "guidance": "Keep tá baile ann together in the second clause.",
+                  "requiredResponse": "Rebuild the complete line in order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -740,12 +1162,12 @@
             "legacyBeatIndex": null,
             "title": "The opening corrects a frame; it does not recreate a court",
             "context": "Territory · names · later records",
-            "body": "Surviving records establish that Meath was an inhabited political territory and that Trim was an existing named crossing, without allowing one invented household to speak for everyone affected by conquest.",
+            "body": "Surviving records establish that Meath was an inhabited political territory and that Trim was an existing named crossing, without allowing one invented household to speak for everyone affected by conquest. Naming Ua Máel Sechlainn, Ua Ruairc, and St Loman's monastery at Áth Troim keeps pre-grant Mide historically concrete without inventing a fictional peasant household.",
             "detail": "Place-names, annals and church sites witness the pre-1172 world without invented dialogue.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 62,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m02",
@@ -815,7 +1237,43 @@
                 "lex.sean"
               ],
               "operatesOnSentence": false,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Connect the opening headwords to their meanings.",
+                "targets": [
+                  {
+                    "id": "lex.talamh",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.baile",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.ainm",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.sean",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "mismatch-land",
+                    "rationale": "Confuses talamh with another meaning on the board.",
+                    "feedback": "Those two do not match. Try another meaning.",
+                    "trigger": "land"
+                  }
+                ],
+                "successFeedback": "Land, settlement, name and old now describe four different parts of the opening.",
+                "hint": "Ainm is what something is called; sean describes age.",
+                "recovery": {
+                  "guidance": "Those two do not match. Try another meaning.",
+                  "requiredResponse": "Match each remaining pair to complete the board."
+                },
+                "completionEvidence": "reconstructedResponse"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -847,19 +1305,22 @@
                   "id": "existing",
                   "text": "Meath already held communities, names and political claims.",
                   "isCorrect": true,
-                  "rationale": "This is the required starting point."
+                  "rationale": "This is the required starting point.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "empty",
                   "text": "The grant gave the settlements of Meath their first names.",
                   "isCorrect": false,
-                  "rationale": "The places already had names when the grant was made."
+                  "rationale": "The places already had names when the grant was made.",
+                  "misconceptionID": "misconception-empty"
                 },
                 {
                   "id": "castle",
                   "text": "The stone keep at Trim was standing when the grant was made.",
                   "isCorrect": false,
-                  "rationale": "The keep belongs to a later phase of building at Trim."
+                  "rationale": "The keep belongs to a later phase of building at Trim.",
+                  "misconceptionID": "misconception-castle"
                 }
               ],
               "tokens": [],
@@ -873,7 +1334,30 @@
               "recovery": "The other answers treat conquest as settlement of empty ground.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": true
+              "recognitionMultipleChoice": true,
+              "learningContract": {
+                "objective": "Recognise Meath as an existing political and inhabited territory.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "misconception-empty",
+                    "rationale": "The places already had names when the grant was made.",
+                    "feedback": "The places already had names when the grant was made."
+                  },
+                  {
+                    "id": "misconception-castle",
+                    "rationale": "The keep belongs to a later phase of building at Trim.",
+                    "feedback": "The keep belongs to a later phase of building at Trim."
+                  }
+                ],
+                "successFeedback": "The grant enters an existing world; it does not create one.",
+                "hint": "Choose the answer that keeps people and place visible.",
+                "recovery": {
+                  "guidance": "The other answers treat conquest as settlement of empty ground.",
+                  "requiredResponse": "Review the diagnostic note and choose the supported answer."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -886,12 +1370,12 @@
             "legacyBeatIndex": null,
             "title": "A document is about to claim what already exists",
             "context": "Chapter turn · land to charter",
-            "body": "The old land, settlement and name remain in view as a new paper claim arrives. In 1172 Henry II grants Meath to Hugh de Lacy. The next chapter reads what possession language can reveal—and what it can conceal.",
+            "body": "The old land, settlement and name remain in view as a new paper claim arrives. In 1172 Henry II grants Meath to Hugh de Lacy. The next chapter reads what possession language can reveal—and what it can conceal. In spring 1172, at Wexford, Henry II handed Hugh de Lacy a Latin charter claiming all of Mide.",
             "detail": "The change is a new claim to authority over existing land.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 62,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m01",
@@ -939,7 +1423,38 @@
                 "lex.ainm"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Use baile, sean and ainm in a complete sentence.",
+                "targets": [
+                  {
+                    "id": "lex.baile",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.sean",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.ainm",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Keep tá ainm air together at the end."
+                  }
+                ],
+                "successFeedback": "The sentence keeps time and name attached to the existing place.",
+                "hint": "Begin Tá an baile sean.",
+                "recovery": {
+                  "guidance": "Keep tá ainm air together at the end.",
+                  "requiredResponse": "Type the complete Irish sentence and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -959,12 +1474,12 @@
             "legacyBeatIndex": null,
             "title": "A king says the land is Hugh's",
             "context": "1172 · grant of Meath",
-            "body": "Henry II granted the talamh of Meath to Hugh de Lacy. The old baile and ainm remain beneath that sentence. Irish expresses possession through agam and agat—at me, at you—rather than a direct verb meaning have. That grammar makes the chapter's question unusually sharp: what does a document say someone has?",
-            "detail": "The language focus exposes possession as a relationship and claim, not a neutral fact.",
+            "body": "Henry II granted the talamh of Meath to Hugh de Lacy. The old baile and ainm remain beneath that sentence. Irish expresses possession through agam and agat—at me, at you—rather than a direct verb meaning have. That grammar makes the chapter's question unusually sharp: what does a document say someone has? Issued at Wexford before Henry II sailed from Ireland in April 1172, the charter granted Meath to Herefordshire baron Hugh de Lacy for the military service of fifty knights—defining its borders explicitly 'as Murchad Ua Máel Sechlainn best held it' (sicut Murchardus Hu-Melachlin melius eam tenuit). Even on Anglo-Norman parchment, Henry had to invoke a Gaelic king's tenure to measure the grant.",
+            "detail": "Henry II's 1172 Wexford charter defined de Lacy's fifty-knight fief explicitly 'as Murchad Ua Máel Sechlainn held it.'",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 104,
             "introducedLexemeIDs": [
               "lex.agam",
               "lex.agat"
@@ -987,12 +1502,12 @@
             "legacyBeatIndex": null,
             "title": "The grant survives through later copies",
             "context": "Document transmission · later copies",
-            "body": "The 1172 grant is known through later manuscript copies and antiquarian transmission rather than an original sealed charter surviving intact from that year.",
-            "detail": "Later manuscript copies preserve the substance of Henry II's claim while reminding us how medieval charters survive.",
+            "body": "The 1172 grant is known through later manuscript copies and antiquarian transmission rather than an original sealed charter surviving intact from that year. No original 1172 parchment with Henry II's wax Great Seal survives. Instead, historians read the Latin text through fourteenth-century administrative copies—pinned in the National Library of Ireland catalogue as MS_UR_038189 (Carta Henrici Regis Angliae Hugoni de Lacy, de terris in Hibernia, microfilm n.1182 p. 1383 / British Library Hargrave MS 313) alongside the Gormanston Register.",
+            "detail": "Pinned to NLI MS_UR_038189 (14th-century copy), the charter's survival teaches real manuscript transmission rather than fake parchment graphics.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 71,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m01",
@@ -1010,12 +1525,12 @@
             "legacyBeatIndex": null,
             "title": "New words do not make a new world",
             "context": "nua · new · tóg · take or raise",
-            "body": "Nua means new. Tóg can mean take, lift or raise and will later carry castle building. Here the document offers a new claim to old land. Hugh still had to turn paper authority into control through alliances, delegation, fortification and violence.",
+            "body": "Nua means new. Tóg can mean take, lift or raise and will later carry castle building. Here the document offers a new claim to old land. Hugh still had to turn paper authority into control through alliances, delegation, fortification and violence. To enforce that fifty-knight charter across Mide, Hugh de Lacy sub-infeudated baronies to lieutenants like Adam de Feipo, Gilbert de Nugent, Richard Fleming, and Hugh Tyrrel, planting earth-and-timber mottes and ringworks at strategic river crossings.",
             "detail": "The grant is a consequential act, but it is not self-executing possession.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 86,
             "introducedLexemeIDs": [
               "lex.nua",
               "lex.tog"
@@ -1081,7 +1596,42 @@
                 "lex.tog"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Hear the possession forms and new-record action in context.",
+                "targets": [
+                  {
+                    "id": "lex.agam",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.agat",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.nua",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.tog",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Keep tóg é together as the final instruction."
+                  }
+                ],
+                "successFeedback": "First the line names who holds the new record; then it asks what you hold and tells you to take it.",
+                "hint": "Build Tá taifead nua agam first; cad atá agat follows.",
+                "recovery": {
+                  "guidance": "Keep tóg é together as the final instruction.",
+                  "requiredResponse": "Rebuild the complete line in order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -1094,12 +1644,12 @@
             "legacyBeatIndex": null,
             "title": "A royal grant is not local consent",
             "context": "Authority claimed from above",
-            "body": "The charter records what Henry claimed power to give and what Hugh was expected to hold. It does not record agreement from the people, churches or rulers whose land and obligations were being reassigned.",
+            "body": "The charter records what Henry claimed power to give and what Hugh was expected to hold. It does not record agreement from the people, churches or rulers whose land and obligations were being reassigned. Later in 1172 at the Hill of Ward (Tlachtga), negotiations between Hugh de Lacy and Tigernán Ua Ruairc ended in Ua Ruairc's decapitation and the display of his head at Dublin—underscoring that parchment grants advanced through blood and coercion.",
             "detail": "What a king claims on parchment and what local communities consent to are two different things.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 68,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m01",
@@ -1117,12 +1667,12 @@
             "legacyBeatIndex": null,
             "title": "What the grant does not list",
             "context": "Named grantee · unnamed lives",
-            "body": "The copied grant centres king, grantee, territory and service. It does not inventory every community, church, right or dependency affected by the transfer. That silence is structural: a document made to confer lordship is not a census of those placed beneath it.",
+            "body": "The copied grant centres king, grantee, territory and service. It does not inventory every community, church, right or dependency affected by the transfer. That silence is structural: a document made to confer lordship is not a census of those placed beneath it. Beneath the Latin clause cum omnibus pertinentiis suis ('with all its appurtenances') sat real Gaelic betaghs (biatach farming communities), church tenants, mills, weirs, and pastures.",
             "detail": "Notice who is named in parchment, who is folded silently into territory, and which older ties vanish from the record.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 67,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m01",
@@ -1160,19 +1710,22 @@
                   "id": "you",
                   "text": "Cad atá agat?",
                   "isCorrect": true,
-                  "rationale": "Agat means at you."
+                  "rationale": "Agat means at you.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "me",
                   "text": "Cad atá agam?",
                   "isCorrect": false,
-                  "rationale": "Agam means at me."
+                  "rationale": "Agam means at me.",
+                  "misconceptionID": "misconception-me"
                 },
                 {
                   "id": "land",
                   "text": "Tá talamh ann.",
                   "isCorrect": false,
-                  "rationale": "This says land is there."
+                  "rationale": "This says land is there.",
+                  "misconceptionID": "misconception-land"
                 }
               ],
               "tokens": [],
@@ -1188,7 +1741,35 @@
                 "lex.agat"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Notice the agam / agat possession pattern.",
+                "targets": [
+                  {
+                    "id": "lex.agat",
+                    "capability": "interpreted"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "misconception-me",
+                    "rationale": "Agam means at me.",
+                    "feedback": "Agam means at me."
+                  },
+                  {
+                    "id": "misconception-land",
+                    "rationale": "This says land is there.",
+                    "feedback": "This says land is there."
+                  }
+                ],
+                "successFeedback": "Cad atá agat? asks what is at you—what you have.",
+                "hint": "Agat points to you.",
+                "recovery": {
+                  "guidance": "Agam points to me; choose the form ending in -at.",
+                  "requiredResponse": "Review the diagnostic note and choose the supported answer."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -1201,12 +1782,12 @@
             "legacyBeatIndex": null,
             "title": "The document proves a grant, not possession on the ground",
             "context": "Charter claim · conquest process",
-            "body": "The grant is strong evidence that Henry conferred Meath on Hugh in 1172. Its words alone cannot prove the reach of immediate control, identify every displaced claim or turn resistance into a footnote.",
+            "body": "The grant is strong evidence that Henry conferred Meath on Hugh in 1172. Its words alone cannot prove the reach of immediate control, identify every displaced claim or turn resistance into a footnote. Holding NLI MS_UR_038189's Latin grant text beside the Gaelic annals prevents royal legal grammar from masquerading as social reality on the ground.",
             "detail": "Paper and ground remain separate evidence registers throughout the county.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 62,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m01",
@@ -1245,19 +1826,22 @@
                   "id": "copy",
                   "text": "Tá cóip den deontas agam.",
                   "isCorrect": true,
-                  "rationale": "This keeps possession with the object."
+                  "rationale": "This keeps possession with the object.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "land",
                   "text": "Tá an Mhí ar fad agam.",
                   "isCorrect": false,
-                  "rationale": "This claims ownership of all Meath rather than holding a copy of the grant."
+                  "rationale": "This claims ownership of all Meath rather than holding a copy of the grant.",
+                  "misconceptionID": "misconception-land"
                 },
                 {
                   "id": "you",
                   "text": "Tá cóip den deontas agat.",
                   "isCorrect": false,
-                  "rationale": "This says you have it rather than answering for me."
+                  "rationale": "This says you have it rather than answering for me.",
+                  "misconceptionID": "misconception-you"
                 }
               ],
               "tokens": [],
@@ -1274,7 +1858,39 @@
                 "lex.agat"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Respond with agam in a bounded evidence sentence.",
+                "targets": [
+                  {
+                    "id": "lex.agam",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.agat",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "misconception-land",
+                    "rationale": "This claims ownership of all Meath rather than holding a copy of the grant.",
+                    "feedback": "This claims ownership of all Meath rather than holding a copy of the grant."
+                  },
+                  {
+                    "id": "misconception-you",
+                    "rationale": "This says you have it rather than answering for me.",
+                    "feedback": "This says you have it rather than answering for me."
+                  }
+                ],
+                "successFeedback": "Tá cóip den deontas agam — you have a copy of the grant, not the land it claims.",
+                "hint": "Choose the answer about the document in hand.",
+                "recovery": {
+                  "guidance": "The land answer confuses holding the record with owning Meath.",
+                  "requiredResponse": "Choose the fitting Irish reply for this prompt."
+                },
+                "completionEvidence": "validDialogueTurn"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -1318,7 +1934,25 @@
               "recovery": "Do not begin with the document; move existing land first.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Sequence the grant inside the conquest process.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Do not begin with the document; move existing land first."
+                  }
+                ],
+                "successFeedback": "The paper claim enters existing land and must be enforced on the ground.",
+                "hint": "The land and communities come before the grant.",
+                "recovery": {
+                  "guidance": "Do not begin with the document; move existing land first.",
+                  "requiredResponse": "Put the sequence steps in causal order and check again."
+                },
+                "completionEvidence": "orderedSequence"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -1331,12 +1965,12 @@
             "legacyBeatIndex": null,
             "title": "A paper centre needs a physical centre",
             "context": "Chapter turn · grant to Trim",
-            "body": "To hold a vast lordship, Hugh needed places from which authority could be organised and defended. Trim's ford and river offered one such centre. The next chapter leaves the copied grant and reads the ground.",
+            "body": "To hold a vast lordship, Hugh needed places from which authority could be organised and defended. Trim's ford and river offered one such centre. The next chapter leaves the copied grant and reads the ground. Above all other crossings in eastern Mide, Hugh de Lacy fixed his chief seat on the south limestone bank of the River Boyne at Áth Troim.",
             "detail": "The story shifts from documentary claim to topographic choice.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 62,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m02"
@@ -1384,7 +2018,42 @@
                 "lex.talamh"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Produce agam, nua and tóg while distinguishing record from land.",
+                "targets": [
+                  {
+                    "id": "lex.nua",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.agam",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.tog",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.talamh",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Keep ach ní talamh é as the final evidence limit."
+                  }
+                ],
+                "successFeedback": "The sentence keeps the document in hand and the land outside it.",
+                "hint": "Build Tá taifead nua agam first.",
+                "recovery": {
+                  "guidance": "Keep ach ní talamh é as the final evidence limit.",
+                  "requiredResponse": "Type the complete Irish sentence and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -1404,12 +2073,12 @@
             "legacyBeatIndex": null,
             "title": "The ford makes Trim useful",
             "context": "Áth Troim · River Boyne",
-            "body": "The possession question from the grant remains open: Cad atá agat? The claim is nua — new — but paper does not control the ground. To tóg — raise — a centre, Hugh turns to place. An áth is a ford and an abhainn is a river; anseo and ansiúd make the site readable.",
-            "detail": "Topography explains why the lordship's centre forms here without implying that strategic value equals consent.",
+            "body": "The possession question from the grant remains open: Cad atá agat? The claim is nua — new — but paper does not control the ground. To tóg — raise — a centre, Hugh turns to place. An áth is a ford and an abhainn is a river; anseo and ansiúd make the site readable. Here the River Boyne (An Bhóinn) cut a shallow fordable limestone shelf roughly forty-five kilometres northwest of Dublin and upstream from the sea-port of Drogheda, allowing boats, horsemen, and supply carts to link the Irish Sea coast with the midland plains.",
+            "detail": "Trim's limestone bluff above the Boyne connected Irish Sea shipping at Drogheda with inland routes across Mide.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 120,
             "introducedLexemeIDs": [
               "lex.ath",
               "lex.abhainn",
@@ -1456,12 +2125,12 @@
             "legacyBeatIndex": null,
             "title": "Trim becomes the lordship's centre",
             "context": "Caput · administrative centre",
-            "body": "Trim served as the caput, the chief centre, of the lordship. The ford, river and surrounding routes gave physical form to a grant whose territory was much larger than any one castle could see.",
+            "body": "Trim served as the caput, the chief centre, of the lordship. The ford, river and surrounding routes gave physical form to a grant whose territory was much larger than any one castle could see. From Trim, writs, knights' summonses, manorial rents, and military hostings radiated across de Lacy's seigniorial liberty of Meath, where he exercised near-viceregal jurisdiction.",
             "detail": "Caput is introduced as a historical term, not as a claim that all Meath became orderly from this point.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 62,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m02"
@@ -1497,12 +2166,12 @@
             "legacyBeatIndex": null,
             "title": "The crossing remains in the name",
             "context": "Áth Troim · Trim",
-            "body": "The place-name keeps the áth visible even when later visitors first notice towers and walls. The river is not scenery behind the castle. It is part of the reason the centre was chosen and part of the older place the fortification occupied.",
-            "detail": "Language returns attention from monument to site.",
+            "body": "The place-name keeps the áth visible even when later visitors first notice towers and walls. The river is not scenery behind the castle. It is part of the reason the centre was chosen and part of the older place the fortification occupied. Even Anglo-Norman clerks writing Latin and French charters simply shortened Áth Troim's second word—Troim, genitive of trom ('elder-tree')—into 'Trim', leaving the Gaelic river-ford inside every English mention of the town.",
+            "detail": "English 'Trim' derives directly from Troim ('of the elder-tree') in Irish Áth Troim.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 66,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m02"
@@ -1571,7 +2240,42 @@
                 "lex.ansiud"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Hear and produce áth, abhainn, anseo and ansiúd in a site sentence.",
+                "targets": [
+                  {
+                    "id": "lex.ath",
+                    "capability": "spokenForComparison"
+                  },
+                  {
+                    "id": "lex.abhainn",
+                    "capability": "spokenForComparison"
+                  },
+                  {
+                    "id": "lex.anseo",
+                    "capability": "spokenForComparison"
+                  },
+                  {
+                    "id": "lex.ansiud",
+                    "capability": "spokenForComparison"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "If recording is unavailable, replay the model and continue without saving audio."
+                  }
+                ],
+                "successFeedback": "The sentence places the crossing and settlement in one field.",
+                "hint": "Keep anseo with the ford and ansiúd with the settlement.",
+                "recovery": {
+                  "guidance": "If recording is unavailable, replay the model and continue without saving audio.",
+                  "requiredResponse": "Compare your voice with the model or continue after listening again."
+                },
+                "completionEvidence": "completedRecordCompare"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -1584,12 +2288,12 @@
             "legacyBeatIndex": null,
             "title": "A strategic place is still a contested place",
             "context": "Topography and conquest",
-            "body": "The ford helps explain why Hugh chose Trim as a centre. It does not make the seizure of authority inevitable, peaceful or beneficial to everyone already tied to the land. Route logic answers where, not whether the conquest was accepted.",
+            "body": "The ford helps explain why Hugh chose Trim as a centre. It does not make the seizure of authority inevitable, peaceful or beneficial to everyone already tied to the land. Route logic answers where, not whether the conquest was accepted. Occupying an older ecclesiastical and royal crossing also displaced or subordinated existing religious and secular claims right beside the river.",
             "detail": "Strategic geography explains why Trim mattered militarily, not whether conquest was welcomed.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 62,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m02",
@@ -1626,19 +2330,22 @@
                   "id": "here",
                   "text": "anseo",
                   "isCorrect": true,
-                  "rationale": "Anseo means here."
+                  "rationale": "Anseo means here.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "there",
                   "text": "ansiúd",
                   "isCorrect": false,
-                  "rationale": "Ansiúd means there."
+                  "rationale": "Ansiúd means there.",
+                  "misconceptionID": "misconception-there"
                 },
                 {
                   "id": "old",
                   "text": "sean",
                   "isCorrect": false,
-                  "rationale": "Sean means old."
+                  "rationale": "Sean means old.",
+                  "misconceptionID": "misconception-old"
                 }
               ],
               "tokens": [],
@@ -1655,7 +2362,39 @@
                 "lex.anseo"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Use anseo in a complete sentence about the ford.",
+                "targets": [
+                  {
+                    "id": "lex.ath",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.anseo",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "misconception-there",
+                    "rationale": "Ansiúd means there.",
+                    "feedback": "Ansiúd means there."
+                  },
+                  {
+                    "id": "misconception-old",
+                    "rationale": "Sean means old.",
+                    "feedback": "Sean means old."
+                  }
+                ],
+                "successFeedback": "Tá an t-áth anseo — the crossing is here.",
+                "hint": "Choose the word meaning here.",
+                "recovery": {
+                  "guidance": "Ansiúd points away from the speaker; anseo points here.",
+                  "requiredResponse": "Review the diagnostic note and choose the supported answer."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -1668,12 +2407,12 @@
             "legacyBeatIndex": null,
             "title": "The ground explains selection, not intention",
             "context": "River, ford and later centre",
-            "body": "The Boyne crossing, surviving castle and historical consensus support Trim as the lordship's centre. They do not preserve Hugh's private first impression of the site or a single recorded moment of choice.",
+            "body": "The Boyne crossing, surviving castle and historical consensus support Trim as the lordship's centre. They do not preserve Hugh's private first impression of the site or a single recorded moment of choice. Open the evidence record on any Trim page to compare the three excavated building phases—1172–74 timber ringwork, Hugh & Walter's 20-sided keep, and Walter's D-towered curtain wall—in the Trim Phasing Explorer.",
             "detail": "A map can show conditions and relationships without staging an arrival scene.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 62,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m02",
@@ -1729,7 +2468,38 @@
                 "lex.abhainn"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Produce áth, anseo and abhainn in a complete sentence.",
+                "targets": [
+                  {
+                    "id": "lex.ath",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.anseo",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.abhainn",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Keep ar an abhainn together at the end."
+                  }
+                ],
+                "successFeedback": "The place-name, position and river now form one grounded line.",
+                "hint": "Begin Tá Áth Troim anseo.",
+                "recovery": {
+                  "guidance": "Keep ar an abhainn together at the end.",
+                  "requiredResponse": "Rebuild the complete line in order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -1761,19 +2531,22 @@
                   "id": "strategy",
                   "text": "Why Trim was useful as a centre of movement and control.",
                   "isCorrect": true,
-                  "rationale": "The geography supports this."
+                  "rationale": "The geography supports this.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "consent",
                   "text": "Why people living near Trim accepted the new lordship.",
                   "isCorrect": false,
-                  "rationale": "A useful crossing tells us little about consent."
+                  "rationale": "A useful crossing tells us little about consent.",
+                  "misconceptionID": "misconception-consent"
                 },
                 {
                   "id": "foundation",
                   "text": "When construction began on the first defences at Trim.",
                   "isCorrect": false,
-                  "rationale": "The river helps locate the stronghold but cannot date its walls."
+                  "rationale": "The river helps locate the stronghold but cannot date its walls.",
+                  "misconceptionID": "misconception-foundation"
                 }
               ],
               "tokens": [],
@@ -1787,7 +2560,30 @@
               "recovery": "Topography cannot prove that conquest was welcomed.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": true
+              "recognitionMultipleChoice": true,
+              "learningContract": {
+                "objective": "Distinguish strategic location from consent.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "misconception-consent",
+                    "rationale": "A useful crossing tells us little about consent.",
+                    "feedback": "A useful crossing tells us little about consent."
+                  },
+                  {
+                    "id": "misconception-foundation",
+                    "rationale": "The river helps locate the stronghold but cannot date its walls.",
+                    "feedback": "The river helps locate the stronghold but cannot date its walls."
+                  }
+                ],
+                "successFeedback": "The crossing explains selection and movement, not acceptance.",
+                "hint": "Choose the answer about where and why the site was useful.",
+                "recovery": {
+                  "guidance": "Topography cannot prove that conquest was welcomed.",
+                  "requiredResponse": "Review the diagnostic note and choose the supported answer."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -1800,12 +2596,12 @@
             "legacyBeatIndex": null,
             "title": "The chosen centre needs enclosure",
             "context": "Chapter turn · ford to first fortification",
-            "body": "Once the grant and crossing are joined, the next action is physical. A house, trench and stockade appear in the conquest narrative; defenders, attackers and rebuilding turn the claimed centre into a contested one.",
+            "body": "Once the grant and crossing are joined, the next action is physical. A house, trench and stockade appear in the conquest narrative; defenders, attackers and rebuilding turn the claimed centre into a contested one. What Hugh de Lacy first threw up on that limestone bluff in 1172–1173 looked nothing like today's towering stone keep.",
             "detail": "The story moves from site logic to the first recorded fortification and its destruction.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 62,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m03",
@@ -1855,6 +2651,41 @@
               ],
               "operatesOnSentence": true,
               "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Use anseo and ansiúd with ford and settlement.",
+                "targets": [
+                  {
+                    "id": "lex.ath",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.anseo",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.baile",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.ansiud",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Keep the two place words in opposite clauses."
+                  }
+                ],
+                "successFeedback": "The contrast makes the site readable across space.",
+                "hint": "Use anseo in the first clause and ansiúd in the second.",
+                "recovery": {
+                  "guidance": "Keep the two place words in opposite clauses.",
+                  "requiredResponse": "Type the complete Irish sentence and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              },
               "phraseFamilyMemberIDs": [
                 "meath.baile.ford-contrast"
               ]
@@ -1877,12 +2708,12 @@
             "legacyBeatIndex": null,
             "title": "The first castle is a fortified house",
             "context": "Trim · early 1170s",
-            "body": "The áth and abhainn return anseo; the wider baile remains ansiúd. The Song of Dermot describes Hugh de Lacy fortifying a teach at Trim, cutting a trench and enclosing it with a stockade. That first caisleán was timber and earth, not the great stone keep visible today.",
-            "detail": "Teach and caisleán enter together: Trim's earliest Norman stronghold began around an inhabited house before stone towers rose above the Boyne.",
+            "body": "The áth and abhainn return anseo; the wider baile remains ansiúd. The Song of Dermot describes Hugh de Lacy fortifying a teach at Trim, cutting a trench and enclosing it with a stockade. That first caisleán was timber and earth, not the great stone keep visible today. In The Song of Dermot and the Earl (lines 3221–3230), Hugh de Lacy fortifies a house (la meisun) at Trim, rings it with a deep ditch (fossé), crowns the bank with a timber stockade (heriçun), and entrusts the garrison to his baron Hugh Tyrrel before departing for England.",
+            "detail": "Song of Dermot lines 3221–3340 and Alan Hayden's 1995–98 excavations converge on a ditched earth-and-timber ringwork.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 104,
             "introducedLexemeIDs": [
               "lex.teach",
               "lex.caislean"
@@ -1925,12 +2756,12 @@
             "legacyBeatIndex": null,
             "title": "The enclosure is attacked and abandoned",
             "context": "Song of Dermot · contested account",
-            "body": "The poem describes Ruaidrí Ua Conchobair's forces moving against Trim. Hugh Tyrrel's defenders abandon the position; the attackers throw down the fortification; the site is later refortified. The sequence preserves resistance, not a smooth march of construction.",
-            "detail": "The conquest source has its own loyalties and rhetoric. Its sequence is valuable without adopting every judgement in its voice.",
+            "body": "The poem describes Ruaidrí Ua Conchobair's forces moving against Trim. Hugh Tyrrel's defenders abandon the position; the attackers throw down the fortification; the site is later refortified. The sequence preserves resistance, not a smooth march of construction. In 1174 High King Ruaidrí Ua Conchobair assembled a wide Gaelic army from Connacht, Bréifne, Oriel, and Mide to strike the new stronghold. Outnumbered after his messengers failed to bring relief in time, Hugh Tyrrel evacuated Trim; Ruaidrí's forces burned the timber house to ash and levelled the stockade into the ditch—yet after the coalition withdrew, Tyrrel rode back and immediately refortified the scarred headland. Remarkably, Alan Hayden's 1995–98 OPW excavations beneath the present stone keep hit that exact curved ringwork ditch filled with charred grain and burned wattle timber, cut straight through by the foundation trenches of the later stone tower.",
+            "detail": "Alan Hayden's 1995–98 excavations exposed the 1174 charred grain and burned timber ringwork layer directly cut by the stone keep's foundations.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 101,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m03",
@@ -1949,12 +2780,12 @@
             "legacyBeatIndex": null,
             "title": "People live inside what maps call a strongpoint",
             "context": "cónaí · living · seas · stand",
-            "body": "Cónaí names living or residence; seas means stand. A fortification required people to keep watch, repair timber, store supplies and occupy a vulnerable position. The evidence does not name their private routines, but it does not permit the castle to become an empty military symbol.",
+            "body": "Cónaí names living or residence; seas means stand. A fortification required people to keep watch, repair timber, store supplies and occupy a vulnerable position. The evidence does not name their private routines, but it does not permit the castle to become an empty military symbol. Excavated animal bones, grain stores, horseshoes, and crossbow bolts from the early levels remind us that holding the Boyne bluff meant feeding watchmen, smiths, and horses inside a precarious timber ring.",
             "detail": "Garrison life meant watchkeeping, storage and daily occupation, even where no household roster survives.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 86,
             "introducedLexemeIDs": [
               "lex.conai",
               "lex.seas"
@@ -2016,19 +2847,22 @@
                   "id": "occupied",
                   "text": "People live in the house. Stand in the castle.",
                   "isCorrect": true,
-                  "rationale": "This matches both clauses."
+                  "rationale": "This matches both clauses.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "river",
                   "text": "People live in the castle. Stand in the house.",
                   "isCorrect": false,
-                  "rationale": "Sa teach places the living in the house. Listen again for the castle."
+                  "rationale": "Sa teach places the living in the house. Listen again for the castle.",
+                  "misconceptionID": "misconception-river"
                 },
                 {
                   "id": "stone",
                   "text": "People live in the house. Stand beside the castle.",
                   "isCorrect": false,
-                  "rationale": "Listen to sa chaisleán. The instruction puts you inside the castle."
+                  "rationale": "Listen to sa chaisleán. The instruction puts you inside the castle.",
+                  "misconceptionID": "misconception-stone"
                 }
               ],
               "tokens": [],
@@ -2047,7 +2881,47 @@
                 "lex.caislean"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": true
+              "recognitionMultipleChoice": true,
+              "learningContract": {
+                "objective": "Recognise teach, cónaí, seas and caisleán in context.",
+                "targets": [
+                  {
+                    "id": "lex.conai",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.teach",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.seas",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.caislean",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "misconception-river",
+                    "rationale": "Sa teach places the living in the house. Listen again for the castle.",
+                    "feedback": "Sa teach places the living in the house. Listen again for the castle."
+                  },
+                  {
+                    "id": "misconception-stone",
+                    "rationale": "Listen to sa chaisleán. The instruction puts you inside the castle.",
+                    "feedback": "Listen to sa chaisleán. The instruction puts you inside the castle."
+                  }
+                ],
+                "successFeedback": "The sentence keeps human occupation inside the fortified place.",
+                "hint": "Cónaí belongs to living; seas is the instruction to stand.",
+                "recovery": {
+                  "guidance": "That answer leaves out either the house or the standing action.",
+                  "requiredResponse": "Review the diagnostic note and choose the supported answer."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2060,12 +2934,12 @@
             "legacyBeatIndex": null,
             "title": "The poem calls some people noble and others rebels",
             "context": "Narrative bias · conquest text",
-            "body": "The Song's labels reveal the perspective of an Anglo-Norman conquest poem: it preserves vivid details about the fortified house, trench, stockade, attack and rebuilding, while casting resistance through partisan eyes.",
+            "body": "The Song's labels reveal the perspective of an Anglo-Norman conquest poem: it preserves vivid details about the fortified house, trench, stockade, attack and rebuilding, while casting resistance through partisan eyes. Composed in Anglo-Norman Old French verse around the turn of the thirteenth century (preserved in Lambeth Carew MS 596), La Geste des Engleis en Yrlande cheers Tyrrel as a loyal castellan while treating Gaelic kings defending Mide as hostile raiders—making side-by-side comparison with the Annals of Ulster and Tigernán essential.",
             "detail": "Reading the poem closely means separating physical detail from partisan praise and blame.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 71,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "source.meath.song",
@@ -2115,7 +2989,25 @@
               "recovery": "Move the rebuilding to the end.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Reconstruct the first fortification's change over time.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Move the rebuilding to the end."
+                  }
+                ],
+                "successFeedback": "The first fortification is interrupted and rebuilt, not steadily completed.",
+                "hint": "The defenders abandon the position before it is thrown down.",
+                "recovery": {
+                  "guidance": "Move the rebuilding to the end.",
+                  "requiredResponse": "Put the sequence steps in causal order and check again."
+                },
+                "completionEvidence": "orderedSequence"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2128,12 +3020,12 @@
             "legacyBeatIndex": null,
             "title": "A conquest poem preserves action through rhetoric",
             "context": "Song of Dermot · archaeology",
-            "body": "The poem supports an early fortified house, trench, stockade, attack and rebuilding. Archaeology and later fabric help place that sequence. Exact troop numbers, speeches and moral labels require separate scrutiny.",
+            "body": "The poem supports an early fortified house, trench, stockade, attack and rebuilding. Archaeology and later fabric help place that sequence. Exact troop numbers, speeches and moral labels require separate scrutiny. Where partisan Old French couplets and scorched twelfth-century soil agree—house, ditch, burning, and rapid reoccupation—the physical sequence stands on rock-solid ground.",
             "detail": "The chapter keeps the valuable event sequence and marks the source's partisan frame.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 62,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m03",
@@ -2170,19 +3062,22 @@
                   "id": "house",
                   "text": "Tá cónaí orthu sa teach.",
                   "isCorrect": true,
-                  "rationale": "This answers where they live."
+                  "rationale": "This answers where they live.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "river",
                   "text": "Tá cónaí orthu sa bhaile.",
                   "isCorrect": false,
-                  "rationale": "That places them in the settlement. Which reply names the house?"
+                  "rationale": "That places them in the settlement. Which reply names the house?",
+                  "misconceptionID": "misconception-river"
                 },
                 {
                   "id": "grant",
                   "text": "Tá cónaí orm sa teach.",
                   "isCorrect": false,
-                  "rationale": "Orm means you are speaking about yourself. The question asks about them."
+                  "rationale": "Orm means you are speaking about yourself. The question asks about them.",
+                  "misconceptionID": "misconception-grant"
                 }
               ],
               "tokens": [],
@@ -2199,7 +3094,39 @@
                 "lex.teach"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Use cónaí and teach in a complete response.",
+                "targets": [
+                  {
+                    "id": "lex.conai",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.teach",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "misconception-river",
+                    "rationale": "That places them in the settlement. Which reply names the house?",
+                    "feedback": "That places them in the settlement. Which reply names the house?"
+                  },
+                  {
+                    "id": "misconception-grant",
+                    "rationale": "Orm means you are speaking about yourself. The question asks about them.",
+                    "feedback": "Orm means you are speaking about yourself. The question asks about them."
+                  }
+                ],
+                "successFeedback": "Tá cónaí orthu sa teach — the fortification remains inhabited.",
+                "hint": "Choose the answer with cónaí and teach.",
+                "recovery": {
+                  "guidance": "Choose the house and use orthu to speak about them.",
+                  "requiredResponse": "Choose the fitting Irish reply for this prompt."
+                },
+                "completionEvidence": "validDialogueTurn"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2243,7 +3170,42 @@
                 "lex.teach"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Use all four chapter words in a complete two-clause sentence.",
+                "targets": [
+                  {
+                    "id": "lex.seas",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.caislean",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.conai",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.teach",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Keep tá cónaí sa teach as the second clause."
+                  }
+                ],
+                "successFeedback": "The strongpoint is both defended and inhabited.",
+                "hint": "Begin Seas sa chaisleán.",
+                "recovery": {
+                  "guidance": "Keep tá cónaí sa teach as the second clause.",
+                  "requiredResponse": "Type the complete Irish sentence and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2256,12 +3218,12 @@
             "legacyBeatIndex": null,
             "title": "Timber gives way to a longer stone project",
             "context": "Chapter turn · early fort to keep",
-            "body": "The first enclosure can be built, broken and rebuilt quickly. The stone castle that dominates Trim belongs to a longer sequence under Hugh, Walter and their successors. The next chapter reads its walls as phases rather than one foundation day.",
+            "body": "The first enclosure can be built, broken and rebuilt quickly. The stone castle that dominates Trim belongs to a longer sequence under Hugh, Walter and their successors. The next chapter reads its walls as phases rather than one foundation day. Burned timber taught a blunt military lesson: to hold Trim permanently against Gaelic counter-offensives—and even under the watchful eye of King Henry II—the de Lacys turned to coursed local limestone.",
             "detail": "The story changes scale and material while keeping the earlier contested ground visible.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 67,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m04",
@@ -2310,7 +3272,42 @@
                 "lex.conai"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Produce caisleán, teach, áth and cónaí in one sentence.",
+                "targets": [
+                  {
+                    "id": "lex.caislean",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.teach",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.ath",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.conai",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Keep tá cónaí ann as the final clause."
+                  }
+                ],
+                "successFeedback": "The fortification remains tied to both place and occupation.",
+                "hint": "Build Tá caisleán agus teach ag an áth first.",
+                "recovery": {
+                  "guidance": "Keep tá cónaí ann as the final clause.",
+                  "requiredResponse": "Type the complete Irish sentence and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2330,12 +3327,12 @@
             "legacyBeatIndex": null,
             "title": "Stone makes the claim monumental",
             "context": "Trim Castle · late twelfth and early thirteenth century",
-            "body": "The earlier teach, caisleán, cónaí and instruction seas return in cloch. A mór keep, defensive balla, ditch and moat turn the centre into a vast built statement. Féach means look: inspect joints, openings and changes rather than read the whole castle as one moment.",
-            "detail": "The later stone monument is a sequence of work, not the first fortification enlarged in a single uninterrupted campaign.",
+            "body": "The earlier teach, caisleán, cónaí and instruction seas return in cloch. A mór keep, defensive balla, ditch and moat turn the centre into a vast built statement. Féach means look: inspect joints, openings and changes rather than read the whole castle as one moment. Enclosing roughly three acres (30,000 square metres) above the Boyne, Trim became the largest Anglo-Norman castle in Ireland. Yet Hugh de Lacy never lived to see its completion: in 1186, while supervising another castle on St Columba's monastery at Durrow, he was beheaded with an axe by Gilla Gan Inathar Ua Miadaig, a young man of Mide—an act the Annals of Ulster framed as reckoning for church and land seizures.",
+            "detail": "Hugh de Lacy's 1186 killing at Durrow meant Trim's stone keep and curtain defences spanned two generations under Hugh and his son Walter de Lacy.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 135,
             "introducedLexemeIDs": [
               "lex.cloch",
               "lex.mor",
@@ -2382,12 +3379,12 @@
             "legacyBeatIndex": null,
             "title": "The castle takes decades, not a day",
             "context": "Hugh, Walter and successors",
-            "body": "Heritage Ireland describes Hugh de Lacy and his successors taking about thirty years to build the castle. The great keep changed through phases; later walls, gates and domestic buildings added further layers.",
-            "detail": "A date range and named succession are more honest than a single ceremonial foundation scene.",
+            "body": "Heritage Ireland describes Hugh de Lacy and his successors taking about thirty years to build the castle. The great keep changed through phases; later walls, gates and domestic buildings added further layers. Archaeological stratigraphy from P. David Sweetman's 1971–74 trenches and Alan Hayden's 1995–98 campaign resolves the masonry into three broad stages across c. 1175–1220s: Hugh de Lacy's initial stone-keep campaign cutting the 1174 burn layer, his elder son Walter de Lacy's (lord of Meath 1189/1194–1241) major raising and internal re-flooring of the keep plus the rectangular Dublin Gate (c. 1196–1206), and the sweeping south/west curtain wall studded with innovative D-shaped open-backed flanking towers and the Trim Gate barbican (c. 1200–1220s).",
+            "detail": "Hayden's 1995–98 excavations trace three major masonry campaigns from the late 1170s through Walter de Lacy's c. 1220 curtain towers.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 88,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m04",
@@ -2424,12 +3421,12 @@
             "legacyBeatIndex": null,
             "title": "The keep resists a simple front",
             "context": "Cruciform plan · twenty exterior faces",
-            "body": "The central keep is cruciform and presents twenty exterior faces. Its shape creates projecting angles, internal rooms and shifting lines of sight around the enclosure. The ground plan records deliberate design and adaptation, not merely a dramatic silhouette.",
+            "body": "The central keep is cruciform and presents twenty exterior faces. Its shape creates projecting angles, internal rooms and shifting lines of sight around the enclosure. The ground plan records deliberate design and adaptation, not merely a dramatic silhouette. Unlike a conventional four-square Norman tower, Trim's central keep thrusts a square tower outward from each of its four faces, producing a cruciform silhouette with twenty exterior corners and three-metre-thick limestone walls that eliminated blind spots while housing private chambers and an east-facing chapel.",
             "detail": "Measured plan and surviving masonry reveal how the keep controlled sightlines across the Boyne.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 72,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m04",
@@ -2506,7 +3503,42 @@
                 "lex.cloch"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Hear and rebuild féach, balla, mór and cloch together.",
+                "targets": [
+                  {
+                    "id": "lex.feach",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.balla",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.mor",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.cloch",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Keep mór cloiche together after balla."
+                  }
+                ],
+                "successFeedback": "The phrase directs attention to material, scale and structure.",
+                "hint": "Begin Féach ar an mballa.",
+                "recovery": {
+                  "guidance": "Keep mór cloiche together after balla.",
+                  "requiredResponse": "Rebuild the complete line in order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2519,12 +3551,12 @@
             "legacyBeatIndex": null,
             "title": "The keep is residence and coercive architecture",
             "context": "Lordship made visible",
-            "body": "Rooms, chapel, storage and circulation show a place used by elite households and administration. Ditch, wall, gate and height show defence and control. Calling it only a home softens its political work; calling it only a weapon erases the lives organised within it.",
+            "body": "Rooms, chapel, storage and circulation show a place used by elite households and administration. Ditch, wall, gate and height show defence and control. Calling it only a home softens its political work; calling it only a weapon erases the lives organised within it. Excavations along the river curtain also revealed a great aisled hall, kitchen ranges, and a stone-lined Boyne watergate channel where boats unloaded supplies directly inside the defended precinct.",
             "detail": "The story holds domestic and coercive functions together.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 63,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m04",
@@ -2555,12 +3587,12 @@
             "legacyBeatIndex": null,
             "title": "Later use changes the stronghold",
             "context": "Floors · openings · domestic adaptation",
-            "body": "The keep was altered as the de Lacy lordship and later occupation changed. Additional levels and adapted rooms show that even the most commanding form was not fixed at first completion.",
+            "body": "The keep was altered as the de Lacy lordship and later occupation changed. Additional levels and adapted rooms show that even the most commanding form was not fixed at first completion. Blocked early doorways, inserted stone corbels, and raised crenellations prove that Walter de Lacy and later lords—including Geoffrey de Geneville and the Mortimer earls of March—kept adapting the tower's interior circulation.",
             "detail": "Stone walls and internal floors record successive phases of change rather than a single frozen design.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 63,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m04",
@@ -2630,7 +3662,43 @@
                 "lex.feach"
               ],
               "operatesOnSentence": false,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Connect the four stone-castle words to their meanings.",
+                "targets": [
+                  {
+                    "id": "lex.cloch",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.balla",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.mor",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.feach",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "mismatch-stone",
+                    "rationale": "Confuses cloch with another meaning on the board.",
+                    "feedback": "Those two do not match. Try another meaning.",
+                    "trigger": "stone"
+                  }
+                ],
+                "successFeedback": "Stone, wall, big and look now describe different parts of inspection.",
+                "hint": "Féach is the action; cloch is the material.",
+                "recovery": {
+                  "guidance": "Those two do not match. Try another meaning.",
+                  "requiredResponse": "Match each remaining pair to complete the board."
+                },
+                "completionEvidence": "reconstructedResponse"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2643,12 +3711,12 @@
             "legacyBeatIndex": null,
             "title": "The present walls do not share one date",
             "context": "Architectural phasing · generations of masonry",
-            "body": "The surviving fabric reflects a long building history under Hugh de Lacy, his son Walter and later lords. Broad phases of timber enclosure, stone keep and curtain wall are clear in the masonry, even where individual walls and openings underwent later alteration.",
+            "body": "The surviving fabric reflects a long building history under Hugh de Lacy, his son Walter and later lords. Broad phases of timber enclosure, stone keep and curtain wall are clear in the masonry, even where individual walls and openings underwent later alteration. Even buildings archaeologists debate the exact course height reached before Hugh's death in 1186 versus Walter's turn-of-the-century campaign—a productive scholarly boundary kept visible in L2/L3.",
             "detail": "Trim Castle grew across generations rather than rising from one single building season.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 65,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m04",
@@ -2685,19 +3753,22 @@
                   "id": "big",
                   "text": "mór",
                   "isCorrect": true,
-                  "rationale": "Mór means big."
+                  "rationale": "Mór means big.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "stone",
                   "text": "cloch",
                   "isCorrect": false,
-                  "rationale": "Cloch means stone."
+                  "rationale": "Cloch means stone.",
+                  "misconceptionID": "misconception-stone"
                 },
                 {
                   "id": "look",
                   "text": "féach",
                   "isCorrect": false,
-                  "rationale": "Féach means look."
+                  "rationale": "Féach means look.",
+                  "misconceptionID": "misconception-look"
                 }
               ],
               "tokens": [],
@@ -2714,7 +3785,39 @@
                 "lex.mor"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Use mór in a complete sentence about the wall.",
+                "targets": [
+                  {
+                    "id": "lex.balla",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.mor",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "misconception-stone",
+                    "rationale": "Cloch means stone.",
+                    "feedback": "Cloch means stone."
+                  },
+                  {
+                    "id": "misconception-look",
+                    "rationale": "Féach means look.",
+                    "feedback": "Féach means look."
+                  }
+                ],
+                "successFeedback": "Tá an balla mór — the wall is big.",
+                "hint": "Choose the word meaning big.",
+                "recovery": {
+                  "guidance": "Cloch names material and féach is an action. The gap describes scale.",
+                  "requiredResponse": "Review the diagnostic note and choose the supported answer."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2746,19 +3849,22 @@
                   "id": "phases",
                   "text": "The first timber fortification was followed by a stone castle built and altered over decades.",
                   "isCorrect": true,
-                  "rationale": "This is the bounded phasing claim."
+                  "rationale": "This is the bounded phasing claim.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "single-day",
                   "text": "Timber defences went up around a stone keep already standing at the ford when Hugh arrived.",
                   "isCorrect": false,
-                  "rationale": "The first defences were timber. The stone keep came later."
+                  "rationale": "The first defences were timber. The stone keep came later.",
+                  "misconceptionID": "misconception-single-day"
                 },
                 {
                   "id": "unchanged",
                   "text": "Hugh finished the stone castle before his successors began work on the town around it.",
                   "isCorrect": false,
-                  "rationale": "The masonry shows changes that continued after Hugh’s time."
+                  "rationale": "The masonry shows changes that continued after Hugh’s time.",
+                  "misconceptionID": "misconception-unchanged"
                 }
               ],
               "tokens": [],
@@ -2772,7 +3878,30 @@
               "recovery": "The present walls do not all belong to one year or one builder.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": true
+              "recognitionMultipleChoice": true,
+              "learningContract": {
+                "objective": "Identify the bounded architectural account.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "misconception-single-day",
+                    "rationale": "The first defences were timber. The stone keep came later.",
+                    "feedback": "The first defences were timber. The stone keep came later."
+                  },
+                  {
+                    "id": "misconception-unchanged",
+                    "rationale": "The masonry shows changes that continued after Hugh’s time.",
+                    "feedback": "The masonry shows changes that continued after Hugh’s time."
+                  }
+                ],
+                "successFeedback": "The castle changes material and form through time.",
+                "hint": "Choose the sequence rather than a single-day foundation claim.",
+                "recovery": {
+                  "guidance": "The present walls do not all belong to one year or one builder.",
+                  "requiredResponse": "Review the diagnostic note and choose the supported answer."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2785,12 +3914,12 @@
             "legacyBeatIndex": null,
             "title": "The castle becomes part of a town",
             "context": "Chapter turn · monument to lived place",
-            "body": "Stone makes the lordship's centre durable and visually dominant, but Trim does not end at the curtain wall. Streets, worship, work, households and later memories gather around it. The final chapter returns the monument to the town and the conquest to its afterlife.",
+            "body": "Stone makes the lordship's centre durable and visually dominant, but Trim does not end at the curtain wall. Streets, worship, work, households and later memories gather around it. The final chapter returns the monument to the town and the conquest to its afterlife. Look outward from the Dublin Gate or the Trim Gate barbican today, and the castle sits face-to-face with the streets, bridge, and abbey ruins of a living county town.",
             "detail": "The story widens from fabric to a lived and contested place.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 67,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m05",
@@ -2846,7 +3975,42 @@
                 "lex.cloch"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Use all four new words in a complete instruction.",
+                "targets": [
+                  {
+                    "id": "lex.feach",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.balla",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.mor",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.cloch",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Keep mór cloiche together after the wall."
+                  }
+                ],
+                "successFeedback": "The instruction now carries the full material reading.",
+                "hint": "Begin Féach ar an mballa.",
+                "recovery": {
+                  "guidance": "Keep mór cloiche together after the wall.",
+                  "requiredResponse": "Rebuild the complete line in order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2866,12 +4030,12 @@
             "legacyBeatIndex": null,
             "title": "The wall stands inside a living town",
             "context": "Trim · present place",
-            "body": "The mór balla and cloch of the caisleán remain, but Trim is also a baile where people have cónaí now. Féach returns as an instruction to look beyond the keep: river, ford, streets, later buildings and older names continue around it.",
-            "detail": "The closing chapter refuses to let monumental conquest architecture become the whole county.",
+            "body": "The mór balla and cloch of the caisleán remain, but Trim is also a baile where people have cónaí now. Féach returns as an instruction to look beyond the keep: river, ford, streets, later buildings and older names continue around it. Chartered as a borough by Walter de Lacy at the end of the twelfth century, medieval Trim developed market streets on both banks of the Boyne linked by a stone bridge, enclosed by its own town walls and gates (such as the surviving Sheep Gate), and ringed by major religious foundations including St Mary's Augustinian Abbey—whose soaring fourteenth-century bell-tower survives as the Yellow Steeple—and Simon Rochfort's cathedral priory downstream at Newtown Trim.",
+            "detail": "Walter de Lacy's borough charter, Sheep Gate, the Boyne bridge, and the Yellow Steeple witness Trim's medieval urban life beyond the castle.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 89,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m05",
@@ -2908,12 +4072,12 @@
             "legacyBeatIndex": null,
             "title": "Urban life grows beside lordship",
             "context": "Trim town · later medieval development",
-            "body": "A town developed beside the castle, with its own streets, worship, trade and later defences. Its history cannot be reduced to service of the keep. People negotiated, benefited from, endured and resisted changing systems of power in different ways.",
+            "body": "A town developed beside the castle, with its own streets, worship, trade and later defences. Its history cannot be reduced to service of the keep. People negotiated, benefited from, endured and resisted changing systems of power in different ways. In the fourteenth and fifteenth centuries Trim hosted meetings of the Irish Parliament and served as an administrative anchor on the edge of the Pale, where English common law, Norman-French lineage, and Irish-speaking hinterland met daily at market.",
             "detail": "The town is not a decorative epilogue; it is the human afterlife of the chosen centre.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 70,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m05",
@@ -2944,12 +4108,12 @@
             "legacyBeatIndex": null,
             "title": "Old fabric and new life occupy one place",
             "context": "sean · old · nua · new",
-            "body": "The castle is sean; the town is not frozen around it. Nua returns through present use, conservation and changing streets. The name Áth Troim still carries the ford even when the crossing is no longer the visitor's first thought.",
-            "detail": "Afterlife means continuity and change, not nostalgic stillness.",
+            "body": "The castle is sean; the town is not frozen around it. Nua returns through present use, conservation and changing streets. The name Áth Troim still carries the ford even when the crossing is no longer the visitor's first thought. Across Ireland's wider historical spine, descendants of twelfth-century conquerors eventually adapted into Gaelic speech and surname patterns—de Burgh becoming de Búrca, FitzGerald becoming Mac Gearailt, Butler becoming Buitléir—while at Trim the river town itself never surrendered its older Irish ford-name, Baile Átha Troim.",
+            "detail": "Across later centuries Norman names entered Irish (de Búrca, Mac Gearailt, Buitléir) while Baile Átha Troim kept its pre-1172 elder-ford name.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 76,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m02",
@@ -3005,19 +4169,22 @@
                   "id": "change",
                   "text": "Bhí sé nua; tá sé sean anois.",
                   "isCorrect": true,
-                  "rationale": "This expresses change through time."
+                  "rationale": "This expresses change through time.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "reverse",
                   "text": "Bhí sé sean; tá sé nua anois.",
                   "isCorrect": false,
-                  "rationale": "This reverses the castle's sequence."
+                  "rationale": "This reverses the castle's sequence.",
+                  "misconceptionID": "misconception-reverse"
                 },
                 {
                   "id": "static",
                   "text": "Tá sé nua agus sean.",
                   "isCorrect": false,
-                  "rationale": "This does not express the time change clearly."
+                  "rationale": "This does not express the time change clearly.",
+                  "misconceptionID": "misconception-static"
                 }
               ],
               "tokens": [],
@@ -3034,7 +4201,39 @@
                 "lex.sean"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Use sean and nua inside a past-to-present contrast.",
+                "targets": [
+                  {
+                    "id": "lex.nua",
+                    "capability": "interpreted"
+                  },
+                  {
+                    "id": "lex.sean",
+                    "capability": "interpreted"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "misconception-reverse",
+                    "rationale": "This reverses the castle's sequence.",
+                    "feedback": "This reverses the castle's sequence."
+                  },
+                  {
+                    "id": "misconception-static",
+                    "rationale": "This does not express the time change clearly.",
+                    "feedback": "This does not express the time change clearly."
+                  }
+                ],
+                "successFeedback": "The line makes age a change through time rather than an essence.",
+                "hint": "Bhí places the first state in the past; tá brings the second to now.",
+                "recovery": {
+                  "guidance": "Choose the line with nua first and sean anois second.",
+                  "requiredResponse": "Review the diagnostic note and choose the supported answer."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -3047,12 +4246,12 @@
             "legacyBeatIndex": null,
             "title": "Built beauty does not erase dispossession",
             "context": "Architecture and dispossession",
-            "body": "Trim Castle is architecturally remarkable and historically coercive. Admiring its masonry does not require celebrating conquest as progress. The grant, the burned stockade, lordly control and older Mide remain part of what stands above the Boyne.",
+            "body": "Trim Castle is architecturally remarkable and historically coercive. Admiring its masonry does not require celebrating conquest as progress. The grant, the burned stockade, lordly control and older Mide remain part of what stands above the Boyne. Holding architectural wonder and twelfth-century dispossession in the same frame honours both the masons who laid twenty limestone angles above the Boyne and the older world of Mide whose lands paid for them.",
             "detail": "Craftsmanship and coercion belong to the same stone walls.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 62,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m04",
@@ -3105,6 +4304,45 @@
               ],
               "operatesOnSentence": true,
               "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Produce féach, sean, caisleán, baile and nua in one sentence.",
+                "targets": [
+                  {
+                    "id": "lex.feach",
+                    "capability": "spokenForComparison"
+                  },
+                  {
+                    "id": "lex.sean",
+                    "capability": "spokenForComparison"
+                  },
+                  {
+                    "id": "lex.caislean",
+                    "capability": "spokenForComparison"
+                  },
+                  {
+                    "id": "lex.baile",
+                    "capability": "spokenForComparison"
+                  },
+                  {
+                    "id": "lex.nua",
+                    "capability": "spokenForComparison"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "If recording is unavailable, replay the model and continue without saving audio."
+                  }
+                ],
+                "successFeedback": "The line holds the old castle and changing town in one present view.",
+                "hint": "Keep sean-chaisleán together and end with baile nua.",
+                "recovery": {
+                  "guidance": "If recording is unavailable, replay the model and continue without saving audio.",
+                  "requiredResponse": "Compare your voice with the model or continue after listening again."
+                },
+                "completionEvidence": "completedRecordCompare"
+              },
               "phraseFamilyMemberIDs": [
                 "meath.baile.living-town"
               ]
@@ -3120,12 +4358,12 @@
             "legacyBeatIndex": null,
             "title": "What this county account can claim",
             "context": "Land · grant · ford · fort · castle · town",
-            "body": "Surviving evidence establishes an inhabited Meath before 1172, Henry II's grant to Hugh de Lacy, Trim's strategic Boyne ford, an early fortified house burned and rebuilt, a stone castle raised in phases, and a town growing beside it. It does not turn a royal charter into local consent or speak for everyone dispossessed.",
+            "body": "Surviving evidence establishes an inhabited Meath before 1172, Henry II's grant to Hugh de Lacy, Trim's strategic Boyne ford, an early fortified house burned and rebuilt, a stone castle raised in phases, and a town growing beside it. It does not turn a royal charter into local consent or speak for everyone dispossessed. Every layer—pre-1172 Mide, NLI MS_UR_038189's copied grant, the Song of Dermot and Hayden's 1174 burn layer, Walter de Lacy's stone phases, and Trim's urban afterlife—remains inspectable in its L2/L3 evidence sheet.",
             "detail": "Land, charter, contested crossing, phased stone keep and living town hold together without erasing conflict.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 76,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m01",
@@ -3198,7 +4436,43 @@
                 "lex.balla"
               ],
               "operatesOnSentence": false,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Connect land, ford, castle and wall to their meanings.",
+                "targets": [
+                  {
+                    "id": "lex.talamh",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.ath",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.caislean",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.balla",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "mismatch-land",
+                    "rationale": "Confuses talamh with another meaning on the board.",
+                    "feedback": "Those two do not match. Try another meaning.",
+                    "trigger": "land"
+                  }
+                ],
+                "successFeedback": "Land, crossing, fortification and wall remain a causal sequence.",
+                "hint": "The áth crosses water; the balla encloses built space.",
+                "recovery": {
+                  "guidance": "Those two do not match. Try another meaning.",
+                  "requiredResponse": "Match each remaining pair to complete the board."
+                },
+                "completionEvidence": "reconstructedResponse"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -3230,19 +4504,22 @@
                   "id": "bounded",
                   "text": "The grant claimed inhabited land. The castle and town at Trim grew in stages around a contested ford.",
                   "isCorrect": true,
-                  "rationale": "This is the bounded county account."
+                  "rationale": "This is the bounded county account.",
+                  "misconceptionID": null
                 },
                 {
                   "id": "empty",
                   "text": "The grant brought the first inhabitants to the ford, where a new community grew around the castle.",
                   "isCorrect": false,
-                  "rationale": "People already lived in Meath when the grant was made."
+                  "rationale": "People already lived in Meath when the grant was made.",
+                  "misconceptionID": "misconception-empty"
                 },
                 {
                   "id": "single",
                   "text": "The grant dates the stone keep at Trim and identifies Hugh as the builder of its later walls.",
                   "isCorrect": false,
-                  "rationale": "A grant records a claim to land. It cannot date the surviving masonry."
+                  "rationale": "A grant records a claim to land. It cannot date the surviving masonry.",
+                  "misconceptionID": "misconception-single"
                 }
               ],
               "tokens": [],
@@ -3256,7 +4533,30 @@
               "recovery": "The other answers erase existing Meath or compress decades into one peaceful day.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": true
+              "recognitionMultipleChoice": true,
+              "learningContract": {
+                "objective": "Identify the evidence-grounded county summary.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "misconception-empty",
+                    "rationale": "People already lived in Meath when the grant was made.",
+                    "feedback": "People already lived in Meath when the grant was made."
+                  },
+                  {
+                    "id": "misconception-single",
+                    "rationale": "A grant records a claim to land. It cannot date the surviving masonry.",
+                    "feedback": "A grant records a claim to land. It cannot date the surviving masonry."
+                  }
+                ],
+                "successFeedback": "The summary keeps the land before the grant and the castle inside a contested sequence.",
+                "hint": "Choose the account that begins before conquest and continues beyond the keep.",
+                "recovery": {
+                  "guidance": "The other answers erase existing Meath or compress decades into one peaceful day.",
+                  "requiredResponse": "Review the diagnostic note and choose the supported answer."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -3269,12 +4569,12 @@
             "legacyBeatIndex": null,
             "title": "Carry the crossing beneath the castle",
             "context": "County close · an Mhí",
-            "body": "At Trim, the Boyne ford remains legible beneath the twenty-sided keep, and older Mide remains legible beneath the 1172 grant—stone, river and living town still sharing the same crossing.",
+            "body": "At Trim, the Boyne ford remains legible beneath the twenty-sided keep, and older Mide remains legible beneath the 1172 grant—stone, river and living town still sharing the same crossing. Across Mayo, Offaly, Dublin, and Meath, four real places—Clew Bay's tide-line tower and 1593 folio, Clonmacnoise's 909 crossroads sandstone, Dublin's c. 995 silver penny, and Trim's Boyne ford beneath a twenty-sided keep—now form one inspectable historical and linguistic road.",
             "detail": "The place-name Baile Átha Troim still remembers the elder-tree ford older than any Norman wall.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
-            "estimatedSeconds": 78,
+            "estimatedSeconds": 65,
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.meath.m02",
@@ -3325,7 +4625,50 @@
                 "lex.anseo"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Produce a sentence reusing name, land, ford, castle, town and here.",
+                "targets": [
+                  {
+                    "id": "lex.ainm",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.talamh",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.ath",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.caislean",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.baile",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.anseo",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "structural-order-or-form",
+                    "rationale": "Order, mutation, or lexical choice differs from the target line.",
+                    "feedback": "Keep the three place nouns together before anseo."
+                  }
+                ],
+                "successFeedback": "The final line keeps place, crossing, monument and lived settlement together.",
+                "hint": "Build Tá ainm ar an talamh first.",
+                "recovery": {
+                  "guidance": "Keep the three place nouns together before anseo.",
+                  "requiredResponse": "Type the complete Irish sentence and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -3576,6 +4919,7 @@
         "reusedPageID": "meath.town-and-afterlife.opening"
       }
     ],
-    "enforceLearningQuality": true
+    "enforceLearningQuality": true,
+    "enforceHistoricalEvidence": true
   }
 }

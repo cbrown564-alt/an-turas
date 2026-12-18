@@ -8,14 +8,23 @@ cleared**. Intake from `trim-clean-slate-review.md` (candidate confirmed).*
 `trim-de-lacy.pack.draft.json` now applies the complete Mayo authoring pattern while
 keeping the grant, phasing and conquest review gates visible:
 
-- six chapters and 68 stable pages, with variable chapter lengths;
-- a 49.4-minute estimated Story path and a causally complete 67.2-minute Learning
-  path projected from the same pages;
-- 30 exercises across all 12 mechanic families;
+- six chapters and 68 stable pages, with variable chapter lengths and word-count-derived
+  reading pacing (~48.5-minute Story path, ~67.8-minute Learning path);
+- 30 exercises across all 9 D27 mechanic families with 30/30 authored `learningContract`s
+  and 24/24 mapped distractor diagnostics (D35-frozen `talamh sean` and `sean-chaisleán`
+  audio/v2 bindings flagged for `Caighdeán` regeneration during `irish.expanded` /
+  `audio.native`);
 - one introduction, heard use, active production and later reuse for each of the 20
   provisional headwords; and
-- county-specific learning work on possession, grant language, ford/site position,
-  fortification sequence, stone fabric and old/new afterlife.
+- `enforceHistoricalEvidence: true` with structured L2/L3 `evidenceRecord`s across all
+  9 learner-facing historical/source resources (retiring the internal `source-brief`
+  resource and pinning **NLI `MS_UR_038189`** 14th-century copy of Henry II's 1172
+  Wexford fifty-knight grant *sicut Murchardus Hu-Melachlin eam tenuit*, pre-1172 Clann
+  Cholmáin Mide, St Loman's Áth Troim, the 1172 Hill of Ward killing of Tigernán Ua
+  Ruairc, the 1174 *Song of Dermot* attack paired with Alan Hayden's 1995–98 excavated
+  burn layer, Hugh's 1186 death at Durrow, Walter de Lacy's 20-sided keep and D-towered
+  curtain phases, and Trim's medieval borough and surname Gaelicisation afterlife),
+  paired with the interactive `MeathTrimPhasingExplorerView`.
 
 The draft passes `tools/validate_county_pack.py` with `scope: completeCounty` and
 learning-quality enforcement enabled. `completeCounty` describes the authored data,

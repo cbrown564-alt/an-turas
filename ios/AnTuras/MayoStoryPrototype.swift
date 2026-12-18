@@ -45,7 +45,10 @@ struct MayoDossierView: View {
                         detail: "Gráinne asked the queen for enough to live on. At Rockfleet, her livelihood depended on land and sea."
                     )
 
-                    SourceFooter(source: MayoEvidence.pressure.source, onOpen: onOpenEvidence)
+                    SourceFooter(
+                        source: "The National Archives · SP 63/170, f. 204 · Petition, July 1593",
+                        onOpen: onOpenEvidence
+                    )
 
                     EditorialRule()
                     VStack(alignment: .leading, spacing: 12) {
@@ -75,7 +78,7 @@ struct MayoDossierView: View {
                                         .foregroundStyle(Theme.ink)
                                     Text("A short field note. Reconstruction is entered through a visible boundary and earns no county completion.")
                                         .font(.caption)
-                                        .foregroundStyle(Theme.inkSoft)
+                                        .foregroundStyle(Theme.ink)
                                         .lineSpacing(3)
                                 }
                                 Spacer()
@@ -92,8 +95,11 @@ struct MayoDossierView: View {
             .frame(maxWidth: 700)
             .frame(maxWidth: .infinity)
         }
+        .padding(.vertical, 4)
         .background(Theme.bg.ignoresSafeArea())
         .navigationTitle("Mayo dossier")
+        .toolbarBackground(Theme.bg, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -222,6 +228,12 @@ struct GrainnePersonView: View {
             VStack(alignment: .leading, spacing: 0) {
                 GrainnePersonHero()
 
+                Text("Imagined portrait · Generated editorial illustration; no portrait from life is known")
+                    .font(.caption)
+                    .foregroundStyle(Theme.inkFaint)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+
                 VStack(alignment: .leading, spacing: 32) {
                     AtlasAudioLine(ga: "Gráinne Ní Mháille", en: "A Connacht Irish name form", sound: "grawn-ya nee wawl-ya")
 
@@ -277,9 +289,18 @@ struct GrainnePersonView: View {
     private var afterlifeSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             PersonSectionHeading(context: "Evidence and memory", title: "Record and afterlife", color: Theme.rust)
-            ClaimBoundary(icon: "doc.text", text: "The 1593 record names Gráinne and members of her family.")
-            ClaimBoundary(icon: "book.closed", text: "Later stories remember a refusal to bow to Elizabeth I.")
-            ClaimBoundary(icon: "questionmark.circle", text: "The meeting language and the hair-cutting origin story are not established by this record.")
+            ClaimBoundary(
+                certainty: .recorded,
+                text: "The 1593 record names Gráinne and members of her family."
+            )
+            ClaimBoundary(
+                certainty: .afterlife,
+                text: "Later stories remember a refusal to bow to Elizabeth I."
+            )
+            ClaimBoundary(
+                certainty: .unknown,
+                text: "The meeting language and the hair-cutting origin story are not established by this record."
+            )
             Text("The source guide keeps those different kinds of claim apart.")
                 .font(.caption)
                 .foregroundStyle(Theme.inkSoft)
@@ -315,7 +336,7 @@ private struct GrainnePersonHero: View {
                 ZStack(alignment: .topTrailing) {
                     portrait(height: 340)
                     LinearGradient(
-                        colors: [.clear, Theme.atlantic.opacity(0.22), Theme.atlantic.opacity(0.94)],
+                        colors: [.clear, Theme.atlantic.opacity(0.55), Theme.atlantic.opacity(0.94)],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
@@ -347,17 +368,17 @@ private struct GrainnePersonHero: View {
             Text("PERSON · MAYO · 16TH CENTURY")
                 .font(.caption.weight(.semibold))
                 .kerning(1.15)
-                .foregroundStyle(Theme.salt.opacity(0.76))
+                .foregroundStyle(Theme.salt)
             Text("Gráinne Ní Mháille")
                 .font(.tideDisplay)
                 .foregroundStyle(Theme.salt)
                 .fixedSize(horizontal: false, vertical: true)
             Text("Grace O’Malley")
                 .font(.system(.body, design: .serif))
-                .foregroundStyle(Theme.salt.opacity(0.82))
+                .foregroundStyle(Theme.salt)
             Text("c. 1530 – c. 1603")
                 .font(.caption.monospaced().weight(.medium))
-                .foregroundStyle(Theme.salt.opacity(0.68))
+                .foregroundStyle(Theme.salt)
         }
     }
 }
@@ -389,13 +410,27 @@ private struct PersonLink: View {
 }
 
 private struct ClaimBoundary: View {
-    let icon: String
+    let certainty: HistoricalCertainty
     let text: String
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: icon).font(.caption).foregroundStyle(Theme.rust).padding(.top, 2)
-            Text(text).font(.system(.body, design: .serif)).foregroundStyle(Theme.ink)
+        VStack(alignment: .leading, spacing: 6) {
+            if certainty.requiresPersistentLabel {
+                EvidenceBoundaryTag(certainty: certainty)
+            }
+            HStack(alignment: .top, spacing: 8) {
+                if !certainty.requiresPersistentLabel {
+                    Image(systemName: certainty.symbolName)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(certainty.tintColor)
+                        .padding(.top, 3)
+                        .accessibilityHidden(true)
+                }
+                Text(text)
+                    .font(.system(.body, design: .serif))
+                    .foregroundStyle(Theme.ink)
+            }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -411,98 +446,17 @@ private struct OutcomeRow: View {
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title.uppercased())
-                    .font(.system(size: 9.5, weight: .bold))
+                    .font(.caption2.weight(.bold))
                     .kerning(1.1)
                     .foregroundStyle(Theme.inkFaint)
                 Text(text)
-                    .font(.system(size: 14.5, design: .serif))
+                    .font(.system(.callout, design: .serif))
                     .foregroundStyle(Theme.ink)
                     .lineSpacing(3)
             }
         }
     }
 }
-
-// Claims C06–C08 in content/mayo/grainne-1593-source-brief.md.
-// The displayed manuscript is the questions, not the petition or the answers.
-enum MayoEvidence: String, CaseIterable, Identifiable {
-    case place = "evidence.rockfleet-c07"
-    case family = "evidence.family-c06"
-    case pressure = "evidence.pressure-c08"
-    case release = "evidence.release-c14"
-    case questions = "source.sp63-170"
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .place: return "Rockfleet at the water’s edge"
-        case .family: return "Gráinne’s family in the record"
-        case .pressure: return "What Gráinne asked for"
-        case .release: return "When did they go free?"
-        case .questions: return "The questions and answers"
-        }
-    }
-
-    var account: String {
-        switch self {
-        case .place:
-            return "Rockfleet Castle — widely called Carraig an Chabhlaigh (‘rock of the fleet’) and recorded on Logainm as Caisleán Charraig an Logha — stands beside a sheltered tidal inlet in Clew Bay. Its position explains how boats could reach a defended base, though the walls alone cannot tell us who lived there on any given day."
-        case .family:
-            return "Gráinne’s answers name her children and describe her marriages. A September draft letter from Elizabeth to Bingham also names Tibbott, her son, and Donal, her brother. Neither document tells us who lived at Rockfleet."
-        case .pressure:
-            return "Gráinne’s petition asks for help securing enough to live on. It tells us how she presented her losses to the Crown. It cannot settle every dispute about what happened."
-        case .release: return "The September draft called for Tibbott and Donal to be released on bonds. Historian Emmett O’Byrne places their release in late November or early December 1593, after Gráinne threatened to take her case to the Queen again."
-        case .questions:
-            return "The first page shows the questions put to Gráinne. Her answers are a separate part of the record. Neither gives us a full account of her private life."
-        }
-    }
-
-    var source: String {
-        switch self {
-        case .place: return "Heritage Ireland · Rockfleet Castle, County Mayo"
-        case .family: return "The National Archives · SP 63/170, f. 202 · Answers, July 1593\nSalisbury MSS · NLI MS_UR_010761 · Draft letter, 6 September 1593"
-        case .pressure: return "The National Archives · SP 63/170, f. 204 · Petition, July 1593"
-        case .release: return "Salisbury MSS · NLI MS_UR_010761 · 6 September 1593\nEmmett O’Byrne · Dictionary of Irish Biography · 2009"
-        case .questions: return "The National Archives · SP 63/170, ff. 201–202 · July 1593"
-        }
-    }
-}
-
-struct MayoPageEvidenceView: View {
-    @EnvironmentObject private var atlas: AtlasPrototypeModel
-    let page: CountyStoryPage
-    let showManuscript: () -> Void
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: EditorialLayout.sectionGap) {
-                ForEach(page.resourceIDs.compactMap(MayoEvidence.init(rawValue:))) { record in
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text(record.title)
-                            .font(.system(.title, design: .serif, weight: .semibold))
-                            .foregroundStyle(Theme.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        Text(record.account)
-                            .font(.body)
-                            .foregroundStyle(Theme.ink)
-                            .lineSpacing(4)
-                        SourceFooter(source: record.source)
-                            .onAppear { atlas.markEvidenceInspected(record.id) }
-                    }
-                }
-                EvidenceTextLink(title: "See the July 1593 questions", action: showManuscript)
-            }
-            .padding(EditorialLayout.pageInset)
-            .frame(maxWidth: EditorialLayout.readingWidth)
-            .frame(maxWidth: .infinity)
-        }
-        .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle("Source guide")
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
 
 struct PetitionEvidenceView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
@@ -515,7 +469,7 @@ struct PetitionEvidenceView: View {
                 Text("The July 1593 questions and answers")
                     .font(.tideTitle)
                     .accessibilityAddTraits(.isHeader)
-                Text("Gráinne’s name appears at the top of this page. The English Crown sent her eighteen questions. Her answers survive on a separate sheet.")
+                Text("Gráinne’s name appears at the top of this page. Lord Burghley sent eighteen written questions: articles 1 to 16 fill this first sheet (f. 201), articles 17 and 18 continue overleaf, and her three-page answer set survives separately with Burghley’s marginal notes (f. 202+).")
                     .lineSpacing(3)
                 Button { inspecting = true } label: {
                     VStack(alignment: .leading, spacing: 8) {
@@ -533,14 +487,30 @@ struct PetitionEvidenceView: View {
                 Toggle("Highlight Gráinne’s name", isOn: $highlightName)
                     .frame(minHeight: 44)
                     .tint(Theme.moss)
-                Text("The published calendar of state papers gives her name as “Grany Ne Malley”. In Irish, she is Gráinne Ní Mháille.")
+                Text("On the manuscript leaf itself, the clerk wrote the compact heading “To be answered by Grany Nimaly”. The 1890 printed calendar of state papers renders her name as “Grany Ne Malley” (and “Grany Ne Maelly” above her answers). In Irish, she is Gráinne Ní Mháille.")
+                    .lineSpacing(3)
                 EditorialRule()
                 Text("What do her answers tell us?")
                     .font(.tideSection)
                     .accessibilityAddTraits(.isHeader)
-                Text("Gráinne names her children and describes her marriages. We can trace some family ties, but we can’t tell who lived with her at Rockfleet.")
+                Text("Gráinne names her father Dubhdara of Upper Umhaill, her marriages to Dónal an Chogaidh Ó Flaithbheartaigh (‘Donall Ichoggy’) and Risdeárd an Iarainn Bourke, her sons, and how she dwelt at Carrigahowley (Rockfleet) after giving over her former ‘trade of maintenance by sea and land’. We can trace political kinship and pressure, not an unrecorded private evening inside Rockfleet.")
+                    .lineSpacing(3)
                 DisclosureGroup {
-                    Text("The nickname “pirate queen” comes from later stories about Gráinne. The questions here ask about her family and her life on the coast.")
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("• SP 63/170, f. 204 (July 1593 petition): asks Elizabeth I for reasonable maintenance, offers land surrender-and-regrant, and seeks leave to fight the Queen’s enemies ‘with sword and fire’.")
+                        Text("• SP 63/170, f. 201 & f. 202+ (July 1593 interrogatory & answers): the eighteen questions shown here and her three-page reply annotated by Burghley.")
+                        Text("• Cecil Papers / NLI MS_UR_010761 (6 September 1593 draft to Bingham): orders her imprisoned son Tibbott Burk and brother Donell O’Piper (Donal na Píopa) dismissed on bonds, notes Sir Murrough O’Flaherty was free, and directs maintenance from her sons’ estates.")
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.ink)
+                    .padding(.vertical, 8)
+                } label: {
+                    Text("The three 1593 records").font(.headline)
+                        .frame(minHeight: 44, alignment: .leading)
+                }
+                .tint(Theme.moss)
+                DisclosureGroup {
+                    Text("The nickname “pirate queen” comes from modern popular reception, not sixteenth-century Irish or Tudor titles. Period English officials called her a ‘most famous feminine sea captain’ (Sidney, 1582/3 memoir) or, in hostile letters, ‘nurse to all rebellions’ (Bingham, 1593).")
                         .foregroundStyle(Theme.ink)
                         .padding(.vertical, 8)
                 } label: {
@@ -549,7 +519,7 @@ struct PetitionEvidenceView: View {
                 }
                 .tint(Theme.moss)
                 EditorialRule()
-                Text("The National Archives, Kew\nSP 63/170, f. 201 (questions) and f. 202 (answers)\nImage of f. 201 · Crown copyright · Educational use only")
+                Text("The National Archives, Kew\nSP 63/170, f. 201 (questions 1–16 of 18), f. 202+ (answers with Burghley’s notes), and f. 204 (July petition)\nImage of f. 201 · Crown copyright · Educational use only")
                     .font(.subheadline).foregroundStyle(Theme.inkSoft)
                     .lineSpacing(3)
             }
@@ -566,7 +536,7 @@ struct PetitionEvidenceView: View {
         }
         .onAppear {
             atlas.progress.evidenceInspected = true
-            atlas.markEvidenceInspected(MayoEvidence.questions.id)
+            atlas.markEvidenceInspected("source.sp63-170")
         }
     }
 }
@@ -575,6 +545,7 @@ private struct PetitionInspectionPanel: View {
     let highlightName: Bool
     @Environment(\.dismiss) private var dismiss
     @State private var zoom = 1.5
+    @State private var pinchBase: Double? = nil
 
     var body: some View {
         NavigationStack {
@@ -584,25 +555,40 @@ private struct PetitionInspectionPanel: View {
                         .frame(width: geo.size.width * zoom)
                 }
                 .defaultScrollAnchor(highlightName ? UnitPoint(x: 0.74, y: 0) : .topLeading)
+                .simultaneousGesture(
+                    MagnifyGesture()
+                        .onChanged { value in
+                            let start = pinchBase ?? zoom
+                            pinchBase = start
+                            zoom = min(3.0, max(1.0, (start * value.magnification * 4).rounded() / 4))
+                        }
+                        .onEnded { _ in pinchBase = nil }
+                )
             }
             .safeAreaInset(edge: .bottom) {
-                HStack(spacing: 12) {
-                    Button { zoom -= 0.25 } label: {
-                        Image(systemName: "minus.magnifyingglass")
-                            .frame(width: 48, height: 48).contentShape(Rectangle())
+                VStack(spacing: 4) {
+                    HStack(spacing: 12) {
+                        Button { zoom = max(1, zoom - 0.25) } label: {
+                            Image(systemName: "minus.magnifyingglass")
+                                .frame(width: 48, height: 48).contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Zoom out")
+                        .disabled(zoom <= 1)
+                        Text(zoom.formatted(.percent))
+                            .font(.headline.monospacedDigit())
+                            .accessibilityLabel("Manuscript zoom")
+                            .accessibilityValue(zoom.formatted(.percent))
+                        Button { zoom = min(3, zoom + 0.25) } label: {
+                            Image(systemName: "plus.magnifyingglass")
+                                .frame(width: 48, height: 48).contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Zoom in")
+                        .disabled(zoom >= 3)
                     }
-                    .accessibilityLabel("Zoom out")
-                    .disabled(zoom <= 1)
-                    Text(zoom.formatted(.percent))
-                        .font(.headline.monospacedDigit())
-                        .accessibilityLabel("Manuscript zoom")
-                        .accessibilityValue(zoom.formatted(.percent))
-                    Button { zoom += 0.25 } label: {
-                        Image(systemName: "plus.magnifyingglass")
-                            .frame(width: 48, height: 48).contentShape(Rectangle())
-                    }
-                    .accessibilityLabel("Zoom in")
-                    .disabled(zoom >= 3)
+                    Text("The National Archives, Kew · SP 63/170, f. 201 · Crown copyright · Educational use")
+                        .font(.caption2)
+                        .foregroundStyle(Theme.inkSoft)
+                        .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
@@ -645,17 +631,27 @@ struct BreastaghFieldNoteView: View {
 
     private var fieldNoteEntry: some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack { CertaintyPill(certainty: .reconstruction); Spacer(); Text("FIELD NOTE · 4 MIN").font(.system(size: 9.5, weight: .bold)).kerning(1.1).foregroundStyle(Theme.inkFaint) }
-            AtlasScreenHeader("BREASTAGH · MAYO", "A name survives. A life does not.", detail: "This short encounter is about the limit itself: how much can one damaged inscription tell us?")
+            HStack {
+                EvidenceBoundaryTag(certainty: .reconstruction)
+                Spacer()
+                Text("FIELD NOTE · 4 MIN")
+                    .font(.caption2.weight(.bold))
+                    .kerning(1.1)
+                    .foregroundStyle(Theme.inkFaint)
+            }
+            AtlasScreenHeader("BREASTAGH · MAYO", "A name survives. A life does not.", detail: "This short encounter is about the limit itself: how much can one damaged Ogham inscription (CIIC 010) tell us?")
             StoneInscriptionView(progress: 1).frame(height: 330)
             AtlasCard(accent: Theme.inkFaint) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Before you enter")
-                        .font(.system(size: 20, weight: .semibold, design: .serif))
-                    Text("The stone, its location and a damaged scholarly transcription belong to the evidence register. Any voice, motive or scene built around it belongs to reconstruction.")
-                        .font(.system(size: 15, design: .serif)).foregroundStyle(Theme.inkSoft).lineSpacing(4)
+                        .font(.system(.title3, design: .serif, weight: .semibold))
+                    Text("Clocha Oghaim Bhréisteach (National Monument 415, RMP MA015-018001-) and its damaged scholarly transliteration belong to the evidence register. Any carving gesture, voice, or motive belongs to reconstruction.")
+                        .font(.system(.callout, design: .serif))
+                        .foregroundStyle(Theme.inkSoft)
+                        .lineSpacing(4)
                     Text("This field note does not complete Mayo and contains no assessed invented facts.")
-                        .font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.rust)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.rust)
                 }
             }
             PrimaryButton(title: "Show me the evidence first", fullWidth: true) { withAnimation(Motion.settle) { stage = 1 } }
@@ -664,21 +660,53 @@ struct BreastaghFieldNoteView: View {
 
     private var evidenceStage: some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack { CertaintyPill(certainty: .material); Spacer(); Text("EVIDENCE REGISTER").font(.system(size: 9.5, weight: .bold)).kerning(1.1).foregroundStyle(Theme.inkFaint) }
-            AtlasScreenHeader("WHAT THE STONE CAN SAY", "Marks, damage, place.", detail: "Trace from the base upward — the direction in which Ogham is read on a pillar stone.")
+            HStack {
+                Text("EVIDENCE REGISTER · CIIC 010")
+                    .font(.caption2.weight(.bold))
+                    .kerning(1.1)
+                    .foregroundStyle(Theme.lichen)
+                Spacer()
+            }
+            AtlasScreenHeader("WHAT THE STONE CAN SAY", "Marks, damage, place.", detail: "Trace from the base upward — the direction in which Ogham is read along the stone arris.")
             StoneInscriptionView(progress: traced ? 1 : 0.35)
                 .frame(height: 390)
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 8).onChanged { value in
                     if value.translation.height < -80, !traced { traced = true; Haptics.tick() }
                 })
-            Text(traced ? "The groove is under your hand. Damage remains visible; missing marks are not silently repaired." : "Drag upward along the stemline.")
-                .font(.system(size: 14, weight: .semibold, design: .serif))
-                .foregroundStyle(traced ? Theme.moss : Theme.inkSoft)
+            HStack {
+                Text(traced ? "The groove is under your hand. Weathered gaps remain bracketed; missing notches are not silently repaired." : "Drag upward along the stemline, or use the trace button.")
+                    .font(.system(.subheadline, design: .serif).weight(.semibold))
+                    .foregroundStyle(traced ? Theme.moss : Theme.inkSoft)
+                Spacer(minLength: 8)
+                if !traced {
+                    Button("Trace the stemline") {
+                        traced = true
+                        Haptics.tick()
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.moss)
+                    .frame(minHeight: 44)
+                }
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Conventional incomplete transliteration (TITUS Ogamica 010)")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.lichen)
+                Text("[…MAQ?]I CORRBRI MAQI AMMLLO[NG]ITT")
+                    .font(.system(.footnote, design: .monospaced).weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                Text("Formulaic Primitive Irish kinship naming (‘…son of Corrbri, son of Ammllongitt’); weathered characters remain uncertain and do not date the carving or identify known biographies.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.inkSoft)
+            }
+            .padding(12)
+            .background(Theme.sunk)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
             VStack(alignment: .leading, spacing: 9) {
-                EvidenceFact(certainty: .documented, text: "Breastagh is recorded as an Ogham stone in Mayo.")
-                EvidenceFact(certainty: .material, text: "The surviving marks are incomplete and damaged.")
-                EvidenceFact(certainty: .unknown, text: "The lives and motives of the people named cannot be recovered from the inscription alone.")
+                EvidenceFact(certainty: .recorded, text: "Breastagh is recorded in state guardianship as National Monument 415 in Co. Mayo (Logainm: Clocha Oghaim Bhréisteach).")
+                EvidenceFact(certainty: .supportedInterpretation, text: "Surviving notches preserve parts of a MAQI (‘son of’) naming formula, with weathered loss on damaged edges.")
+                EvidenceFact(certainty: .unknown, text: "The date of carving, whether it marked a burial or boundary, and the lives of those named remain unknown.")
             }
             PrimaryButton(title: "Enter one possible reconstruction", fullWidth: true) { withAnimation(Motion.settle) { stage = 2 } }
         }
@@ -692,19 +720,28 @@ struct BreastaghFieldNoteView: View {
                 StoneInscriptionView(progress: traced ? 1 : 0.55)
                 VStack {
                     Spacer()
-                    Text("tap · pause · strike")
-                        .font(.system(size: 16, weight: .semibold, design: .serif))
-                        .foregroundStyle(Theme.bg)
-                        .padding(12)
-                        .background(Theme.ink.opacity(0.8))
-                        .clipShape(Capsule())
-                        .padding(.bottom, 24)
+                    Button {
+                        Haptics.chisel()
+                    } label: {
+                        Text("tap · pause · strike")
+                            .font(.system(.callout, design: .serif).weight(.semibold))
+                            .foregroundStyle(Theme.bg)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                            .frame(minHeight: 44)
+                            .background(Theme.ink.opacity(0.84))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.bottom, 24)
                 }
             }
             .frame(height: 360)
             .onTapGesture { Haptics.chisel() }
             Text("No person here is presented as historical. No reason for the inscription is supplied. The reconstruction is tactile, bounded and optional.")
-                .font(.system(size: 14, design: .serif)).foregroundStyle(Theme.inkSoft).lineSpacing(4)
+                .font(.system(.subheadline, design: .serif))
+                .foregroundStyle(Theme.inkSoft)
+                .lineSpacing(4)
             ReconstructionGate(label: "LEAVING RECONSTRUCTION")
             PrimaryButton(title: "Return to what is known", fullWidth: true) {
                 atlas.progress.fieldNoteVisited = true
@@ -715,15 +752,22 @@ struct BreastaghFieldNoteView: View {
 
     private var fieldNoteExit: some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack { CertaintyPill(certainty: .material); Spacer(); Text("FIELD NOTE COMPLETE · NO COUNTY PROGRESS").font(.system(size: 8.5, weight: .bold)).kerning(0.8).foregroundStyle(Theme.inkFaint) }
+            HStack {
+                EvidenceBoundaryTag(certainty: .reconstruction)
+                Spacer()
+                Text("FIELD NOTE COMPLETE · NO COUNTY PROGRESS")
+                    .font(.caption2.weight(.bold))
+                    .kerning(0.8)
+                    .foregroundStyle(Theme.inkFaint)
+            }
             AtlasScreenHeader("BACK IN THE FIELD", "The uncertainty is part of the object.", detail: "You handled a reconstruction of carving after first seeing the evidence boundary. Nothing imagined was promoted into the historical account.")
             StoneInscriptionView(progress: 1).frame(height: 330)
             VStack(alignment: .leading, spacing: 12) {
-                OutcomeRow(icon: "checkmark", title: "Known", text: "A recorded Mayo Ogham stone and damaged marks.")
-                OutcomeRow(icon: "questionmark", title: "Unknown", text: "A recoverable biography, exact motive or witnessed scene.")
+                OutcomeRow(icon: "doc.text", title: "Known", text: "National Monument 415 at Breastagh and damaged CIIC 010 Ogham notches.")
+                OutcomeRow(icon: "questionmark.circle", title: "Unknown", text: "Carving date, exact monument function, or any recoverable biography.")
                 OutcomeRow(icon: "hand.draw", title: "Reconstructed", text: "The feel and rhythm of a possible carving action.")
             }
-            SourceFooter(source: "National Monuments Service · Monument 415, Breastagh. Inscription · TITUS Ogamica, CIIC 010.")
+            SourceFooter(source: "National Monuments Service · Monument 415 (RMP MA015-018001-), Breastagh · TITUS Ogamica, CIIC 010 · Logainm 114052.")
         }
     }
 }
@@ -733,7 +777,11 @@ private struct ReconstructionGate: View {
     var body: some View {
         HStack(spacing: 10) {
             Rectangle().fill(Theme.inkFaint).frame(height: 1)
-            Text(label).font(.system(size: 9.5, weight: .bold)).kerning(1.2).foregroundStyle(Theme.inkFaint).fixedSize()
+            Text(label)
+                .font(.caption2.weight(.bold))
+                .kerning(1.2)
+                .foregroundStyle(Theme.inkFaint)
+                .fixedSize()
             Rectangle().fill(Theme.inkFaint).frame(height: 1)
         }
         .padding(.vertical, 8)
@@ -741,50 +789,117 @@ private struct ReconstructionGate: View {
 }
 
 private struct EvidenceFact: View {
-    let certainty: EvidenceCertainty
+    let certainty: HistoricalCertainty
     let text: String
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            CertaintyPill(certainty: certainty)
-            Text(text).font(.system(size: 13.5, design: .serif)).foregroundStyle(Theme.ink).lineSpacing(3)
+        VStack(alignment: .leading, spacing: 6) {
+            if certainty.requiresPersistentLabel {
+                EvidenceBoundaryTag(certainty: certainty)
+            }
+            HStack(alignment: .top, spacing: 10) {
+                if !certainty.requiresPersistentLabel {
+                    Image(systemName: certainty.symbolName)
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(certainty.tintColor)
+                        .padding(.top, 2)
+                        .accessibilityHidden(true)
+                }
+                Text(text)
+                    .font(.system(.subheadline, design: .serif))
+                    .foregroundStyle(Theme.ink)
+                    .lineSpacing(3)
+            }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
+/// Explanatory arris diagram of CIIC 010 (`[...MAQ?]I CORRBRI`) using the Ogham
+/// stroke grammar from `Ogham.swift`, leaving weathered lower notches visibly
+/// broken/faded rather than repaired.
 private struct StoneInscriptionView: View {
     let progress: CGFloat
+
+    private static let sequence: [(char: Character, weathered: Bool)] = [
+        ("m", true), ("a", true), ("q", true),
+        ("i", false), ("c", false), ("o", false), ("r", false), ("b", false), ("r", false), ("i", false),
+    ]
+
     var body: some View {
         Canvas { ctx, size in
             let stoneRect = CGRect(x: size.width * 0.23, y: size.height * 0.04, width: size.width * 0.54, height: size.height * 0.92)
             let stone = Path(roundedRect: stoneRect, cornerRadius: 18)
-            ctx.fill(stone, with: .linearGradient(Gradient(colors: [Theme.stone.opacity(0.82), Theme.inkSoft.opacity(0.55)]), startPoint: stoneRect.origin, endPoint: CGPoint(x: stoneRect.maxX, y: stoneRect.maxY)))
+            ctx.fill(
+                stone,
+                with: .linearGradient(
+                    Gradient(colors: [Theme.stone.opacity(0.82), Theme.inkSoft.opacity(0.55)]),
+                    startPoint: stoneRect.origin,
+                    endPoint: CGPoint(x: stoneRect.maxX, y: stoneRect.maxY)
+                )
+            )
             ctx.stroke(stone, with: .color(Theme.ink.opacity(0.25)), lineWidth: 1)
 
             let x = stoneRect.midX
-            let bottom = stoneRect.maxY - 30
-            let top = bottom - (stoneRect.height - 70) * progress
-            var stem = Path(); stem.move(to: CGPoint(x: x, y: bottom)); stem.addLine(to: CGPoint(x: x, y: top))
+            let bottom = stoneRect.maxY - 26
+            let usableHeight = stoneRect.height - 64
+            let top = bottom - usableHeight * progress
+            var stem = Path()
+            stem.move(to: CGPoint(x: x, y: bottom))
+            stem.addLine(to: CGPoint(x: x, y: top))
             ctx.stroke(stem, with: .color(Theme.bg.opacity(0.75)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
 
-            let marks = 15
-            for i in 0..<Int(CGFloat(marks) * progress) {
-                let y = bottom - CGFloat(i) * (stoneRect.height - 80) / CGFloat(marks)
-                var mark = Path()
-                if i % 5 == 4 {
-                    mark.addEllipse(in: CGRect(x: x - 4, y: y - 4, width: 8, height: 8))
-                } else if i % 3 == 0 {
-                    mark.move(to: CGPoint(x: x - 23, y: y + 7)); mark.addLine(to: CGPoint(x: x + 4, y: y - 7))
-                } else {
-                    mark.move(to: CGPoint(x: x - 4, y: y)); mark.addLine(to: CGPoint(x: x + 24, y: y - CGFloat((i % 2) * 5)))
+            let total = Self.sequence.count
+            let visibleCount = max(1, Int((CGFloat(total) * progress).rounded(.up)))
+            let step = usableHeight / CGFloat(total)
+
+            for idx in 0..<min(visibleCount, total) {
+                let entry = Self.sequence[idx]
+                guard let glyph = Ogham.alphabet[entry.char] else { continue }
+                let centerY = bottom - (CGFloat(idx) + 0.5) * step
+                let strokeGap: CGFloat = 3.6
+                let startY = centerY + CGFloat(glyph.strokes - 1) * strokeGap * 0.5
+                let alpha: Double = entry.weathered ? 0.24 : 0.82
+
+                for s in 0..<glyph.strokes {
+                    let y = startY - CGFloat(s) * strokeGap
+                    var mark = Path()
+                    switch glyph.group {
+                    case .right:
+                        mark.move(to: CGPoint(x: x, y: y))
+                        mark.addLine(to: CGPoint(x: x + 22, y: y))
+                    case .left:
+                        mark.move(to: CGPoint(x: x - 22, y: y))
+                        mark.addLine(to: CGPoint(x: x, y: y))
+                    case .across:
+                        mark.move(to: CGPoint(x: x - 18, y: y + 5))
+                        mark.addLine(to: CGPoint(x: x + 18, y: y - 5))
+                    case .vowel:
+                        mark.addEllipse(in: CGRect(x: x - 3.2, y: y - 1.5, width: 6.4, height: 3.0))
+                    case .peith:
+                        mark.move(to: CGPoint(x: x - 10, y: y - 4))
+                        mark.addLine(to: CGPoint(x: x + 10, y: y + 4))
+                    }
+                    ctx.stroke(
+                        mark,
+                        with: .color(Theme.bg.opacity(alpha)),
+                        style: StrokeStyle(
+                            lineWidth: glyph.group == .vowel ? 2.4 : 1.9,
+                            lineCap: .round,
+                            dash: entry.weathered ? [3, 3] : []
+                        )
+                    )
                 }
-                ctx.stroke(mark, with: .color(Theme.bg.opacity(i == 8 ? 0.23 : 0.78)), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
             }
         }
         .background(Theme.sunk)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay(alignment: .topLeading) {
-            Text("BREASTAGH · EXPLANATORY DRAWING")
-                .font(.system(size: 8.5, weight: .bold)).kerning(1.1).foregroundStyle(Theme.inkFaint).padding(12)
+            Text("BREASTAGH · CIIC 010 EXPLANATORY DIAGRAM")
+                .font(.caption2.weight(.bold))
+                .kerning(1.0)
+                .foregroundStyle(Theme.inkFaint)
+                .padding(12)
         }
+        .accessibilityLabel("Explanatory diagram of Breastagh Ogham inscription CIIC 010 showing weathered lower notches and surviving strokes read upward along the stemline.")
     }
 }

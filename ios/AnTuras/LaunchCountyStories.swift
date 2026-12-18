@@ -233,7 +233,9 @@ struct LaunchCountyDossierView: View {
                 launchState
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("\(story.episodes.count) chapter preview · twenty provisional words")
+                    Text(story.pack.scope == .completeCounty
+                         ? "\(story.episodes.count) chapters · twenty words (\(story.clearance == .cleared ? "cleared" : "review draft"))"
+                         : "\(story.episodes.count) chapter preview · twenty provisional words")
                         .font(.system(.title2, design: .serif, weight: .semibold))
                         .foregroundStyle(Theme.ink)
                     ForEach(Array(story.episodes.enumerated()), id: \.element.id) { index, episode in
@@ -361,86 +363,15 @@ struct LaunchCountyDossierView: View {
 // MARK: - Evidence record
 
 struct LaunchEvidenceView: View {
-    @EnvironmentObject private var atlas: AtlasPrototypeModel
     let story: LaunchCountyStory
     var page: CountyStoryPage? = nil
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: EditorialLayout.sectionGap) {
-                EditorialScreenHeader(
-                    context: "Evidence record · \(story.countyEn)",
-                    title: page?.title ?? story.sourceTitle,
-                    detail: page == nil ? story.sourceDetail : nil,
-                    accent: Theme.lichen
-                )
-
-                LaunchObjectMark(kind: story.objectKind)
-                    .frame(height: 190)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel("Interpretive diagram identifying the evidence type; not the historical object")
-
-                VStack(alignment: .leading, spacing: 16) {
-                    ForEach(story.sourceFacts.filter { page?.resourceIDs.contains($0.id) ?? true }) { fact in
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: fact.certainty.icon)
-                                .foregroundStyle(fact.certainty.color)
-                                .frame(width: 24, height: 44, alignment: .top)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(fact.text).font(.body).foregroundStyle(Theme.ink)
-                                Text(fact.certainty.rawValue.capitalized)
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(Theme.inkSoft)
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    EditorialContextLabel(text: "What this does not prove", color: Theme.rust)
-                    Text(story.evidenceLimit)
-                        .font(.body)
-                        .foregroundStyle(Theme.ink)
-                        .lineSpacing(4)
-                }
-                .padding(16)
-                .background(Theme.rustTint)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(
-                        story.clearance.rawValue,
-                        systemImage: story.clearance == .cleared ? "checkmark.seal" : "person.2.badge.gearshape"
-                    )
-                    .font(.headline)
-                    .foregroundStyle(story.clearance == .cleared ? Theme.moss : Theme.rust)
-                    Text(story.reviewGate).font(.subheadline).foregroundStyle(Theme.inkSoft)
-                }
-
-                Button {
-                    atlas.markEvidenceInspected(story.id)
-                    Haptics.tap()
-                } label: {
-                    Label(
-                        atlas.hasInspectedEvidence(story.id) ? "Evidence record inspected" : "Mark this record inspected",
-                        systemImage: atlas.hasInspectedEvidence(story.id) ? "checkmark" : "eye"
-                    )
-                    .font(.headline)
-                    .foregroundStyle(Theme.moss)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(CarvePress())
-            }
-            .padding(EditorialLayout.pageInset)
-            .padding(.bottom, 34)
-            .frame(maxWidth: EditorialLayout.readingWidth)
-            .frame(maxWidth: .infinity)
-        }
-        .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle("Evidence")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear { atlas.markEvidenceInspected(story.id) }
+        CountyEvidenceView(
+            pack: story.pack,
+            page: page,
+            objectKind: story.objectKind
+        )
     }
 }
 

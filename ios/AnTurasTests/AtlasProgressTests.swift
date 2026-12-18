@@ -11,13 +11,13 @@ final class AtlasProgressTests: XCTestCase {
         model.markPageComplete("mayo.rockfleet.arrival", in: pack)
         XCTAssertEqual(RockfleetMemory(atlas: model, pack: pack)?.words.map(\.title), ["farraige"])
         model.markPageComplete("mayo.rockfleet.listen-caislean", in: pack)
-        model.markEvidenceInspected(MayoEvidence.place.id)
+        model.markEvidenceInspected("evidence.rockfleet-c07")
         let saved = try JSONEncoder().encode(model.progressSnapshot)
         let restored = AtlasPrototypeModel()
         restored.restore(try JSONDecoder().decode(AppState.AtlasProgress.self, from: saved))
         let memory = try XCTUnwrap(RockfleetMemory(atlas: restored, pack: pack))
         XCTAssertEqual(memory.words.map(\.title), ["caisleán", "farraige"])
-        XCTAssertEqual(memory.sources, [.place])
+        XCTAssertEqual(memory.sources.map(\.id), ["evidence.rockfleet-c07"])
         XCTAssertFalse(restored.isCountyComplete(pack.id))
         XCTAssertFalse(restored.hasInspectedEvidence(pack.id))
         XCTAssertTrue(restored.progressSnapshot.atlasReviews.isEmpty)
@@ -25,7 +25,7 @@ final class AtlasProgressTests: XCTestCase {
         XCTAssertEqual(RockfleetMemory(atlas: restored, pack: pack)?.words.map(\.title),
                        ["caisleán", "teaghlach", "mac", "bean", "farraige"])
         restored.clearRunRecords(for: pack)
-        XCTAssertFalse(restored.hasInspectedEvidence(MayoEvidence.place.id))
+        XCTAssertFalse(restored.hasInspectedEvidence("evidence.rockfleet-c07"))
     }
 
     @MainActor
@@ -130,11 +130,17 @@ final class AtlasProgressTests: XCTestCase {
 
     func testMayoGuideCoversEveryReferencedClaimAndSource() throws {
         let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "mayo.grainne-1593"))
-        let references = pack.resources.filter { $0.kind == .evidence || $0.kind == .source }
-        XCTAssertEqual(Set(references.map(\.id)), Set(MayoEvidence.allCases.map(\.id)))
-        XCTAssertTrue(MayoEvidence.place.source.contains("Heritage Ireland"))
-        XCTAssertTrue(MayoEvidence.pressure.source.contains("f. 204"))
-        XCTAssertTrue(MayoEvidence.family.source.contains("f. 202"))
+        let references = pack.evidenceResources
+        XCTAssertEqual(
+            Set(references.map(\.id)),
+            Set(["evidence.rockfleet-c07", "evidence.family-c06", "evidence.pressure-c08", "evidence.release-c14", "source.sp63-170"])
+        )
+        let place = try XCTUnwrap(references.first { $0.id == "evidence.rockfleet-c07" }?.evidenceRecord)
+        let pressure = try XCTUnwrap(references.first { $0.id == "evidence.pressure-c08" }?.evidenceRecord)
+        let family = try XCTUnwrap(references.first { $0.id == "evidence.family-c06" }?.evidenceRecord)
+        XCTAssertTrue(place.attributionCredit.contains("Heritage Ireland"))
+        XCTAssertTrue(pressure.attributionCredit.contains("f. 204"))
+        XCTAssertTrue(family.attributionCredit.contains("f. 202"))
     }
 
     @MainActor
@@ -421,7 +427,9 @@ final class AtlasProgressTests: XCTestCase {
         XCTAssertEqual(ending.displayItems?.map(\.id), ["draft", "release", "aftermath"])
         for suffix in ["pressure", "story-consequence", "learning-consequence"] {
             let page = try XCTUnwrap(pack.page(id: "mayo.rockfleet." + suffix))
-            XCTAssertTrue(page.resourceIDs.contains(MayoEvidence.release.id))
+            let account = try XCTUnwrap(pack.evidenceResources(for: page).first { $0.id == "evidence.release-c14" }?.evidenceRecord)
+            XCTAssertEqual(account.evidenceKind, .secondarySynthesis)
+            XCTAssertEqual(account.citations.count, 2)
             XCTAssertTrue(page.visualCaption?.contains("Generated illustration") == true)
         }
     }

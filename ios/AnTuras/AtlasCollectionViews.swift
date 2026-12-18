@@ -123,6 +123,8 @@ struct AtlasCollectionView: View {
             .frame(maxWidth: 700)
             .frame(maxWidth: .infinity)
         }
+        // Keep the scrolling shelf inside the safe area, above the floating tab bar.
+        .padding(.bottom, 8)
         .background(Theme.bg.ignoresSafeArea())
     }
 
@@ -171,15 +173,46 @@ struct AtlasCollectionView: View {
         }
     }
 
-    private var sourcesShelf: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            sourceLink("The July 1593 questions", detail: "Gráinne Ní Mháille · The National Archives",
-                       sign: .papers, action: onOpenEvidence)
-            EditorialRule()
-            sourceLink("Breastagh Ogham stone", detail: "Mayo · Inscription and reconstruction",
-                       sign: .stone, action: onOpenFieldNote)
+    private var hasInspectedMayoQuestions: Bool {
+        atlas.progress.evidenceInspected || atlas.hasInspectedEvidence("source.sp63-170")
+    }
 
-            ForEach(atlas.evidenceStories()) { story in
+    private var sourcesShelf: some View {
+        let peerStories = atlas.evidenceStories()
+        let hasAnySource = hasInspectedMayoQuestions || atlas.progress.fieldNoteVisited || !peerStories.isEmpty
+
+        return VStack(alignment: .leading, spacing: 14) {
+            if !hasAnySource {
+                Text("Sources and monuments you inspect during a county story appear here.")
+                    .foregroundStyle(Theme.inkSoft)
+                sourceLink(
+                    "Explore the Breastagh Ogham stone",
+                    detail: "Mayo field note · CIIC 010 inscription and reconstruction boundary",
+                    sign: .stone,
+                    action: onOpenFieldNote
+                )
+            } else {
+                if hasInspectedMayoQuestions {
+                    sourceLink(
+                        "The July 1593 questions",
+                        detail: "Gráinne Ní Mháille · The National Archives, SP 63/170, f. 201",
+                        sign: .papers,
+                        action: onOpenEvidence
+                    )
+                    EditorialRule()
+                }
+                if atlas.progress.fieldNoteVisited {
+                    sourceLink(
+                        "Breastagh Ogham stone",
+                        detail: "Mayo · CIIC 010 inscription and bounded reconstruction",
+                        sign: .stone,
+                        action: onOpenFieldNote
+                    )
+                    EditorialRule()
+                }
+            }
+
+            ForEach(peerStories) { story in
                 Button { onOpenLaunchEvidence(story.id) } label: {
                     HStack(spacing: 14) {
                         if !typeSize.isAccessibilitySize {
@@ -205,6 +238,43 @@ struct AtlasCollectionView: View {
                 EditorialRule()
             }
 
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(CountyBoundaryAtlas.sources) { source in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(source.publisher)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Theme.ink)
+                            Text(source.attribution)
+                                .font(.caption)
+                                .foregroundStyle(Theme.inkSoft)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Logainm.ie · Bunachar Logainmneacha na hÉireann")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.ink)
+                        Text("Irish place-name records from Logainm.ie (DCU / Department of Tourism, Culture, Arts, Gaeltacht, Sport and Media), licensed under CC BY 4.0.")
+                            .font(.caption)
+                            .foregroundStyle(Theme.inkSoft)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("The National Archives, Kew · SP 63/170, f. 201")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.ink)
+                        Text("Crown copyright manuscript reproduction bundled for free educational use only (D19).")
+                            .font(.caption)
+                            .foregroundStyle(Theme.inkSoft)
+                    }
+                }
+                .padding(.top, 8)
+            } label: {
+                Text("Map & archival credits")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.moss)
+                    .frame(minHeight: 44, alignment: .leading)
+            }
+            .tint(Theme.moss)
         }
     }
 
@@ -226,16 +296,39 @@ struct AtlasCollectionView: View {
         .buttonStyle(CarvePress())
     }
 
+    private var hasMayoChartProgress: Bool {
+        if atlas.progress.madeArtifactIDs.contains("mayo.grainne-1593") || atlas.progress.storyCompleted {
+            return true
+        }
+        return !(atlas.progress.completedCountyPageIDs["mayo.grainne-1593"] ?? []).isEmpty
+    }
+
+    private var completedMayoChapterCount: Int {
+        guard let pack = CountyStoryPackCatalog.pack(id: "mayo.grainne-1593") else { return 1 }
+        let done = atlas.progress.completedCountyPageIDs[pack.id] ?? []
+        let count = pack.chapters.filter { chapter in
+            chapter.pages.contains { done.contains($0.id) }
+        }.count
+        return max(count, 1)
+    }
+
     private var madeShelf: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if atlas.progress.storyCompleted, !atlas.learnerName.isEmpty {
-                Text("Is mise \(atlas.learnerName).")
-                    .font(.system(.title2, design: .serif)).foregroundStyle(Theme.ink)
+        let mayoComplete = atlas.progress.madeArtifactIDs.contains("mayo.grainne-1593") || atlas.progress.storyCompleted
+
+        return VStack(alignment: .leading, spacing: 14) {
+            if hasMayoChartProgress {
+                MayoVoyageChartView(
+                    completedChaptersCount: completedMayoChapterCount,
+                    isCompleteCounty: mayoComplete,
+                    learnerName: atlas.learnerName,
+                    inspectedFolio201: hasInspectedMayoQuestions,
+                    inspectedRockfleet: atlas.hasInspectedEvidence("evidence.rockfleet-c07")
+                )
             }
             if atlas.progress.fieldNoteVisited {
                 sourceLink("Ogham tracing study", detail: "Revisit the Breastagh reconstruction",
                            sign: .stone, action: onOpenFieldNote)
-            } else if atlas.progress.madeArtifactIDs.isEmpty && (!atlas.progress.storyCompleted || atlas.learnerName.isEmpty) {
+            } else if !hasMayoChartProgress && atlas.progress.madeArtifactIDs.isEmpty {
                 Text("You haven’t made anything yet.").foregroundStyle(Theme.inkSoft)
                 sourceLink("Explore the Breastagh stone", detail: "Follow the surviving marks in the inscription.",
                            sign: .stone, action: onOpenFieldNote)
@@ -329,6 +422,8 @@ struct AtlasCollectionView: View {
                 .foregroundStyle(Theme.ink)
             ProgressView(value: Double(countyCount), total: 4)
                 .tint(Theme.moss)
+                .frame(minHeight: 44)
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Launch-path TEG progress")
                 .accessibilityValue("\(countyCount) of 4 county can-do groups carried")
             Text(tegDetail(countyCount))
@@ -391,7 +486,7 @@ struct AtlasReturnView: View {
                         Button("Open your story") { atlas.tab = .story }
                             .frame(minHeight: 44).foregroundStyle(Theme.moss)
                     }
-                    if memory.sources.contains(.questions) {
+                    if memory.sources.contains(where: { $0.id == "source.sp63-170" }) {
                         Button(action: onOpenEvidence) {
                             Label("Reopen the July 1593 questions", systemImage: "doc.text")
                                 .frame(minHeight: 44).foregroundStyle(Theme.moss)
@@ -779,7 +874,7 @@ struct AtlasReturnView: View {
 struct RockfleetMemory {
     static let packID = "mayo.grainne-1593"
     let words: [CountyNarrativeDisplayItem]
-    let sources: [MayoEvidence]
+    let sources: [CountyPackResource]
     struct Sentence: Identifiable {
         let id: String
         let irish: String
@@ -865,7 +960,7 @@ struct RockfleetMemory {
         priorityWord = savedWords.first { word in
             struggled.contains("lex." + word.title.folding(options: .diacriticInsensitive, locale: nil))
         }?.title
-        sources = MayoEvidence.allCases.filter { atlas.hasInspectedEvidence($0.id) }
+        sources = pack.evidenceResources.filter { atlas.hasInspectedEvidence($0.id) }
         guard !words.isEmpty || !sentences.isEmpty || !sources.isEmpty || foundName else { return nil }
     }
 }
@@ -1226,12 +1321,15 @@ struct RockfleetMemoryView: View {
             if !memory.words.isEmpty { RockfleetWords(memory: memory) }
             if !memory.sources.isEmpty {
                 Text("Sources you opened").font(.headline).accessibilityAddTraits(.isHeader)
-                ForEach(memory.sources) { record in
+                ForEach(memory.sources) { resource in
+                    let title = resource.evidenceRecord?.title ?? resource.value
+                    let account = resource.evidenceRecord?.summary ?? resource.value
+                    let credit = resource.evidenceRecord?.attributionCredit ?? resource.status
                     DisclosureGroup {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text(record.account).foregroundStyle(Theme.ink)
-                            Text(record.source).font(.footnote).foregroundStyle(Theme.inkSoft)
-                            if record == .questions {
+                            Text(account).foregroundStyle(Theme.ink)
+                            Text(credit).font(.footnote).foregroundStyle(Theme.inkSoft)
+                            if resource.id == "source.sp63-170" {
                                 NavigationLink {
                                     PetitionEvidenceView()
                                 } label: {
@@ -1242,7 +1340,7 @@ struct RockfleetMemoryView: View {
                         }
                         .padding(.vertical, 10)
                     } label: {
-                        Text(record.title).frame(minHeight: 44, alignment: .leading)
+                        Text(title).frame(minHeight: 44, alignment: .leading)
                     }
                     .tint(Theme.moss)
                 }

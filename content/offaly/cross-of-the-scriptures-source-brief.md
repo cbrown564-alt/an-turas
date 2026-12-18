@@ -8,14 +8,20 @@ cleared**. Replaces the inherited Chapter 2 scriptorium composite (D13).*
 `cross-of-the-scriptures.pack.draft.json` now applies the complete Mayo authoring
 pattern and is bundled in the app as review-only content:
 
-- six chapters and 68 stable pages, with variable chapter lengths;
-- a 49.4-minute estimated Story path and a causally complete 67.2-minute Learning
-  path projected from the same pages;
-- 30 exercises across all 12 mechanic families;
+- six chapters and 68 stable pages, with variable chapter lengths and word-count-derived
+  reading pacing (~48.0-minute Story path, ~67.4-minute Learning path);
+- 30 exercises across all 9 D27 mechanic families with 30/30 authored `learningContract`s
+  and 24/24 mapped distractor diagnostics;
 - one introduction, heard use, active production and later reuse for each of the 20
-  provisional headwords; and
-- explicit evidence pages for the river-road site, settlement, Flann–Colmán
-  patronage, panels, damaged inscription, and original/replica afterlife.
+  provisional headwords (with all three `freeTyping` prompt/answer targets aligned and
+  genitive `ar son Fhlainn` applied; `offaly.inscription.hear-reading` retains D35-frozen
+  `an t-inscríbhinn` audio binding pending native regeneration to `an inscríbhinn`); and
+- `enforceHistoricalEvidence: true` with structured L2/L3 `evidenceRecord`s across all
+  12 historical/source resources (covering the AD 804 oak bridge, 700+ graveslabs, the
+  AD 909 stone Cathedral *Chronicon Scotorum* annal and brown-sandstone north-wall antae,
+  West/East plinth diplomatic readings, Henry/Stalley vs Harbison, refutation of popular
+  claim `O10`, and the 1991 indoor conservation move), paired with the interactive
+  four-face `OffalyCrossExplorerView` in `StoryEvidenceComponents.swift`.
 
 The draft passes `tools/validate_county_pack.py` with `scope: completeCounty` and
 learning-quality enforcement enabled. `completeCounty` describes the authored data,

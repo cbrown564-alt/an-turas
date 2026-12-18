@@ -938,6 +938,14 @@ class SharedEnumList(unittest.TestCase):
             set(self.enums["completionEvidenceKinds"]), v.COMPLETION_EVIDENCE_KINDS
         )
         self.assertEqual(set(self.enums["memoryEventKinds"]), v.MEMORY_EVENT_KINDS)
+        self.assertEqual(
+            set(self.enums["historicalCertainties"]), v.HISTORICAL_CERTAINTIES
+        )
+        self.assertEqual(set(self.enums["evidenceKinds"]), v.EVIDENCE_KINDS)
+        self.assertEqual(set(self.enums["rightsPostures"]), v.RIGHTS_POSTURES)
+        self.assertEqual(
+            set(self.enums["conversationSettings"]), v.CONVERSATION_SETTINGS
+        )
 
     def test_shared_list_covers_every_family_exactly_once(self):
         response = self.enums["responseFamilies"]
@@ -949,6 +957,48 @@ class SharedEnumList(unittest.TestCase):
         self.assertEqual(set(v.FAMILY_COMPLETION_EVIDENCE), set(response) | set(containers))
         for kinds in v.FAMILY_COMPLETION_EVIDENCE.values():
             self.assertLessEqual(kinds, v.COMPLETION_EVIDENCE_KINDS)
+
+
+class HistoricalEvidenceAndD19Rules(unittest.TestCase):
+    def test_commercial_target_blocks_d19_educational_only_mayo_scan(self):
+        envelope = load(MAYO_PACK)
+        with self.assertRaises(v.PackValidationError) as ctx:
+            v.validate(envelope, release_target="commercial")
+        self.assertEqual(ctx.exception.code, "commercialRightsBlocked")
+
+    def test_missing_mandatory_review_gate_domain_rejected(self):
+        envelope = copy.deepcopy(load(MAYO_PACK))
+        envelope["pack"]["reviewGates"] = [
+            g for g in envelope["pack"]["reviewGates"] if "rights" not in g["id"]
+        ]
+        with self.assertRaises(v.PackValidationError) as ctx:
+            v.validate(envelope)
+        self.assertEqual(ctx.exception.code, "missingMandatoryReviewGates")
+
+    def test_invalid_d24_disposition_rejected(self):
+        envelope = copy.deepcopy(load(MAYO_PACK))
+        envelope["pack"]["reviewGates"][0]["disposition"]["completedAt"] = "not-a-date"
+        with self.assertRaises(v.PackValidationError) as ctx:
+            v.validate(envelope)
+        self.assertEqual(ctx.exception.code, "invalidReviewDisposition")
+
+    def test_incomplete_evidence_record_rejected(self):
+        envelope = copy.deepcopy(load(MAYO_PACK))
+        for res in envelope["pack"]["resources"]:
+            if res["id"] == "evidence.rockfleet-c07":
+                res["evidenceRecord"]["citations"] = []
+        with self.assertRaises(v.PackValidationError) as ctx:
+            v.validate(envelope)
+        self.assertEqual(ctx.exception.code, "incompleteEvidenceRecord")
+
+    def test_afterlife_on_both_required_without_boundary_rejected(self):
+        envelope = copy.deepcopy(load(MAYO_PACK))
+        for res in envelope["pack"]["resources"]:
+            if res["id"] == "evidence.rockfleet-c07":
+                res["evidenceRecord"]["certainty"] = "afterlife"
+        with self.assertRaises(v.PackValidationError) as ctx:
+            v.validate(envelope)
+        self.assertEqual(ctx.exception.code, "certaintyPlacementMismatch")
 
 
 if __name__ == "__main__":

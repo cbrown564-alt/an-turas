@@ -284,7 +284,7 @@ struct AtlasPrototypeView: View {
         case .pageEvidence(let packID, let pageID):
             if let pack = CountyStoryPackCatalog.pack(id: packID), let page = pack.page(id: pageID) {
                 if packID == "mayo.grainne-1593" {
-                    MayoPageEvidenceView(page: page) { path.append(.evidence) }
+                    CountyEvidenceView(pack: pack, page: page) { path.append(.evidence) }
                 } else {
                     LaunchEvidenceView(story: LaunchCountyStory(pack: pack), page: page)
                 }
@@ -854,8 +854,9 @@ final class AtlasPrototypeModel: ObservableObject {
     /// Debug resets (`--fresh-county-pack`) clear every run-scoped record for
     /// one pack alongside its page progress.
     func clearRunRecords(for pack: CountyStoryPack) {
+        let resourceIDs = Set(pack.evidenceResources.map(\.id)).union([pack.id])
+        progress.inspectedEvidenceIDs.removeAll { resourceIDs.contains($0) }
         if pack.id == RockfleetMemory.packID {
-            progress.inspectedEvidenceIDs.removeAll { MayoEvidence(rawValue: $0) != nil }
             progress.sawRockfleetBay = false
             progress.storyFoundName = false
             progress.lastRockfleetPrompt = nil
@@ -1016,22 +1017,22 @@ struct AtlasReviewPhraseFrame: Equatable {
 // MARK: - Shared atlas language
 
 enum EvidenceCertainty: String, CaseIterable, Codable {
-    case documented = "DOCUMENTED"
-    case material = "MATERIAL EVIDENCE"
-    case later = "LATER ACCOUNT"
-    case tradition = "TRADITION"
-    case disputed = "DISPUTED"
-    case reconstruction = "RECONSTRUCTION"
-    case unknown = "UNKNOWN"
+    case documented = "Recorded source"
+    case material = "Material evidence"
+    case later = "Later account"
+    case tradition = "Tradition"
+    case disputed = "Competing accounts"
+    case reconstruction = "Reconstruction"
+    case unknown = "Open in the record"
 
     var color: Color {
         switch self {
-        case .documented: return Theme.atlasGreen
+        case .documented: return Theme.moss
         case .material: return Theme.lichen
         case .later: return Color(light: 0x476B7A, dark: 0x8BB8C8)
         case .tradition: return Color(light: 0x75568B, dark: 0xBDA0CF)
         case .disputed: return Theme.rust
-        case .reconstruction: return Theme.inkFaint
+        case .reconstruction: return Theme.inkSoft
         case .unknown: return Theme.stone
         }
     }
@@ -1041,14 +1042,13 @@ struct CertaintyPill: View {
     let certainty: EvidenceCertainty
     var body: some View {
         Text(certainty.rawValue)
-            .font(.caption2.weight(.bold))
-            .kerning(1.05)
+            .font(.caption.weight(.semibold))
             .foregroundStyle(certainty.color)
             .padding(.horizontal, 9)
-            .padding(.vertical, 6)
+            .padding(.vertical, 5)
             .background(certainty.color.opacity(0.11))
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(certainty.color.opacity(0.45), lineWidth: 0.8))
+            .clipShape(RoundedRectangle(cornerRadius: 7))
+            .overlay(RoundedRectangle(cornerRadius: 7).stroke(certainty.color.opacity(0.38), lineWidth: 0.8))
             .accessibilityLabel("Evidence status: \(certainty.rawValue.lowercased())")
     }
 }
@@ -1122,7 +1122,7 @@ struct AtlasAudioLine: View {
                 }
                 Text("Say it like · \(sound)")
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(Theme.inkFaint)
+                    .foregroundStyle(Theme.ink)
                 Text(en)
                     .font(.system(.body, design: .serif))
                     .foregroundStyle(Theme.inkSoft)

@@ -23,7 +23,7 @@ class IrishReviewAuditTests(unittest.TestCase):
     def test_current_source_counts_are_explicit(self) -> None:
         self.assertEqual(self.result["summary"]["launch_rows"], 104)
         self.assertEqual(self.result["summary"]["legacy_members"], 79)
-        self.assertEqual(self.result["summary"]["v2_members"], 1484)
+        self.assertEqual(self.result["summary"]["v2_members"], 7060)
         self.assertEqual(self.result["summary"]["inventory_spot_flagged"], 43)
 
     def test_missing_launch_inventory_is_a_hard_bind_rule_finding(self) -> None:
@@ -40,22 +40,14 @@ class IrishReviewAuditTests(unittest.TestCase):
             self.assertEqual(item["gate"], audit.CAPTURE_BLOCKED)
 
     def test_exact_text_translation_conflicts_are_flagged_without_rewriting(self) -> None:
-        item = next(
-            finding
-            for finding in self.findings
-            if finding["finding_id"] == "semantic-conflict.taa-muid-go-leeir"
-        )
-        self.assertEqual(item["priority"], "P0")
-        self.assertIn("We are all", item["message"])
-        self.assertIn("We are all here", item["message"])
-        self.assertIn("do not silently rewrite", item["disposition"])
-        self.assertEqual(item["gate"], audit.REVIEW_BEFORE_RELEASE)
-
+        self.assertNotIn("semantic-conflict.taa-muid-go-leeir", self.finding_ids)
         unsafe = next(
             finding
             for finding in self.findings
             if finding["finding_id"] == "semantic-conflict.caa-bhfuil-an-caisleaan"
         )
+        self.assertEqual(unsafe["priority"], "P0")
+        self.assertIn("do not silently rewrite", unsafe["disposition"])
         self.assertEqual(unsafe["gate"], audit.CAPTURE_BLOCKED)
 
     def test_legacy_pending_generation_is_never_treated_as_capture_ready(self) -> None:

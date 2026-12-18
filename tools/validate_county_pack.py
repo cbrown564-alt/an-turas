@@ -30,6 +30,7 @@ Exits non-zero if any pack fails. See ``docs/STORY-LEARNING-REBUILD-PLAN.md``
 from __future__ import annotations
 
 import json
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -97,6 +98,44 @@ COMPLETION_EVIDENCE_KINDS = frozenset(
     }
 )
 MEMORY_EVENT_KINDS = frozenset({"success", "struggle", "hint", "recovery"})
+HISTORICAL_CERTAINTIES = frozenset(
+    {
+        "recorded",
+        "supportedInterpretation",
+        "possible",
+        "tradition",
+        "afterlife",
+        "disputed",
+        "unknown",
+        "reconstruction",
+    }
+)
+EVIDENCE_KINDS = frozenset(
+    {
+        "manuscript",
+        "inscription",
+        "coin",
+        "charter",
+        "architecture",
+        "annal",
+        "memoir",
+        "place",
+        "tradition",
+        "archaeology",
+        "secondarySynthesis",
+    }
+)
+RIGHTS_POSTURES = frozenset(
+    {
+        "clearedFreeEducational",
+        "clearedCommercial",
+        "publicDomain",
+        "citationOnlyNoImage",
+        "permissionPending",
+    }
+)
+CONVERSATION_SETTINGS = frozenset({"present-day", "historical-bounded"})
+REQUIRED_GATE_DOMAINS = ("history", "irish", "audio", "rights")
 
 # Families whose contract must name diagnostic cases: sentence construction,
 # free typing, and the typed form of fill-in-the-blank (no options).
@@ -293,7 +332,7 @@ def _validate_conversation_graph(page_id: str, graph: dict) -> None:
     node_ids = {node.get("id") for node in nodes}
     replies = [reply for node in nodes for reply in node.get("replies", [])]
     ok = (
-        bool(graph.get("setting"))
+        graph.get("setting") in CONVERSATION_SETTINGS
         and len(nodes) >= 2
         and graph.get("start") in node_ids
         and all(node.get("replies") for node in nodes)
@@ -532,7 +571,138 @@ class PackReport:
     completion_evidence_kinds: list[str] = field(default_factory=list)
 
 
-def validate(envelope: dict) -> PackReport:
+def _validate_review_gates_and_evidence(
+    pack: dict, resources: dict[str, dict], all_pages: list[dict], release_target: str
+) -> None:
+    """Validate mandatory county review gates, D24 dispositions, D15 L2/L3
+    evidenceRecords, certainty-tier placement, and D19 commercial-rights posture.
+    Mirrors ``validateReviewGatesAndEvidence`` in ``CountyStoryPack.swift``."""
+    strict_evidence = bool(pack.get("enforceHistoricalEvidence"))
+    review_gates = pack.get("reviewGates") or []
+    if pack.get("scope") == "completeCounty" or strict_evidence:
+        gate_ids = [str(g.get("id", "")).lower() for g in review_gates]
+        covers_domains = all(
+            any(domain in gid for gid in gate_ids) for domain in REQUIRED_GATE_DOMAINS
+        )
+        if not review_gates or not covers_domains:
+            raise PackValidationError(
+                "missingMandatoryReviewGates",
+                "a complete county pack must declare review gates covering history, Irish, audio, and rights",
+            )
+
+    pack_rev = int(pack.get("revision", 0))
+    for gate in review_gates:
+        disp = gate.get("disposition")
+        if disp is not None:
+            if not isinstance(disp, dict):
+                raise PackValidationError("invalidReviewDisposition", f"{gate.get('id')} disposition is not an object")
+            scope_ok = bool(str(disp.get("scopeSummary") or "").strip())
+            date_ok = bool(re.match(r"^\d{4}-\d{2}-\d{2}$", str(disp.get("completedAt") or "")))
+            consent = disp.get("namingConsent")
+            who_ok = isinstance(consent, bool) and (
+                bool(str(disp.get("publicReviewerName") or "").strip())
+                if consent
+                else bool(str(disp.get("qualifiedRoleLabel") or "").strip())
+            )
+            rev = disp.get("reviewedRevision")
+            rev_ok = isinstance(rev, int) and rev > 0 and (
+                gate.get("status") != "complete" or rev <= pack_rev
+            )
+            if not (scope_ok and date_ok and who_ok and rev_ok):
+                raise PackValidationError(
+                    "invalidReviewDisposition",
+                    f"{gate.get('id')} carries an incomplete or stale D24 disposition",
+                )
+
+    for rid, resource in resources.items():
+        record = resource.get("evidenceRecord")
+        if release_target == "commercial":
+            if resource.get("status") == "cleared-free-educational" or (
+                isinstance(record, dict) and record.get("rightsPosture") == "clearedFreeEducational"
+            ):
+                raise PackValidationError(
+                    "commercialRightsBlocked",
+                    f"{rid} is cleared only for free educational use (D19) and cannot enter a commercial release",
+                )
+        is_historical = resource.get("kind") in ("evidence", "source")
+        if strict_evidence and is_historical and record is None:
+            raise PackValidationError(
+                "incompleteEvidenceRecord",
+                f"{rid} lacks a structured L2/L3 evidenceRecord",
+            )
+        if record is not None:
+            if not isinstance(record, dict):
+                raise PackValidationError("incompleteEvidenceRecord", f"{rid} evidenceRecord is not an object")
+            title = str(record.get("title") or "").strip()
+            summary = str(record.get("summary") or "").strip()
+            credit = str(record.get("attributionCredit") or "").strip()
+            claims = record.get("claimIDs") or []
+            supports = record.get("supports") or []
+            uncertain = record.get("leavesUncertain") or []
+            citations = record.get("citations") or []
+            competing = record.get("competingReadings")
+            claims_ok = bool(claims) and all(str(c).strip() for c in claims)
+            supports_ok = bool(supports) and all(str(s).strip() for s in supports)
+            uncertain_ok = bool(uncertain) and all(str(u).strip() for u in uncertain)
+            citations_ok = bool(citations) and all(
+                isinstance(c, dict)
+                and set(c.keys()).issubset({"repository", "reference", "editionOrCalendar", "url"})
+                and str(c.get("repository") or "").strip()
+                and str(c.get("reference") or "").strip()
+                for c in citations
+            )
+            competing_ok = competing is None or (
+                isinstance(competing, list)
+                and all(
+                    isinstance(item, dict)
+                    and set(item.keys()).issubset({"attribution", "reading"})
+                    and str(item.get("attribution") or "").strip()
+                    and str(item.get("reading") or "").strip()
+                    for item in competing
+                )
+            )
+            enums_ok = (
+                record.get("certainty") in HISTORICAL_CERTAINTIES
+                and record.get("evidenceKind") in EVIDENCE_KINDS
+                and record.get("rightsPosture") in RIGHTS_POSTURES
+            )
+            leaks_repo = ".md" in title or str(resource.get("value") or "").startswith("content/")
+            if not (
+                title
+                and summary
+                and credit
+                and claims_ok
+                and supports_ok
+                and uncertain_ok
+                and citations_ok
+                and competing_ok
+                and enums_ok
+                and not leaks_repo
+            ):
+                raise PackValidationError(
+                    "incompleteEvidenceRecord",
+                    f"{rid} has an incomplete or invalid L2/L3 evidenceRecord",
+                )
+
+    for page in all_pages:
+        if page.get("kind") == "narrative" and page.get("requirement") == "bothRequired":
+            page_records = [
+                resources[rid]["evidenceRecord"]
+                for rid in page.get("resourceIDs", [])
+                if rid in resources and isinstance(resources[rid].get("evidenceRecord"), dict)
+            ]
+            if (
+                page_records
+                and page.get("presentation") != "evidenceBoundary"
+                and all(r.get("certainty") in ("afterlife", "reconstruction") for r in page_records)
+            ):
+                raise PackValidationError(
+                    "certaintyPlacementMismatch",
+                    f"{page.get('id')} places an afterlife or reconstruction claim on the required Learning spine without an explicit boundary",
+                )
+
+
+def validate(envelope: dict, release_target: str = "educational") -> PackReport:
     """Validate a decoded pack envelope. Raises ``PackValidationError`` on the
     first problem, then returns the readable report on success."""
     if envelope.get("schemaVersion") != SCHEMA_VERSION:
@@ -600,6 +770,7 @@ def validate(envelope: dict) -> PackReport:
             )
 
     resources = {r.get("id"): r for r in pack.get("resources", [])}
+    _validate_review_gates_and_evidence(pack, resources, all_pages, release_target)
     for page in all_pages:
         for rid in page.get("resourceIDs", []):
             if rid not in resources:
@@ -878,6 +1049,13 @@ def validate(envelope: dict) -> PackReport:
             raise PackValidationError(
                 "exerciseDistribution", "single-word listen-and-pick exceeds 10 percent of the path"
             )
+        ordered_uses = [e.get("authoredUse") or e.get("family") for e in exercises]
+        for idx in range(1, len(ordered_uses)):
+            if ordered_uses[idx - 1] == ordered_uses[idx]:
+                raise PackValidationError(
+                    "exerciseDistribution",
+                    f"consecutive exercises repeat {ordered_uses[idx]}",
+                )
 
     return _build_report(pack, resources, all_pages, contract_lexemes)
 
@@ -981,15 +1159,25 @@ def format_report(report: PackReport) -> str:
 
 
 def main(argv: list[str]) -> int:
-    paths = argv[1:]
-    if not paths:
+    release_target = "educational"
+    args = argv[1:]
+    paths: list[str] = []
+    i = 0
+    while i < len(args):
+        if args[i] == "--target" and i + 1 < len(args):
+            release_target = args[i + 1]
+            i += 2
+        else:
+            paths.append(args[i])
+            i += 1
+    if not paths or release_target not in ("educational", "commercial"):
         print(__doc__)
         return 2
     failures = 0
     for path in paths:
         envelope = json.loads(Path(path).read_text())
         try:
-            report = validate(envelope)
+            report = validate(envelope, release_target=release_target)
         except PackValidationError as error:
             failures += 1
             print(f"FAIL  {path}\n      {error}")

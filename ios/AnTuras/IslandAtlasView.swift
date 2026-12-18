@@ -245,6 +245,7 @@ private struct IslandMapSurface: View {
                     if let region = paths.first(where: { $0.0 == story.id }) {
                         region.1.fill(color.opacity(active ? 0.45 : 0))
                             .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                     }
                     if !largeLabels {
                         Path { path in
@@ -253,6 +254,7 @@ private struct IslandMapSurface: View {
                         }
                         .stroke(Theme.ink.opacity(active ? 1 : 0.76), style: StrokeStyle(lineWidth: active ? 2 : 1.1, lineCap: .round))
                         .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                     }
                     ZStack {
                         Circle().fill(Theme.raised)
@@ -275,9 +277,14 @@ private struct IslandMapSurface: View {
                         Button { onSelect(story.id) } label: {
                             HStack(spacing: 6) {
                                 storyMark(story.id)
+                                    .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(story.name).font(.custom(Font.tideName, size: 19, relativeTo: .body))
-                                    Text("\(story.id) · \(story.date)").font(.footnote)
+                                    Text(story.name)
+                                        .font(.custom(Font.tideName, size: 19, relativeTo: .body))
+                                        .foregroundStyle(Theme.ink)
+                                    Text("\(story.id) · \(story.date)")
+                                        .font(.footnote)
+                                        .foregroundStyle(Theme.ink)
                                 }
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -298,9 +305,7 @@ private struct IslandMapSurface: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(StoryPress { down in
-                            if down { pressed = story.id } else if pressed == story.id { pressed = nil }
-                        })
+                        .buttonStyle(.plain)
                         .accessibilityLabel("\(story.name), \(story.id), \(story.date)")
                         .accessibilityValue(completed.contains(story.id) ? "Completed" : story.id == current ? "Current county" : "")
                         .accessibilityIdentifier("story-\(story.id)")
@@ -352,37 +357,62 @@ private struct CountyListSheet: View {
 
     var body: some View {
         NavigationStack {
-            List(counties) { county in
-                Button { onSelect(county) } label: {
-                    let layout = typeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(alignment: .leading))
-                        : AnyLayout(HStackLayout())
-                    layout {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(county.ga)
-                                .font(.system(.headline, design: .serif))
-                                .foregroundStyle(Theme.ink)
-                            Text("\(county.en) · \(county.province)")
-                                .font(.body)
-                                .foregroundStyle(Theme.inkSoft)
+            List {
+                Section {
+                    ForEach(counties) { county in
+                        Button { onSelect(county) } label: {
+                            let layout = typeSize.isAccessibilitySize
+                                ? AnyLayout(VStackLayout(alignment: .leading))
+                                : AnyLayout(HStackLayout())
+                            layout {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(county.ga)
+                                        .font(.system(.headline, design: .serif))
+                                        .foregroundStyle(Theme.ink)
+                                    Text("\(county.en) · \(county.province)")
+                                        .font(.body)
+                                        .foregroundStyle(Theme.inkSoft)
+                                }
+                                if !typeSize.isAccessibilitySize { Spacer() }
+                                if !status(for: county.en).isEmpty {
+                                    Text(status(for: county.en))
+                                        .font(.footnote.weight(.medium))
+                                        .foregroundStyle(statusColor(for: county.en))
+                                }
+                            }
                         }
-                        if !typeSize.isAccessibilitySize { Spacer() }
-                        if !status(for: county.en).isEmpty {
-                            Text(status(for: county.en))
-                                .font(.footnote.weight(.medium))
-                                .foregroundStyle(statusColor(for: county.en))
+                        .accessibilityIdentifier("county-list-\(county.en)")
+                        .listRowBackground(Theme.bg)
+                    }
+                }
+
+                if !CountyBoundaryAtlas.sources.isEmpty {
+                    Section("Map & boundary data") {
+                        ForEach(CountyBoundaryAtlas.sources) { source in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(source.publisher)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Theme.ink)
+                                Text(source.attribution)
+                                    .font(.caption)
+                                    .foregroundStyle(Theme.inkSoft)
+                                    .lineSpacing(2)
+                            }
+                            .padding(.vertical, 4)
+                            .listRowBackground(Theme.bg)
                         }
                     }
                 }
-                .accessibilityIdentifier("county-list-\(county.en)")
-                .listRowBackground(Theme.bg)
             }
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
             .navigationTitle("32 counties")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button("Done", systemImage: "checkmark") { dismiss() }
+                        .labelStyle(.iconOnly)
+                        .foregroundStyle(Theme.ink)
                 }
             }
         }
