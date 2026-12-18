@@ -71,6 +71,29 @@ device rather than production copy.
 Cumulative pace: ~6 months of daily use to B1-level *exposure* (mastery takes
 longer; TEG exam prep is a post-course track).
 
+## Alignment with the 32-county journey (D42)
+
+Under `D12` and `D42`, every spine chapter maps onto concrete county stops—either as a
+first-round county anchor in `docs/COUNTY-STORY-SLATE.md` or as a designated second-era
+county arc (preserving first-story completion and county gold while ensuring modern and
+Northern Ireland turning points are never skipped):
+
+| Spine chapter | Era | County homes on the 32-county map |
+| --- | --- | --- |
+| 1 · The Petition | 1593 cold open | **Mayo** (*Gráinne Ní Mháille*, 1593 papers + Breastagh `CIIC 010` field note) |
+| 2 · Cross of the Scriptures | c. 909 | **Offaly** (*Clonmacnoise, Flann Sinna & Abbot Colmán*); paired early medieval anchors in Armagh, Kildare, Carlow, Down, Westmeath, Wicklow, Longford |
+| 3 · Sihtric's Penny | c. 995–997 | **Dublin** (*NMI E4431:1115:112* & Wood Quay); paired with **Waterford** (Reginald's Tower) and **Clare** (Brian Boru at Kincora) |
+| 4 · The Normans | 1169–1350 | **Meath** (*1172 grant & Trim Castle*); paired with **Laois** (Dunamase), **Tipperary** (Cormac's Chapel transition), **Cavan**, **Kilkenny** (1324 trial, solemn/sensitive) |
+| 5 · The Bardic World | 1350–1650 | **Kerry** (*Piaras Feiritéar*); paired literary/mythic landscapes in **Louth** & **Roscommon** (*Táin*) and **Antrim** (*Clochán an Aifir*) |
+| 6 · Flight & Plantation | 1580–1690 | **Tyrone** (Hugh O'Neill at Dungannon) → **Donegal** (1607 Rathmullan departure) → **Fermanagh** (Enniskillen Maguire-to-garrison shift) → **Derry** (1613 charter & 1688–89 walls/siege) + **Leitrim** (Brian na Múrtha O'Rourke) |
+| 7 · Penal Era, Schools & 1798 | 1691–1800 | **Limerick** (1691 Treaty), **Cork** (Nano Nagle's lantern schools), **Wexford** (1798 multi-community accounts), plus Belfast/Down 1790s Presbyterian Gaelic scholarship bridge |
+| 8 · *An Gorta Mór* | 1845–1852 | **Designated solemn second-era county arcs (`narrativeRegister: "solemn"` under D41):** **Roscommon / Cork / Mayo** emigrant-letter and parish relief records (Strokestown, Skibbereen, Clew Bay) |
+| 9 · The Revival | 1880–1916 | **Dublin second-era arc** (1893 founding of *Conradh na Gaeilge*, Douglas Hyde, 1916 bilingual print) alongside **Sligo** (Yeats & Literary Revival landscape) |
+| 10 · Freedom & Partition | 1916–1949 | **Monaghan / Armagh / Derry** borderland and civic voices across two jurisdictions (D41 multi-voice rule) |
+| 11 · *An Ghaeltacht* | 1900–today | **Galway** (Joe Heaney & Carna *sean-nós*), connecting Connacht, Donegal (Ulster), and Corca Dhuibhne (Munster) dialect voices |
+| 12 · The Belfast Revival | 1969–today | **Béal Feirste (Antrim / Down urban capstone):** 1830s MacAdam circle → 1969 Shaw's Road (*Bóthar Seoighe*) families → *Glór na Móna* → Linda Ervine's East Belfast *Turas* (gated on D2 Ulster audio & D41 cross-community review) |
+| 13 · *Do Thuras* | today | Island-wide culmination & *An Fáinne* |
+
 ## The chapters
 
 ### 1. Gráinne Ní Mháille — The Petition (Mayo; 1593 cold open)

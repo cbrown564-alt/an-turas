@@ -107,7 +107,7 @@ score. Conversation is pre-written and reviewed rather than generated in real ti
 
 Image-led and text-led screens are equal expressions of this system. An image is used only when it contributes historical, geographical, emotional, or conceptual meaning. When imagery is present it is treated as a field for composition—not as a sticker, thumbnail, or card illustration—and all interface copy remains live, accessible app text. When imagery is absent, scale, measure, rhythm, tonal contrast, and a clear editorial hierarchy must provide the same sense of intention; placeholder decoration is not a substitute.
 
-Narrative intensity can change across a story. Early episodes may be observational and spacious; later episodes may become darker, closer, and more cinematic as historical pressure rises. This progression must follow the account rather than impose one dramatic treatment on the whole product. Navigation, evidence access, and learning controls remain calm and native throughout.
+Narrative intensity can change across a story. Early episodes may be observational and spacious; later episodes may become darker, closer, and more cinematic as historical pressure rises. Where an account treats mass suffering, persecution, or civilian trauma—such as *An Gorta Mór*—the pack declares `narrativeRegister: "solemn"` (D41), dropping light-hearted banter and playful distractors in favour of documentary testimony, letters, and quiet dignity. This progression must follow the account rather than impose one dramatic treatment on the whole product. Navigation, evidence access, and learning controls remain calm and native throughout.
 
 ## Brand Personality
 

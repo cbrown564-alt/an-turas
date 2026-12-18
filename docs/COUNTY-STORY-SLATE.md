@@ -101,4 +101,26 @@ Limerick, Leitrim, Tyrone, Wexford, the Flight of the Earls, and all material
 whose source has a strong political or hagiographical point of view. The Track A
 operational checklist for the six sensitive-queue counties lives in
 [`content/sensitive-county-review-route.md`](content/sensitive-county-review-route.md);
-it records required review lanes and does not invent approvals.
+it implements the five rules of the **Contested-History Editorial Charter (`D41`)** and
+does not invent approvals.
+
+### Stub-brief source prerequisite & modern spine arcs (`D42`)
+
+1. **14 `queue-03` stub-brief prerequisite:** Before any of the 14 `queue-03-stub-brief`
+   counties (Antrim, Armagh, Carlow, Cavan, Clare, Down, Fermanagh, Kildare, Kilkenny,
+   Laois, Monaghan, Tipperary, Waterford, Westmeath) moves beyond structural binding
+   stubs into narrative drafting, its county brief must pin verified **Logainm IDs** for
+   all named places and concrete **primary-text or museum editions** (CELT, ISOS, DIB,
+   NLI, PRONI, NMI/NMS) rather than relying on visitor-brochure summaries alone.
+2. **Designated second-era county arcs (`D42`):** Because a 32-county journey through
+   the story of Irish cannot omit *An Gorta Mór*, the 1893 Gaelic Revival, Partition, or
+   contemporary Belfast, `D42` designates three second-era county arcs (explicitly
+   supported by `SPINE.md` §1 without revoking first-story completion or county gold):
+   - ***An Gorta Mór* (1845–1852, `narrativeRegister: "solemn"`):** **Roscommon / Cork /
+     Mayo** emigrant-letter and relief archives.
+   - **Gaelic Revival & Partition (1893–1925):** **Dublin** (*Conradh na Gaeilge* 1893 &
+     1916 bilingual print) and **Armagh / Monaghan / Derry** borderland civic voices.
+   - **The Belfast Cross-Community Revival (1969–today):** **Béal Feirste** (Antrim /
+     Down urban capstone: Presbyterian Gaelic scholars → 1969 Shaw's Road → *Glór na
+     Móna* & Linda Ervine's East Belfast *Turas*, gated on `D2` Ulster audio and `D41`
+     paid cross-community review).

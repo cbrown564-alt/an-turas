@@ -11,9 +11,37 @@ partition table in
 Machine-readable companion:
 [`content/audio/authoring/queue-04-sensitive-review-register.json`](../../content/audio/authoring/queue-04-sensitive-review-register.json).
 
-Related open strategy item: [`STRATEGY.md`](../STRATEGY.md) **U7** (contested
-history editorial principles). Related slate rule:
-[`COUNTY-STORY-SLATE.md`](../COUNTY-STORY-SLATE.md) § *Source and review route*.
+Related strategy decision: [`DECISIONS.md`](../DECISIONS.md) **D41** (Contested-History
+Editorial Charter, closing [`STRATEGY.md`](../STRATEGY.md) **U7**) and **D42**
+(32-county alignment for Plantation, *An Gorta Mór*, Revival, Partition, and Belfast).
+Related slate rule: [`COUNTY-STORY-SLATE.md`](../COUNTY-STORY-SLATE.md) § *Source and
+review route*.
+
+## Contested-history editorial charter (D41)
+
+Every county story in this queue—and every later modern or second-era arc touching
+plantation, siege, famine, partition, or conflict—must satisfy five rules in data and
+prose before leaving `draft`:
+
+1. **Civic & place-name parity:** Lead with the attested Irish form; index and disclose
+   both *Derry* and *Londonderry* (`contestedForm` with 1613 charter context); preserve
+   Logainm `validated`, `non-validated`, `local`, `historical`, and unestablished
+   English-only statuses rather than flattening them to `.recorded`.
+2. **Paired primary voices:** Pair at least two attributed contemporary or community
+   perspectives on L1/L2 and encode unresolved clashes in
+   `CountyEvidenceRecord.competingReadings`.
+3. **Cross-community lineage:** Represent Protestant, Presbyterian, and cross-community
+   custodians of Irish (from 1790s–1830s Belfast Gaelic scholars to East Belfast's
+   *Turas*) alongside Gaeltacht and nationalist traditions; the language belongs to
+   nobody's flag.
+4. **Solemn narrative register (`narrativeRegister: "solemn"`):** Mandatory for mass
+   suffering, persecution, or civilian starvation (*An Gorta Mór*, siege hunger,
+   witchcraft/heresy execution). Prohibits playful microcopy, celebratory chrome, and
+   trivialised distractors.
+5. **Living-memory & multi-community governance:** Paid D24 dispositions from readers
+   across more than one community background are mandatory for Derry, Wexford,
+   Partition, and Belfast arcs; learners remain themselves and never role-play
+   combatants or victims.
 
 ## Policy (non-negotiable)
 
@@ -131,5 +159,5 @@ these six counties.
 A later session may author net-new unique text for a county only when that
 county's four lanes have named owners, a first source packet path, and an
 explicit note here flipping its Volume cell from **Blocked** to **Conditional**.
-Until STRATEGY U7 principles and the county packet exist, keep yield at TBD and
-do not score-chase.
+D41 now defines the editorial charter; until the county-specific source packet and
+named reviewer commitments exist, keep yield at TBD and do not score-chase.

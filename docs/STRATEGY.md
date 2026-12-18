@@ -149,14 +149,18 @@ supports two modes. Story mode has no language gate. Learning mode keeps enough 
 for meaning and gates only its own learning completion. Later review remains
 downstream of earned language.
 
-### Still open
-
-**U7. Handling contested history.** A history-of-Ireland app cannot avoid
-plantation, famine, partition, and the Troubles — and our growth market is Northern
-Ireland. We need editorial principles written *before* we need them: multiple voices,
-primary sources, warmth without triumphalism. Turas proves Irish can be
-cross-community; the app should be a door, not a flag. Required before Chapter 10
-production.
+**U7. Handling contested history → D41 & D42.** Five binding rules govern contested and
+traumatic history across county packs and Personal Atlas: (1) Northern Ireland naming
+parity (`Doire` / `Derry` / `Londonderry` indexed without penalty, with Logainm
+validation tiers preserved honestly); (2) mandatory multi-voice primary-source pairing
+and structured `competingReadings`; (3) explicit recognition of Protestant/Presbyterian
+and cross-community Irish-language lineages alongside Gaeltacht and Revival traditions;
+(4) `narrativeRegister: "solemn"` banning playful chrome on mass-suffering chapters such
+as *An Gorta Mór*; and (5) paid multi-community sensitivity review (`D24`) before any
+sensitive or living-memory county leaves `draft`. D42 maps Plantation, *An Gorta Mór*,
+the 1893 Revival, Partition, and the Belfast cross-community revival explicitly onto the
+32-county journey. Per-county external review gates remain open until named reviewers
+sign off.
 
 ### Reference — original framing (superseded where marked ✓)
 
@@ -173,7 +177,7 @@ D7 records the historical Chapter 1 baseline.
 
 **U6. Business model and funding.** ✓ See D10.
 
-**U7. Handling contested history.** (Still open — see above.)
+**U7. Handling contested history.** ✓ See D41 & D42 (external per-county review gates remain open until signed).
 
 **U8. Pronunciation feedback.** ✓ See D11.
 

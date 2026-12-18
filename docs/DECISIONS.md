@@ -2,6 +2,35 @@
 
 Short records of decisions that shape everything downstream. Add new entries at the top.
 
+## D42 — Reconcile the 32-county journey with the modern and Northern Ireland historical spine (2026-12-18)
+
+**Decision:** Align `docs/SPINE.md` (Chapters 6–12) and `docs/COUNTY-STORY-SLATE.md` through an explicit two-layer county placement map so the 32-county journey never omits Plantation, *An Gorta Mór*, the Gaelic Revival, Partition, or the contemporary Belfast cross-community revival:
+
+1. **First-round 32-county stories** carry the primary pre-modern to twentieth-century county anchors in `COUNTY-STORY-SLATE.md`, including **Tyrone** (Hugh O'Neill at Dungannon), **Donegal** (1607 Flight of the Earls at Rathmullan), **Fermanagh** (Maguire seat to English garrison at Enniskillen), **Derry** (1613 charter context and 1688–89 walls/siege), **Limerick** (1691 Treaty), **Cork** (Nano Nagle's eighteenth-century schools), **Wexford** (1798 multi-community accounts), **Galway** (Joe Heaney and Carna *sean-nós*), and **Monaghan** (twentieth-century borderland parish voice).
+2. **Designated second-era county arcs**—explicitly permitted by `SPINE.md` §1 without revoking first-story completion or county gold—house the three modern turning points whose omission would distort the history of the Irish language:
+   - ***An Gorta Mór* (1845–1852, Spine Ch. 8, `narrativeRegister: "solemn"`):** anchored in **Roscommon / Cork / Mayo** emigrant-letter and parish relief archives (Strokestown, Skibbereen, Clew Bay).
+   - **The Gaelic Revival & Independence/Partition (1893–1925, Spine Chs. 9–10):** anchored in **Dublin** (1893 founding of *Conradh na Gaeilge* and 1916 bilingual print culture) and **Armagh / Monaghan / Derry** civic borderland voices.
+   - **The Belfast Cross-Community Revival (1969–today, Spine Ch. 12):** anchored in **Béal Feirste (Antrim / Down urban capstone)**, tracing 18th/19th-century Belfast Presbyterian Gaelic scholarship (Samuel Bryson, William Neilson, Robert MacAdam) through the 1969 Shaw's Road (*Bóthar Seoighe*) families to *Glór na Móna* and Linda Ervine's *Turas* in East Belfast—gated on Ulster dialect audio (`D2`) and paid cross-community review (`D41`).
+3. **Stub-brief prerequisite (`queue-03`):** None of the 14 `queue-03-stub-brief` counties may advance beyond structural stubs until its brief pins verified Logainm IDs and inspectable primary editions (CELT, ISOS, DIB, NLI, PRONI).
+
+**Why:** Audit of `COUNTY-STORY-SLATE.md` against `SPINE.md` revealed that while `SPINE.md` rightly treated *An Gorta Mór*, the 1893 Revival, Partition, and the Belfast Revival as essential to understanding why Irish is spoken and re-learned today, the 32 first-story rows left *An Gorta Mór* and contemporary Belfast without explicit county homes. Naming their exact first-story and second-era county placements resolves the structural gap without destabilising the four-county launch scope (`D10`, `D13`).
+
+**Consequences:** `docs/SPINE.md` and `docs/COUNTY-STORY-SLATE.md` share one cross-referenced county-and-era matrix. Modern and Northern Ireland arcs remain gated on `D2` (Ulster audio) and `D41` (contested-history charter and cross-community review).
+
+## D41 — Contested-history editorial charter (2026-12-18)
+
+**Decision:** Adopt five binding editorial and schema rules for contested, colonial, sectarian, or traumatic history across all county stories and Personal Atlas entries, closing `STRATEGY.md` unknown **U7**:
+
+1. **Northern Ireland place-name and civic-terminology parity:** The attested Irish name leads as the language target (`Doire`, `Béal Feirste`, `Ard Mhacha`, `Aontroim`, `An Dún`, `Fear Manach`, `Tír Eoghain`). Where English civic naming is contested—above all *Derry / Londonderry*—search indexes both forms seamlessly without correction penalties, provenance names the 1613 charter and contemporary usage transparently (`contestedForm`), and Logainm's `validated`, `non-validated`, `historical`, `local`, and unestablished English-only states remain visible rather than flattened into `.recorded`.
+2. **Mandatory multi-voice primary-source pairing:** No contested stop (conquest, plantation, 1688–89 siege, 1691 treaty, 1798 rebellion, partition, or conflict) may rest on one partisan chronicle. Story and Closer-Look layers must pair at least two attributed contemporary or community perspectives, and `CountyEvidenceRecord.competingReadings` must hold irreconcilable accounts side by side without editorial triumphalism.
+3. **Cross-community ownership of Irish:** Editorial framing across Ulster and national stories explicitly documents Protestant, Dissenter, and Presbyterian contributions to Irish—from William Neilson, Samuel Bryson, and Robert MacAdam to East Belfast's *Turas*—alongside Gaeltacht and nationalist revival lineages. The app is a door, never a partisan flag.
+4. **Solemn narrative register (`narrativeRegister: "solemn"`) for mass suffering:** Packs or chapters treating *An Gorta Mór*, persecution (such as the 1324 Kilkenny trial), civilian siege starvation, or mass bereavement declare `narrativeRegister: "solemn"` in `CountyStoryPack`. Solemn packs prohibit playful banter, celebratory streak/confetti language, and trivialised distractors; exercises draw solely on documentary reading, letters, place-names, and respectful retrieval.
+5. **Living-memory and post-1920 community governance:** Any pack addressing Partition or post-1968 Northern Ireland requires paid review dispositions (`D24`) from readers representing more than one community background before leaving `draft`, forbids casting the learner as a combatant or victim (`PRODUCT.md` Principle 3), and centres community language transmission and everyday life rather than violence as spectacle.
+
+**Why:** Northern Ireland is the product's cultural north star (`D1`), and our first four launch counties already encounter conquest and dispossession in Meath and Tudor state violence in Mayo. Writing the rules into the contract (`CountyNarrativeRegister`, `CountyEvidenceRecord.competingReadings`, Logainm acceptability tiers, and `sensitive-county-review-route.md`) *before* expanding into Derry, Tyrone, Donegal, Wexford, Limerick, or Famine/Belfast arcs prevents partisan drift and protects cultural legitimacy.
+
+**Consequences:** `STRATEGY.md` **U7** is resolved at the policy and schema level; external per-county execution remains gated on named historian and cross-community reader dispositions (`D24`) recorded in `docs/content/sensitive-county-review-route.md` and `docs/editorial/BOARD-RECRUITMENT.md`.
+
 ## D40 — Separate Irish lexical memory from English-only historical tasks (2026-12-17)
 
 **Decision:** Exercises whose working response contains no Irish—such as English causal/event ordering (`sentenceConstruction` with `authoredUse: "ordering"`) and English-only source-boundary `readRespond` tasks—must declare `lexemeIDs: []`. When an exercise carries no Irish in its response, options, template, audio, model, pairs, or grammar-discovery payload, validators reject non-empty `lexemeIDs` as `offTargetMemoryCredit`.
