@@ -9,6 +9,36 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Phase 16 · Complete experience checks — 2026-12-18
+
+Audio session changes and player startup run on a serial queue. Listening
+activities count playback after the player starts. Replacing a clip or
+leaving a lesson cancels pending playback. The Rockfleet memory sheet hides
+the underlying Words shelf from accessibility while open.
+
+On iPhone Air Simulator with Reduce Motion, 178 unit tests and four UI tests
+passed together. The UI run covered all Rockfleet Learning pages in light
+appearance through Collection and Return, the full dark Story path, replay
+after backgrounding and partial memory at the largest text size. A separate
+opening check passed in both appearances. Three debug launches averaged
+3.39 seconds to the first responsive frame on this simulator. The final
+walkthrough logs showed no main-thread audio activation warning. Tests
+injected interruption, route loss and media reset notifications.
+
+On an iPhone 15 Pro Max running iOS 27.2.1, the island and first listening
+task passed automated contrast, hit region and text clipping checks in both
+appearances. The largest text opening through the first answer, replay after
+backgrounding and the full dark Story path also passed. The island audit
+and background replay needed a rerun after a foreground interruption.
+Three debug launches reached a responsive first frame in 0.89, 1.16 and
+0.87 seconds (mean 0.98 seconds). This small sample is a baseline for this
+device. The run used temporary progress and predates the new tab artwork.
+
+The [one-week follow-up guide](docs/GRAINNE-PROTOTYPE-REPORT.md#phase-16-follow-up--returning-learners--18-december-2026)
+separates independent recall from responses after a cue. No returning
+learner sessions have been observed for this build. Spoken VoiceOver, live
+calls, headset disconnection and microphone capture still need direct checks.
+
 ### Phase 15 · Exploration and navigation — 2026-12-18
 
 The island filter limits shading, story markers and selectable counties
