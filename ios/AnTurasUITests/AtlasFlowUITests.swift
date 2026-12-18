@@ -536,6 +536,40 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5))
     }
 
+    func testDublinPennyIntroduction() {
+        checkIntroduction("dublin.sihtric-penny", word: "pingin · penny",
+                          question: "How did a Dublin penny reach Glendalough?", appearance: "light")
+    }
+
+    private func checkIntroduction(_ id: String, word: String, question: String, appearance: String) {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--county-dossier", id, "--transient-test-state", "--appearance", appearance]
+        app.launch()
+        let heading = app.staticTexts[question]
+        XCTAssertTrue(heading.waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts[word].isHittable)
+        XCTAssertTrue(heading.isHittable)
+        keepScreenshot(named: "\(id) introduction", from: app)
+        let evidence = app.buttons["Open the evidence record"]
+        if !evidence.isHittable { app.swipeUp() }
+        evidence.tap()
+        let record = app.navigationBars["Evidence"]
+        XCTAssertTrue(record.waitForExistence(timeout: 5))
+        keepScreenshot(named: "\(id) evidence", from: app)
+        record.buttons.firstMatch.tap()
+        let begin = app.buttons["Choose a mode"]
+        XCTAssertTrue(begin.waitForExistence(timeout: 5))
+        if !begin.isHittable { app.swipeDown() }
+        begin.tap()
+        let story = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Story mode'")).firstMatch
+        XCTAssertTrue(story.waitForExistence(timeout: 5))
+        if !story.isHittable { app.swipeUp() }
+        story.tap()
+        XCTAssertTrue(app.buttons["Chapter menu"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "\(id) story", from: app)
+    }
+
     func testOffalyReviewDraftSurvivesLargestAccessibilityText() throws {
         let app = XCUIApplication()
         app.launchArguments = [

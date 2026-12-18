@@ -181,20 +181,24 @@ struct LaunchCountyDossierView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: EditorialLayout.sectionGap) {
-                EditorialScreenHeader(
-                    context: "\(story.countyGa) · \(story.countyEn) · \(story.era)",
-                    title: story.title,
-                    detail: story.anchor,
-                    accent: atlas.isCountyComplete(story.id) ? Theme.atlasGold : Theme.atlasGreen
-                )
+                if story.id == "dublin.sihtric-penny" {
+                    pennyOpening
+                } else {
+                    EditorialScreenHeader(
+                        context: "\(story.countyGa) · \(story.countyEn) · \(story.era)",
+                        title: story.title,
+                        detail: story.anchor,
+                        accent: atlas.isCountyComplete(story.id) ? Theme.atlasGold : Theme.atlasGreen
+                    )
 
-                objectOpening
+                    objectOpening
 
-                EditorialSectionHeader(
-                    context: "The question",
-                    title: story.question,
-                    detail: story.opening
-                )
+                    EditorialSectionHeader(
+                        context: "The question",
+                        title: story.question,
+                        detail: story.opening
+                    )
+                }
 
                 launchState
 
@@ -226,11 +230,9 @@ struct LaunchCountyDossierView: View {
                     Text(story.tegCanDo).font(.body).foregroundStyle(Theme.inkSoft)
                 }
 
-                PrimaryButton(
-                    title: atlas.mode(for: story.id) == nil ? "Choose a mode" : "Continue in \(story.countyEn)",
-                    fullWidth: true,
-                    action: onBegin
-                )
+                if story.id != "dublin.sihtric-penny" {
+                    beginButton
+                }
             }
             .padding(EditorialLayout.pageInset)
             .padding(.bottom, 34)
@@ -240,6 +242,74 @@ struct LaunchCountyDossierView: View {
         .background(Theme.bg.ignoresSafeArea())
         .navigationTitle(story.countyEn)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var beginButton: some View {
+        PrimaryButton(
+            title: atlas.mode(for: story.id) == nil ? "Choose a mode" : "Continue in \(story.countyEn)",
+            fullWidth: true,
+            action: onBegin
+        )
+    }
+
+    private var pennyOpening: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Color.clear
+                .aspectRatio(1.45, contentMode: .fit)
+                .overlay {
+                    Image("dublin-coin-relief")
+                        .resizable()
+                        .scaledToFill()
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Illustration of a silver penny in dark soil, with a king’s profile at its centre.")
+
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    objectName.fixedSize()
+                    Spacer()
+                    illustrationCredit.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    objectName
+                    illustrationCredit
+                }
+            }
+            EditorialRule()
+            EditorialContextLabel(text: story.countyGa, color: Theme.moss)
+            Text("How did a Dublin penny reach Glendalough?")
+                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .foregroundStyle(Theme.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("Sihtric’s silver penny bears the name of a king and his city. We know where it was found. Who carried it there remains a mystery.")
+                .font(.body)
+                .foregroundStyle(Theme.inkSoft)
+            beginButton
+            Button(action: onEvidence) {
+                Label("Open the evidence record", systemImage: "doc.text.magnifyingglass")
+                    .font(.headline)
+                    .foregroundStyle(Theme.moss)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(CarvePress())
+            .accessibilityHint("Opens provenance, certainty and release status")
+            EditorialRule()
+            EditorialScreenHeader(context: story.era, title: story.title, detail: story.opening)
+        }
+    }
+
+    private var objectName: some View {
+        Text("pingin · penny")
+            .font(.system(.title3, design: .serif, weight: .semibold))
+            .foregroundStyle(Theme.ink)
+    }
+
+    private var illustrationCredit: some View {
+        Text("Illustration · \(story.clearance.rawValue)")
+            .font(.caption)
+            .foregroundStyle(Theme.inkSoft)
     }
 
     private var objectOpening: some View {
