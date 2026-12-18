@@ -4,6 +4,15 @@ import UIKit
 // MARK: - Design tokens: "limestone day" / "night on the shore"
 // Ported from prototype/index.html — the frozen design reference.
 
+extension Font {
+    static let tideName = "TurasTide"
+
+    // Callers pass a size already scaled by @ScaledMetric.
+    static func tide(scaledSize: CGFloat) -> Font {
+        .custom(tideName, fixedSize: scaledSize)
+    }
+}
+
 extension Color {
     init(
         light: UInt32,

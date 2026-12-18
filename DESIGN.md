@@ -168,7 +168,10 @@ The palette is drawn from limestone, vegetation, oxidized metal, and the shoreli
 
 ## Typography
 
-**Display Font:** New York through SwiftUI's system serif design, with Georgia as documentation fallback  
+**Display font.** Use Tide Regular for the An Turas wordmark, the Gráinne opening headings, the Maigh Eo and Clew Bay map labels, and completed exercise titles. Keep New York for other serif text, with Georgia as the documentation fallback.
+
+Tide uses its own spacing. Scale the wordmark from 30 pt, opening headings from 44 pt and completed exercise titles from 34 pt. The map labels scale from 21 pt up to 28 pt to fit beside their markers.
+
 **Body Font:** SF Pro through SwiftUI system text styles  
 **Label/Mono Font:** SF Pro for labels; SF Mono only for dates, inscriptions, coordinates, and source-like strings
 

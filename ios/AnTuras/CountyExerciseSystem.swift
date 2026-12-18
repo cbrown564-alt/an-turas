@@ -322,7 +322,7 @@ struct CountyExerciseView: View {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(taskTitle)
                     .font(completedDisplayTitle != nil
-                          ? .system(.largeTitle, design: .serif, weight: .semibold)
+                          ? .custom(Font.tideName, size: 34, relativeTo: .largeTitle)
                           : .system(.title2, weight: .bold))
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)

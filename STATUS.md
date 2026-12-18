@@ -9,6 +9,19 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Tide in the opening — 2026-12-18
+
+The native app now uses Tide for the opening wordmark, headings, map labels
+and completed exercise titles. The iPhone 18 Pro simulator passed the three
+opening UI tests, including both appearances, retrying the first Irish
+answer and the largest Dynamic Type setting. The iPhone 17e passed the
+unit suite and opening replay test with Reduce Motion enabled. Spoken
+VoiceOver and physical-device checks remain open.
+
+See the native captures in [light](art/exploration/type/native-light.jpg)
+and [dark](art/exploration/type/native-dark.jpg) appearances and at the
+[largest text size](art/exploration/type/native-large.jpg).
+
 ### Reading at larger text sizes — 2026-12-18
 
 Above Extra Large, the island moves story labels into rows below the map.

@@ -49,7 +49,7 @@ struct AnTurasWordmark: View {
         }
     }
 
-    private var font: Font { .system(size: size, weight: .semibold, design: .serif) }
+    private var font: Font { .tide(scaledSize: size) }
 }
 
 /// Ogham letters on a horizontal stemline. `B` strokes hang below, `H` strokes

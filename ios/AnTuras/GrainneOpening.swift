@@ -82,8 +82,7 @@ struct GrainneOpening: View {
 
     private func heading(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: titleSize, weight: .semibold, design: .serif))
-            .tracking(-0.8)
+            .font(.tide(scaledSize: titleSize))
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
             .accessibilityFocused($readingTitle)
@@ -250,6 +249,7 @@ struct OpeningSound: View {
 }
 
 private struct OpeningMap: View, Animatable {
+    @ScaledMetric(relativeTo: .title3) private var labelSize: CGFloat = 21
     var zoom: CGFloat
     var animatableData: CGFloat {
         get { zoom }
@@ -300,7 +300,9 @@ private struct OpeningMap: View, Animatable {
             let ring = CGRect(x: pin.x - 11, y: pin.y - 11, width: 22, height: 22)
             context.stroke(Path(ellipseIn: ring), with: .color(gold), lineWidth: 1.5)
             context.fill(Path(ellipseIn: ring.insetBy(dx: 5, dy: 5)), with: .color(gold))
-            let label = Text(near ? "Clew Bay" : "Maigh Eo").font(.system(size: 21, weight: .semibold, design: .serif)).foregroundColor(.white)
+            let label = Text(near ? "Clew Bay" : "Maigh Eo")
+                .font(.tide(scaledSize: min(labelSize, 28)))
+                .foregroundColor(.white)
             context.addFilter(.shadow(color: .black.opacity(0.7), radius: 3))
             context.draw(label, at: CGPoint(x: end.x, y: end.y - 17))
         }
