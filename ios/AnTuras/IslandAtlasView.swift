@@ -76,12 +76,21 @@ struct IslandAtlasView: View {
                 .font(.headline).foregroundStyle(Theme.moss)
 
                 let stacked = dynamicTypeSize > .xLarge
-                IslandMapSurface(stories: stories, completed: atlas.completedCountyNames,
+                IslandMapSurface(stories: stories, filtered: filter != .all, completed: atlas.completedCountyNames,
                                  current: atlas.currentCountyName, onSelect: select)
                     .aspectRatio(stacked ? 1.05 : 0.75, contentMode: .fit)
                     // Keep the featured stories ahead of the 32 county paths.
                     .accessibilitySortPriority(stacked ? -1 : 0)
                     .padding(.horizontal, -16)
+
+                if filter != .all {
+                    Button { filter = .all } label: {
+                        Label("Show all stories", systemImage: "xmark.circle")
+                            .font(.headline)
+                            .foregroundStyle(Theme.moss)
+                            .frame(minHeight: 44)
+                    }
+                }
 
                 if stacked {
                     ForEach(stories) { story in
@@ -134,9 +143,11 @@ struct IslandAtlasView: View {
                 }
             }
         } label: {
-            Label(filter.rawValue, systemImage: "line.3.horizontal.decrease")
+            Label(filter == .all ? filter.rawValue : "\(filter.rawValue) · \(stories.count)",
+                  systemImage: filter == .all ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
                 .frame(minHeight: 44)
         }
+        .accessibilityValue(stories.count == 1 ? "1 matching story" : "\(stories.count) matching stories")
         .accessibilityIdentifier("atlas-filter")
     }
 
@@ -154,6 +165,7 @@ struct IslandAtlasView: View {
 
 private struct IslandMapSurface: View {
     let stories: [IslandStory]
+    let filtered: Bool
     let completed: Set<String>
     let current: String
     let onSelect: (String) -> Void
@@ -172,6 +184,8 @@ private struct IslandMapSurface: View {
             let transform = CGAffineTransform(translationX: rect.minX, y: rect.minY)
                 .scaledBy(x: rect.height, y: rect.height)
             let paths = Self.outlines.map { ($0.0, $0.1.applying(transform)) }
+            let matches = Set(stories.map(\.id))
+            let selectable = Self.counties.filter { !filtered || matches.contains($0.en) }
             ZStack {
                 Canvas { ctx, _ in
                     let sea = Color(light: 0xD6E6E2, dark: 0x102932)
@@ -198,14 +212,14 @@ private struct IslandMapSurface: View {
                     for (name, path) in paths {
                         ctx.fill(path, with: .color(Theme.raised))
                         let tone = completed.contains(name) ? Theme.atlasGold : Theme.moss
-                        let featured = stories.contains { $0.id == name }
-                        let opacity = name == current || completed.contains(name) ? 0.42 : (featured ? 0.18 : 0)
+                        guard matches.contains(name) else { continue }
+                        let opacity = name == current || completed.contains(name) ? 0.42 : 0.18
                         ctx.fill(path, with: .color(tone.opacity(opacity)))
                     }
                     for (name, path) in paths {
                         ctx.stroke(path, with: .color(Theme.inkSoft.opacity(0.56)),
                                    style: StrokeStyle(lineWidth: 0.8, lineJoin: .round))
-                        if stories.contains(where: { $0.id == name }) {
+                        if matches.contains(name) {
                             ctx.stroke(path, with: .color(completed.contains(name) ? Theme.atlasGold : Theme.moss),
                                        style: StrokeStyle(lineWidth: 1.3, lineJoin: .round))
                         }
@@ -219,13 +233,13 @@ private struct IslandMapSurface: View {
                     }
                     if let nearest = stories.min(by: { distance($0) < distance($1) }), distance(nearest) <= 22 {
                         onSelect(nearest.id)
-                    } else if let hit = paths.first(where: { $0.1.contains(location) }) {
+                    } else if let hit = paths.first(where: { (!filtered || matches.contains($0.0)) && $0.1.contains(location) }) {
                         onSelect(hit.0)
                     }
                 }
                 .accessibilityChildren {
                     ZStack {
-                        ForEach(Self.counties) { county in
+                        ForEach(selectable) { county in
                             let center = Ireland.point(lat: county.lat, lon: county.lon)
                             Button { onSelect(county.en) } label: {
                                 Color.clear.frame(width: 44, height: 44)
