@@ -191,6 +191,25 @@ large text, the first listening task and wrong-answer recovery. The still
 preview held the same pixels across two captures. Spoken VoiceOver and
 physical-device feedback remain unchecked.
 
+### Opening proposal — 2026-12-17
+
+The iPhone prototype keeps the full portrait after comparing it with a
+journal page and a circular portrait. The journal gave Mayo and 1593 a
+clear place above the name. The circular crop lost most of the sea.
+The proposal brings the date and place into the full portrait and invites
+the reader to hear Gráinne’s name in Irish. After one listen, the reader
+can replay the name or *farraige* at three-quarter speed. Both listens
+are optional. The map moves from Ireland to Clew Bay before the choice
+of Learning or Story at Rockfleet.
+
+All 154 unit tests and three opening UI tests passed on iPhone 17.
+They covered replay in both appearances, the largest text size, source
+inspection and recovery after a wrong answer. Spoken VoiceOver and
+physical-device behaviour remain unverified.
+
+The next learner check is whether a newcomer can find the slower replay
+and explain why the sea mattered to Gráinne before opening Rockfleet.
+
 ### Returning to Rockfleet — 2026-12-17
 
 The Words shelf offers direct replay under “From the Rockfleet preview”.

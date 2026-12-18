@@ -441,7 +441,15 @@ final class AtlasFlowUITests: XCTestCase {
             XCTAssertTrue(app.buttons["story-Meath"].waitForExistence(timeout: 5))
             XCTAssertTrue(app.buttons["county-Antrim"].exists)
             keepScreenshot(named: "Atlas " + appearance, from: app)
-            try app.performAccessibilityAudit(for: [.contrast, .hitRegion, .textClipped])
+            var count = 0
+            try app.performAccessibilityAudit(for: [.contrast, .hitRegion, .textClipped]) { issue in
+                count += 1
+                let el = issue.element
+                let info = "type=\(el?.elementType.rawValue ?? 999) label=\(el?.label ?? "nil") id=\(el?.identifier ?? "nil") frame=\(el?.frame ?? .zero)"
+                XCTContext.runActivity(named: "AUDIT_ALL[\(appearance)#\(count)]: \(issue.compactDescription) | \(info)") { _ in }
+                return true
+            }
+            if count > 0 { XCTFail("Found \(count) issues in \(appearance)") }
         }
     }
 
@@ -1814,5 +1822,210 @@ final class AtlasFlowUITests: XCTestCase {
         tapButton("Check the word", in: returnApp)
         XCTAssertTrue(returnApp.staticTexts["That’s right."].waitForExistence(timeout: 3))
         keepScreenshot(named: "Ar Ais Tier 3 typed recall — light", from: returnApp)
+    }
+}
+
+// Audit each visible state separately so findings identify the screen and appearance.
+extension AtlasFlowUITests {
+    private func auditScreens(_ appearance: String, visit: (XCUIApplication, (String) -> Void, ([String]) -> Void) throws -> Void) throws {
+        let app = XCUIApplication()
+        var findings: [String] = []
+        let audit: (String) -> Void = { screen in
+            let name = "\(screen) \(appearance)"
+            XCTContext.runActivity(named: name) { _ in
+                self.keepScreenshot(named: name, from: app)
+                do {
+                    try app.performAccessibilityAudit(for: [.contrast, .textClipped, .hitRegion]) { issue in
+                        let detail = "\(name) — \(issue.compactDescription) \(issue.element?.label ?? "")"
+                        findings.append(detail)
+                        XCTContext.runActivity(named: "Finding \(detail)") { _ in }
+                        return true
+                    }
+                } catch { XCTFail("\(name) \(error)") }
+            }
+        }
+        try visit(app, audit) { args in
+            app.launchArguments = args + ["--transient-test-state", "--appearance", appearance]
+            app.launch()
+        }
+        XCTAssertTrue(findings.isEmpty, findings.joined(separator: "\n"))
+    }
+
+    func testOpeningAuditLight() throws { try auditOpening("light") }
+    func testOpeningAuditDark() throws { try auditOpening("dark") }
+
+    private func auditOpening(_ appearance: String) throws {
+        try auditScreens(appearance) { app, audit, launch in
+            launch(["--first-run"])
+            audit("Portrait")
+            tapButton("Follow Gráinne", in: app)
+            audit("Arrival")
+            tapButton("Explore Mayo on the island map", in: app)
+            XCTAssertTrue(app.buttons["Learn Irish at Rockfleet"].waitForExistence(timeout: 5))
+            audit("Clew Bay")
+            tapButton("Learn Irish at Rockfleet", in: app)
+            XCTAssertTrue(app.buttons["Follow the tide"].waitForExistence(timeout: 5))
+            audit("Shore")
+            tapButton("Follow the tide", in: app)
+            tapButton("Listen", in: app)
+            XCTAssertTrue(app.buttons["Listen again"].waitForExistence(timeout: 5))
+            audit("Listening")
+            tapChoice("ship", in: app)
+            audit("Retry")
+            tapChoice("castle", in: app)
+            audit("Answer")
+        }
+    }
+
+    func testTabsAuditLight() throws { try auditTabs("light") }
+    func testTabsAuditDark() throws { try auditTabs("dark") }
+
+    private func auditTabs(_ appearance: String) throws {
+        try auditScreens(appearance) { app, audit, launch in
+            launch(["--atlas-open"])
+            tapButton("32 counties", in: app)
+            XCTAssertTrue(app.navigationBars["32 counties"].waitForExistence(timeout: 5))
+            audit("Counties")
+            app.navigationBars.buttons["Done"].tap()
+            for tab in ["An Scéal", "An Cnuasach", "Ar Ais"] {
+                app.tabBars.buttons[tab].tap()
+                audit(tab)
+            }
+            tapButton("An Féilire", in: app)
+            audit("Calendar")
+            app.swipeUp()
+            audit("Year")
+            launch(["--atlas-open", "--launch-road-complete"])
+            app.tabBars.buttons["An Cnuasach"].tap()
+            for section in ["Sources", "Made", "Words"] {
+                app.segmentedControls.buttons[section].tap()
+                audit(section)
+            }
+        }
+    }
+
+    func testSearchAuditLight() throws { try auditSearch("light") }
+    func testSearchAuditDark() throws { try auditSearch("dark") }
+
+    private func auditSearch(_ appearance: String) throws {
+        try auditScreens(appearance) { app, audit, launch in
+            launch(["--personal-search"])
+            let field = app.textFields.firstMatch
+            field.tap()
+            audit("Search")
+            field.typeText("zzqvvv")
+            XCTAssertTrue(app.staticTexts["No match yet."].waitForExistence(timeout: 5))
+            audit("No results")
+            tapButton("Clear search", in: app)
+            field.typeText("Grainne")
+            let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Gráinne'")).firstMatch
+            XCTAssertTrue(match.waitForExistence(timeout: 5))
+            audit("Matches")
+            match.tap()
+            audit("Name")
+            tapButton("History and records", in: app)
+            audit("History")
+            launch(["--personal", "place.dublin"])
+            audit("Dublin")
+            launch(["--grainne-person"])
+            audit("Gráinne")
+        }
+    }
+
+    func testDossierAuditLight() throws { try auditDossier("light") }
+    func testDossierAuditDark() throws { try auditDossier("dark") }
+
+    private func auditDossier(_ appearance: String) throws {
+        try auditScreens(appearance) { app, audit, launch in
+            launch(["--mayo-dossier"])
+            XCTAssertTrue(app.staticTexts["Irish at Rockfleet"].waitForExistence(timeout: 5))
+            audit("Mayo")
+            app.swipeUp()
+            audit("Mayo Irish")
+            let petition = app.buttons.matching(NSPredicate(format: "label CONTAINS 'f. 204'")).firstMatch
+            if !petition.isHittable { app.swipeDown() }
+            petition.tap()
+            audit("Petition")
+            tapButton("See the July 1593 questions", in: app)
+            audit("July questions")
+            launch(["--county-pack", "mayo.grainne-1593", "--mode-opening"])
+            audit("Modes")
+            launch(["--first-takeaway"])
+            audit("Takeaway")
+        }
+    }
+
+    func testCountyAuditLight() throws { try auditCounty("light") }
+    func testCountyAuditDark() throws { try auditCounty("dark") }
+
+    private func auditCounty(_ appearance: String) throws {
+        try auditScreens(appearance) { app, audit, launch in
+            launch(["--county-dossier", "offaly.cross-of-the-scriptures"])
+            audit("Offaly")
+            launch(["--county-evidence", "meath.trim-de-lacy"])
+            XCTAssertTrue(app.segmentedControls.buttons["Ford"].waitForExistence(timeout: 5))
+            audit("Trim evidence")
+            app.segmentedControls.buttons["Stone"].tap()
+            XCTAssertTrue(app.staticTexts["c. 1180–1220"].waitForExistence(timeout: 5))
+            audit("Stone keep")
+            launch(["--county-pack", "dublin.sihtric-penny", "--fresh-county-pack",
+                    "--mode", "story", "--page", "dublin.port-before-mint.opening"])
+            audit("Dublin story")
+            tapButton("Chapter menu", in: app)
+            XCTAssertTrue(app.navigationBars["Chapter menu"].waitForExistence(timeout: 5))
+            audit("Chapter menu")
+        }
+    }
+
+    func testPracticeAuditLight() throws { try auditPractice("light") }
+    func testPracticeAuditDark() throws { try auditPractice("dark") }
+
+    private func auditPractice(_ appearance: String) throws {
+        try auditScreens(appearance) { app, audit, launch in
+            for page in ["record-detail", "match-household", "sequence-system", "type-castle",
+                         "speaking", "dialogue", "fill-gap", "delayed-retrieval"] {
+                launch(["--county-pack", "mayo.grainne-1593", "--fresh-county-pack",
+                        "--mode", "learning", "--page", "mayo.rockfleet." + page])
+                audit(page)
+                if page == "record-detail" {
+                    tapButton("Reveal her name", in: app)
+                    audit("Revealed name")
+                }
+            }
+        }
+    }
+
+    func testBarsLight() throws { try auditBars("light") }
+    func testBarsDark() throws { try auditBars("dark") }
+    private func auditBars(_ appearance: String) throws {
+        try auditScreens(appearance) { app, audit, launch in
+            launch(["--mayo-dossier"])
+            XCTAssertTrue(app.staticTexts["Irish at Rockfleet"].waitForExistence(timeout: 5))
+            app.swipeUp()
+            audit("Mayo Irish")
+            launch(["--county-pack", "dublin.sihtric-penny", "--fresh-county-pack",
+                    "--mode", "story", "--page", "dublin.port-before-mint.opening"])
+            tapButton("Chapter menu", in: app)
+            XCTAssertTrue(app.navigationBars["Chapter menu"].waitForExistence(timeout: 5))
+            audit("Chapter menu")
+            tapButton("Return to the island", in: app)
+            tapButton("32 counties", in: app)
+            XCTAssertTrue(app.navigationBars["32 counties"].waitForExistence(timeout: 5))
+            audit("Counties")
+            app.navigationBars.buttons["Done"].tap()
+            launch(["--atlas-open", "--launch-road-complete"])
+            app.tabBars.buttons["An Cnuasach"].tap()
+            for section in ["Made", "Words"] {
+                app.segmentedControls.buttons[section].tap()
+                audit(section)
+            }
+            app.tabBars.buttons["An tOileán"].tap()
+            tapButton("Search a name or place", in: app)
+            XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5))
+            audit("Search field")
+            tapButton("Gráinne", in: app)
+            XCTAssertTrue(app.buttons["Clear search"].waitForExistence(timeout: 5))
+            audit("Suggestion")
+        }
     }
 }

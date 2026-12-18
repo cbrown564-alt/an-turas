@@ -12,7 +12,7 @@ struct GrainneOpening: View {
     @AccessibilityFocusState private var readingTitle: Bool
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 44
 
-    private let sea = Color(light: 0x0C3B43, dark: 0x082C32)
+    private let sea = Color(light: 0x10323C, dark: 0x0A252F)
     private let night = Color(light: 0x0B151D, dark: 0x080F16)
     private let brass = Color(light: 0xF6D396, dark: 0xF6D396)
 
@@ -24,6 +24,9 @@ struct GrainneOpening: View {
                     VStack(spacing: 0) {
                         header.id("opening-top")
                         if step == .portrait {
+                            if typeSize.isAccessibilitySize {
+                                portrait(width: geo.size.width, height: 240, top: 0)
+                            }
                             crossing(height: h)
                         } else {
                             island(height: h)
@@ -34,7 +37,7 @@ struct GrainneOpening: View {
                     .frame(maxWidth: .infinity)
                     .foregroundStyle(Theme.salt)
                     .background(alignment: .top) {
-                        if step == .portrait {
+                        if step == .portrait && !typeSize.isAccessibilitySize {
                             portrait(width: geo.size.width, height: max(430, h * 0.81),
                                      top: geo.safeAreaInsets.top)
                         }
@@ -71,6 +74,11 @@ struct GrainneOpening: View {
             }
             .accessibilityLabel("Explore a name or place")
         }
+        .overlay {
+            if step != .portrait && !typeSize.isAccessibilitySize {
+                context(step == .island ? "Ireland" : "County Mayo")
+            }
+        }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
     }
@@ -89,6 +97,11 @@ struct GrainneOpening: View {
             .accessibilityFocused($readingTitle)
     }
 
+    private func context(_ title: String) -> some View {
+        Text(title.uppercased()).font(.caption.weight(.bold))
+            .tracking(2).foregroundStyle(brass)
+    }
+
     private func prose(_ text: String) -> some View {
         Text(text).font(.body).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
     }
@@ -100,22 +113,30 @@ struct GrainneOpening: View {
             OpeningMap(zoom: revealed ? 1 : 0)
                 .frame(height: max(265, height * (revealed ? 0.40 : 0.48)))
                 .contentShape(Rectangle())
-                .onTapGesture { if !revealed { move(to: .bay) } }
-                .accessibilityRepresentation {
-                    if revealed { Text("Clew Bay on the west coast of Mayo") }
-                    else { Button("Explore Mayo on the island map", action: { move(to: .bay) }) }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Clew Bay on the west coast of Mayo")
+                .accessibilityAddTraits(.isImage)
+                .accessibilityHidden(!revealed)
+                .overlay {
+                    if !revealed {
+                        Button { move(to: .bay) } label: {
+                            Color.clear.contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Explore Mayo on the island map")
+                    }
                 }
             Spacer(minLength: 0)
             if revealed {
+                heading("Rockfleet")
                 OpeningSound(irish: "farraige", english: "sea", tint: brass, offersSlowReplay: true)
                     .onAppear { atlas.progress.sawRockfleetBay = true }
-                heading("Clew Bay")
-                prose("Gráinne asked the queen for enough to live on. Here at Rockfleet, her livelihood depended on land and sea.")
+                    .padding(.horizontal, 24)
+                prose("On the shore of Clew Bay, a castle gave Gráinne’s household shelter and a way out to sea.")
                     .padding(.horizontal, 26)
             } else {
                 heading("Her son was in prison.")
                     .padding(.horizontal, 12)
-                prose("Her brother was being held too. To see what else was at stake, follow the coast of Mayo.")
+                prose("Her brother was being held too. Back on the Mayo coast, her livelihood was at risk.")
                     .padding(.horizontal, 28)
             }
         }
@@ -145,15 +166,20 @@ struct GrainneOpening: View {
 
     private func crossing(height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Spacer(minLength: max(228, height * 0.395))
+            if !typeSize.isAccessibilitySize {
+                Spacer(minLength: max(200, height * 0.34))
+            }
+            context("Mayo  ·  1593")
             heading("Gráinne Ní Mháille")
             OpeningSound(irish: "Gráinne Ní Mháille", english: nil, tint: brass, offersSlowReplay: true)
-            prose("In 1593, a sea captain from Mayo took her case to the English queen. What drove her across the water?")
+                .background(night, in: RoundedRectangle(cornerRadius: 8))
+            prose("What made an Irish sea captain cross the water to petition Elizabeth I?")
             Text("Imagined portrait · Generated illustration")
                 .font(.footnote).foregroundStyle(Theme.salt.opacity(0.78))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 26)
+        .padding(.top, typeSize.isAccessibilitySize ? 18 : 0)
     }
 
     private var actionTitle: String {
@@ -263,10 +289,10 @@ private struct OpeningMap: View, Animatable {
         Canvas { context, size in
             let frame = CGRect(origin: .zero, size: size)
             var box = Ireland.fit(in: frame.insetBy(dx: 16, dy: 14))
-            let bay = Ireland.point(lat: 53.88, lon: -9.58)
+            let bay = Ireland.point(lat: 53.84, lon: -9.74)
             let near = zoom > 0.5
             let target = CGPoint(x: box.minX + bay.x * box.height, y: box.minY + bay.y * box.height)
-            box.size = CGSize(width: box.width * (1 + 2.4 * zoom), height: box.height * (1 + 2.4 * zoom))
+            box.size = CGSize(width: box.width * (1 + 4.6 * zoom), height: box.height * (1 + 4.6 * zoom))
             box.origin = CGPoint(x: target.x + (frame.midX - target.x) * zoom - bay.x * box.height,
                                  y: target.y + (frame.midY - target.y) * zoom - bay.y * box.height)
             let pin = CGPoint(x: box.minX + bay.x * box.height, y: box.minY + bay.y * box.height)
@@ -291,7 +317,7 @@ private struct OpeningMap: View, Animatable {
                 context.stroke(land, with: .color(.white.opacity(0.08)), style: .init(lineWidth: width, lineJoin: .round))
             }
             context.fill(land, with: .color(Color(red: 0.84, green: 0.88, blue: 0.78)))
-            context.fill(mayo, with: .color(Color(red: 0.08, green: 0.53, blue: 0.46)))
+            context.fill(mayo, with: .color(Color(red: 0.13, green: 0.48, blue: 0.42)))
             context.stroke(land, with: .color(.black.opacity(0.32)), lineWidth: 0.72)
             let gold = Color(red: 1, green: 0.84, blue: 0.55)
             let end = CGPoint(x: max(72, pin.x - 108), y: pin.y - (near ? 12 : 78))
@@ -305,8 +331,13 @@ private struct OpeningMap: View, Animatable {
             let label = Text(near ? "Clew Bay" : "Maigh Eo")
                 .font(.tide(scaledSize: min(labelSize, 28)))
                 .foregroundColor(.white)
-            context.addFilter(.shadow(color: .black.opacity(0.7), radius: 3))
-            context.draw(label, at: CGPoint(x: end.x, y: end.y - 17))
+            let resolved = context.resolve(label)
+            let textSize = resolved.measure(in: size)
+            let bounds = CGRect(x: end.x - textSize.width / 2, y: end.y - textSize.height - 5,
+                                width: textSize.width, height: textSize.height)
+            context.fill(Path(roundedRect: bounds.insetBy(dx: -7, dy: -3), cornerRadius: 6),
+                         with: .color(Theme.atlantic))
+            context.draw(resolved, at: CGPoint(x: bounds.midX, y: bounds.midY))
         }
         .mask(LinearGradient(stops: [
             .init(color: .clear, location: 0), .init(color: .white, location: 0.06),

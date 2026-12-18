@@ -2948,11 +2948,14 @@ private struct CountySpeakingSurface: View {
                     recordTarget
                     recordingStatus
                     if !locked, recorder.state != .recording {
-                        Button("Skip") { finish() }
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.inkSoft)
-                            .frame(minHeight: 44)
-                            .accessibilityIdentifier("speaking-continue-without-recording")
+                        Button(action: { finish() }) {
+                            Text("Skip")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Theme.inkSoft)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityIdentifier("speaking-continue-without-recording")
                     }
                 }
                 .frame(maxWidth: .infinity)
