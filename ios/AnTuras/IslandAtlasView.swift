@@ -286,12 +286,16 @@ private struct IslandMapSurface: View {
                             .frame(width: size.width * 0.46)
                             .frame(minHeight: 58)
                             .foregroundStyle(Theme.ink)
-                            .background(Theme.raised, in: RoundedRectangle(cornerRadius: 9))
+                            .background {
+                                // Keep the shadow off the text and symbol layers.
+                                RoundedRectangle(cornerRadius: 9)
+                                    .fill(Theme.raised)
+                                    .shadow(color: .black.opacity(0.08), radius: 3, y: 2)
+                            }
                             .overlay {
                                 RoundedRectangle(cornerRadius: 9)
                                     .stroke(story.id == current || active ? color : Theme.line, lineWidth: story.id == current || active ? 1.5 : 0.8)
                             }
-                            .shadow(color: .black.opacity(0.08), radius: 3, y: 2)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(StoryPress { down in

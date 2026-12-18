@@ -17,9 +17,11 @@ lines. See the simulator captures for [the island and stories](art/exploration/t
 and [the largest text size](art/exploration/type/native-atlas-large.jpg).
 
 The unit suite and seven selected UI flows passed, including search recovery
-and large-text navigation. The island audit reported four dark-mode contrast
-issues with Tide and six with the earlier typography. Xcode did not identify
-the elements. No clipping or hit-region issues were reported. Spoken VoiceOver
+and large-text navigation. Moving the shadow from each island story card to
+its rounded background cleared the four dark-mode contrast findings. On
+the iPhone 18 Pro simulator, both appearances passed contrast, clipping
+and hit-region audits. Map filters and largest-text navigation also passed.
+Spoken VoiceOver
 and physical-device checks remain open.
 
 ### Tide in the opening — 2026-12-18
