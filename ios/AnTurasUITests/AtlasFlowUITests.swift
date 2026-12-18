@@ -538,8 +538,16 @@ final class AtlasFlowUITests: XCTestCase {
         for _ in 0..<5 where link.frame.maxY > app.frame.maxY - 130 { app.swipeUp() }
         link.tap()
         XCTAssertTrue(app.navigationBars["Evidence"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "O01 ·")).firstMatch.exists)
-        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "O02 ·")).firstMatch.exists)
+        XCTAssertTrue(
+            app.staticTexts.matching(
+                NSPredicate(format: "label CONTAINS %@", "Shannon crossing and east–west route junction")
+            ).firstMatch.exists
+        )
+        XCTAssertFalse(
+            app.staticTexts.matching(
+                NSPredicate(format: "label CONTAINS %@", "Sixth-century foundation tradition")
+            ).firstMatch.exists
+        )
         XCTAssertFalse(app.staticTexts["The July 1593 questions and answers"].exists)
         keepScreenshot(named: "Offaly page evidence", from: app)
     }

@@ -544,6 +544,8 @@ struct PersonalSubjectResultView: View {
     private func languageMoment(_ subject: OriginSubject) -> some View {
         if let moment = subject.editorial.languageMoment,
            PersonalSearch.normalize(moment.ga) != PersonalSearch.normalize(subject.canonicalDisplay) {
+            let canPlay = speech.canSpeak(moment.ga)
+            let isPlaying = speech.isSpeaking(moment.ga)
             VStack(alignment: .leading, spacing: 8) {
                 sectionLabel("Carry a little Irish")
                 Text(moment.ga)
@@ -552,6 +554,27 @@ struct PersonalSubjectResultView: View {
                 Text(moment.en)
                     .font(.system(.body, design: .serif))
                     .foregroundStyle(Theme.inkSoft)
+                if canPlay {
+                    Button {
+                        Haptics.tap()
+                        if isPlaying {
+                            speech.stop()
+                        } else {
+                            speech.speak(moment.ga)
+                        }
+                    } label: {
+                        Label(
+                            isPlaying ? "Stop" : "Hear the line",
+                            systemImage: isPlaying ? "stop.fill" : "speaker.wave.2"
+                        )
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(Theme.moss)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(CarvePress())
+                    .accessibilityLabel(isPlaying ? "Stop \(moment.ga)" : "Hear \(moment.ga), meaning \(moment.en)")
+                }
                 if let note = moment.note {
                     Text(note)
                         .font(.callout)

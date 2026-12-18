@@ -114,7 +114,7 @@ struct MayoDossierView: View {
                 RouteLine()
                 RoutePlace(name: "Cill Damhnait", en: "Kildavnet")
                 RouteLine()
-                RoutePlace(name: "Carraig a Chabhlaigh", en: "Rockfleet")
+                RoutePlace(name: "Carraig an Chabhlaigh", en: "Rockfleet")
             }
             Text("These places feature in Gráinne’s story. Her exact route is unknown.")
                 .font(.caption)
@@ -125,7 +125,7 @@ struct MayoDossierView: View {
         .background(Theme.sunk)
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Story geography: Oileán Chliara, Clare Island; Cill Damhnait, Kildavnet; Carraig a Chabhlaigh, Rockfleet. This is an editorial route, not a documented movement map.")
+        .accessibilityLabel("Places in Gráinne’s story: Oileán Chliara, Clare Island; Cill Damhnait, Kildavnet; Carraig an Chabhlaigh, Rockfleet. Her exact route is unknown.")
     }
 }
 
@@ -445,7 +445,7 @@ enum MayoEvidence: String, CaseIterable, Identifiable {
     var account: String {
         switch self {
         case .place:
-            return "Rockfleet Castle stands beside a sheltered inlet in Clew Bay. Its position helps explain how boats could reach a defended base. The walls alone cannot tell us who lived there on any given day."
+            return "Rockfleet Castle — widely called Carraig an Chabhlaigh (‘rock of the fleet’) and recorded on Logainm as Caisleán Charraig an Logha — stands beside a sheltered tidal inlet in Clew Bay. Its position explains how boats could reach a defended base, though the walls alone cannot tell us who lived there on any given day."
         case .family:
             return "Gráinne’s answers name her children and describe her marriages. A September draft letter from Elizabeth to Bingham also names Tibbott, her son, and Donal, her brother. Neither document tells us who lived at Rockfleet."
         case .pressure:

@@ -17,6 +17,31 @@ final class PersonalAtlasTests: XCTestCase {
         XCTAssertEqual(PersonalSearch.matches(query: "Grainne", in: pack).first?.id, "name.given.grainne")
         XCTAssertEqual(PersonalSearch.matches(query: "O Briain", in: pack).first?.id, "name.surname.obrien")
         XCTAssertEqual(PersonalSearch.matches(query: "Derry", in: pack).first?.id, "place.derry")
+        XCTAssertEqual(
+            PersonalSearch.matches(query: "Carraig an Chabhlaigh", in: pack).first?.id,
+            "place.rockfleet"
+        )
+    }
+
+    @MainActor
+    func testEveryBundledSubjectCarriesAPlayableIrishSentence() throws {
+        let pack = try bundledPack()
+
+        for subject in pack.subjects {
+            let moment = try XCTUnwrap(
+                subject.editorial.languageMoment,
+                "\(subject.id) is missing a Carry a little Irish line"
+            )
+            XCTAssertNotEqual(
+                PersonalSearch.normalize(moment.ga),
+                PersonalSearch.normalize(subject.canonicalDisplay),
+                "\(subject.id) languageMoment would be suppressed as identical to canonicalDisplay"
+            )
+            XCTAssertTrue(
+                SpeechService.shared.canSpeak(moment.ga),
+                "\(subject.id) languageMoment lacks bundled house-voice audio: \(moment.ga)"
+            )
+        }
     }
 
     func testSearchReturnsFullResultSetBeforePresentationLimit() throws {

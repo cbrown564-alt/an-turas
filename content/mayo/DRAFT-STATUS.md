@@ -42,11 +42,15 @@ The draft now records the complete authoring shape:
 
 Revision 6 applied the July historical review's reversible fixes before external
 clearance: the candidate Carew MS 601 / SP 12/159 trail is attached to C04 while
-historian confirmation remains open; the Sidney beat is Story-only until that
-confirmation; C02's archive bias now appears in a bounded closer look; Chapter 2 and
+historian confirmation remains open; the Sidney beat (`mayo.power-at-sea.official-recognition`)
+remains Story-only until an archival reviewer confirms the C04 folio and diplomatic
+wording; C02's archive bias now appears in a bounded closer look; Chapter 2 and
 4 wording is tightened; C06, C10, C14, and C15 resource statuses now match their
-actual review scope; and stale representative-chapter copy is removed. Revision 7 does
-not close `history.expanded`, approve release prose, or promote the pack into the app.
+actual review scope; and stale representative-chapter copy is removed. Revision 8
+removes internal editorial/gate notes and English–Irish verb splices from
+learner-facing prose, replaces `"Tá muid go léir."` in Chapter 3 with bound complete
+sentences, and standardises the 20 phonetic guides without closing `history.expanded`
+or `irish.expanded`, approving release prose, or promoting the pack into the app.
 
 `completeCounty` means the authored data is structurally complete. It does not mean
 the copy is specialist-approved, the audio is ready, or the pack is promoted into the

@@ -23,6 +23,39 @@ selection are deferred while this bounded experience receives attention.
   Implemented `graduateClearedChapters(in:)` under `D39` and upgraded `Ar Ais` from static hash-seeded recognition choices into a 3-tier stability-adaptive return card: Tier 1 context recognition with freshly shuffled distractors (`reps == 0` or `stability < 1.5`), Tier 2 phrase-frame tile reconstruction (`1.5 <= stability < 4.0`), and Tier 3 `IrishTextGrader`-backed typed Irish recall (`stability >= 4.0`).
 - **Verification:** All five county packs (`mayo.grainne-1593` representative + 9-chapter draft, Offaly, Dublin, Meath) passed `validate_county_pack.py`; all 77 Python validator/binding tests and `validate_pedagogy_corpus.py check` (21 lessons, 203 lines) passed. All 169 unit tests in `AnTurasTests` (including `IrishTextGraderTests`, `D39`, `D40` and `F8` contract tests) and 6 simulator UI and accessibility suites in `AnTurasUITests` passed on iPhone 18 Pro across Light and Dark appearances, `AX5` Dynamic Type, Reduce Motion and 44 pt touch targets. Spoken VoiceOver on physical hardware and open `D24` specialist/native-speaker gates remain open.
 
+### Storytelling, prose and tone pass — 2026-12-17
+
+- **Shipping Mayo proof (`MayoStoryPrototype.swift`, `mayo.grainne-1593.json`):**
+  Standardised Rockfleet’s Irish place-name to *Carraig an Chabhlaigh* across
+  the dossier route, chapter header and VoiceOver labels, with an explicit note
+  in the place source record and Personal Atlas connecting *Carraig an
+  Chabhlaigh* (‘rock of the fleet’) to Logainm’s official *Caisleán Charraig an
+  Logha*. Bridged *farraige* from the Clew Bay opening into Rockfleet arrival,
+  wove *farraige*, *caisleán* and *teaghlach* through the landing sequence and
+  source-comprehension feedback, and standardised phonetic guides (*as* → `oss`,
+  *mac* → `mahk`, *cósta* → `koh-stuh`).
+- **Nine-chapter Mayo draft (`content/mayo/grainne-1593.pack.draft.json`):**
+  Removed leaked QA/gate notes, fourth-wall references, bureaucratic jargon and
+  English–Irish verb splices (`had to téigh`, `had to tar`) across 49 narrative
+  pages while keeping `C01–C18` historical boundaries and open `D24` review
+  gates intact. Replaced `"Tá muid go léir."` on the Chapter 3 listening build
+  and speaking exercises with bundled inventory lines (*Tá an fharraige anseo.*
+  and *Féach ar an gcaisleán.*) with zero new TTS spend (`D35`).
+- **Peer counties, Personal Atlas and `An Féilire`:**
+  Cleaned raw claim codes, URLs, repo paths and fourth-wall authoring directives
+  from `LaunchCountyStories.swift` and `tools/build_phase5_county_drafts.py`,
+  regenerating Offaly, Dublin and Meath. Deepened Mayo and showcase entries in
+  `personal-atlas-subjects.json`, wired all 80 subjects’ `Carry a little Irish`
+  cards to already-bundled `D32` sentence recordings in
+  `PersonalSubjectResultView.swift`, and expanded `AtlasCalendarView.swift` to
+  twelve distinct monthly *seanfhocail*.
+- **Verification:** All five county packs (`mayo.grainne-1593` representative +
+  complete draft, Offaly, Dublin, Meath) passed `validate_county_pack.py`. All
+  157 unit tests in `AnTurasTests` and 12 simulator UI and accessibility tests
+  in `AnTurasUITests` passed across Light and Dark appearances and `AX5` Dynamic
+  Type on iPhone 17 / iPhone 17e simulators. Spoken VoiceOver on physical
+  hardware and open specialist/native-speaker `D24` gates remain open.
+
 ### Map, collection and Rockfleet interactions — 2026-12-17
 
 The island mark replaces `list.bullet` beside 32 counties. The source

@@ -84,11 +84,66 @@ struct LaunchCountyStory: Identifiable {
             ]
         }
         return evidence.map { resource in
-            .init(
+            let cleanedValue = Self.cleanEvidenceValue(resource.value)
+            let statusNote = Self.humanizeResourceStatus(resource.status)
+            let text = statusNote.isEmpty ? "\(cleanedValue)." : "\(cleanedValue). \(statusNote)."
+            return .init(
                 id: resource.id,
                 certainty: resource.kind == .evidence ? .material : .documented,
-                text: "\(resource.value). \(resource.status.replacingOccurrences(of: "-", with: " "))."
+                text: text
             )
+        }
+    }
+
+    private static func cleanEvidenceValue(_ raw: String) -> String {
+        let parts = raw
+            .components(separatedBy: " · ")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { segment in
+                guard !segment.isEmpty else { return false }
+                if segment.hasPrefix("http://") || segment.hasPrefix("https://") { return false }
+                if segment.hasPrefix("content/") || segment.hasSuffix(".md") { return false }
+                if segment.range(of: #"^[A-Z]\d{2}$"#, options: .regularExpression) != nil { return false }
+                return true
+            }
+        let joined = (parts.isEmpty ? raw : parts.joined(separator: " · "))
+            .trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+        guard let first = joined.first else { return joined }
+        return first.uppercased() + joined.dropFirst()
+    }
+
+    private static func humanizeResourceStatus(_ raw: String) -> String {
+        switch raw {
+        case "verified", "approved", "cleared":
+            return ""
+        case "specialist-review-open":
+            return "Specialist review open"
+        case "official-source-specialist-review-open":
+            return "Official source · specialist review open"
+        case "numismatist-review-open":
+            return "Numismatist review open"
+        case "official-source-numismatist-review-open":
+            return "Official source · numismatist review open"
+        case "museum-source-numismatist-review-open":
+            return "Museum record · numismatist review open"
+        case "historian-review-open":
+            return "Historian review open"
+        case "castle-specialist-review-open":
+            return "Architectural review open"
+        case "official-source-castle-review-open":
+            return "Official source · architectural review open"
+        case "primary-text-historian-review-open":
+            return "Primary text · historian review open"
+        case "source-identification-open":
+            return "Manuscript copy citation in review"
+        case "sensitivity-review-open":
+            return "Historical framing review open"
+        case "internal-research-draft":
+            return "Research brief in review"
+        default:
+            let plain = raw.replacingOccurrences(of: "-", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let first = plain.first else { return "" }
+            return first.uppercased() + plain.dropFirst()
         }
     }
 }
