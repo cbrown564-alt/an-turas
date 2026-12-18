@@ -273,3 +273,52 @@ Keep the approved first encounter as the design floor. Do not expand it by resto
 the removed architecture. The next milestone is a resolved product contract and a
 source-backed full-story storyboard, followed by internal review. Wider external
 testing comes after those decisions.
+
+## Phase 16 follow-up · returning learners · 18 December 2026
+
+**Session guide, awaiting observations.** The July review covered a different
+build. Use the current Rockfleet chapter with adults who learned some Irish
+before and are coming back to it. Invite them to use their usual text size,
+audio route and accessibility settings. Explain that the illustrations are
+interpretations and that they can pause, skip speaking or stop. Agree on what
+may be noted before starting. Use anonymous session codes. Leave recording
+off unless the participant explicitly agrees.
+
+### First visit
+
+1. Start at Gráinne’s portrait with a fresh journey. Ask “What would you
+   like to do here?” Wait for the learner to choose. Note whether they
+   discover sound, search, the island and the choice of reading or learning.
+2. Ask them to explore the story in their own way. Record the pages and
+   Irish they actually encounter, how they handle a mistake and where they
+   need help. If they leave to explore another county, watch how they get
+   back. Avoid supplying an answer or demonstrating a gesture first.
+3. At their stopping point ask “What happened? What did you see that makes
+   you think so?” Record their own account and what they expect to find when
+   they come back. Preserve their progress. Arrange a follow-up in a week
+   without sending practice prompts or answers.
+
+### Return after a week
+
+Before showing the app, ask “What do you remember about the story?” Then
+ask “What took her across the water?” and “What could you say in Irish about
+the place or the people?” Allow silence. Record spontaneous recall separately
+from responses to each question. Accept a learner’s own phrasing.
+
+Show the uncaptioned Rockfleet, Trim Castle and Liffey illustrations from the
+app in varied order. Ask “Do you recognise a place here? What helped you
+decide?” For a nonvisual session ask for a description of the place before
+offering any cues and mark visual recognition untested. Then let the learner
+open the app and find their way back. Record anything recalled only after
+seeing Collection, hearing a clip or revealing a prompt in Ar Ais.
+
+### Observation record
+
+Use one row per participant. Keep consented notes outside the repository.
+Report the number returning and the elapsed days. Separate prior knowledge,
+unaided recall, prompted recall and anything the learner never encountered.
+A learner who did not reach the crossing cannot provide a retention result
+for its purpose. Refer uncertain Irish responses to a qualified reviewer.
+
+| Session code and build | Mode, stopping page and support used | Days away | Reason for crossing | Rockfleet and identifying detail | Irish produced and cue needed | Return route, barriers and assistance |
+| --- | --- | --- | --- | --- | --- | --- |
