@@ -9,6 +9,20 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Phase 14 · County introductions — 2026-12-18
+
+Dublin opens with Sihtric’s penny and the question of how it reached
+Glendalough. Offaly opens with the carved prayer at Clonmacnoise and
+Meath with Trim Castle beside the Boyne. Each illustration is labelled.
+The Irish object name comes from the pack, the question follows the reader
+into mode choice, and the evidence record remains one tap away.
+
+The iPhone Air simulator passed 177 unit tests and four UI tests, including
+each introduction through Evidence, back to mode choice and into the first
+story page. Checks covered light and dark appearances, illustration labels,
+Reduce Motion and the largest Dynamic Type size. Physical VoiceOver use
+and editorial review of these draft introductions remain open.
+
 ### Phase 13 · Collection and Return — 2026-12-18
 
 An Cnuasach keeps the words encountered at Rockfleet, including farraige,
