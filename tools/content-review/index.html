@@ -10,9 +10,10 @@
       --paper: #ecede7;
       --moss: #3f5a3a;
       --chalk: #d8d2c2;
-      --gold: #b08a3c;
+      --gold: #8c6922;
       --warn: #8a4b2e;
-      --line: rgba(28, 36, 24, 0.14);
+      --border-strong: #6e7368;
+      --line: rgba(28, 36, 24, 0.16);
       --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
       --sans: "Avenir Next", "Segoe UI", sans-serif;
     }
@@ -23,11 +24,12 @@
       color: var(--ink);
       background: var(--paper);
       font-family: var(--sans);
+      line-height: 1.5;
     }
     header {
       padding: 2rem 1.5rem 1rem;
-      max-width: 1100px;
-      margin: 0 auto;
+      max-width: 1180px;
+      margin-inline: auto;
     }
     header h1 {
       font-family: var(--serif);
@@ -38,41 +40,46 @@
     }
     header p {
       margin: 0;
-      max-width: 38rem;
-      color: rgba(28, 36, 24, 0.72);
-      line-height: 1.45;
+      max-width: 44rem;
+      color: rgba(28, 36, 24, 0.78);
     }
     main {
-      max-width: 1100px;
-      margin: 0 auto;
+      max-width: 1180px;
+      margin-inline: auto;
       padding: 0 1.5rem 3rem;
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: 300px 1fr;
       gap: 1.25rem;
+      align-items: start;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       main { grid-template-columns: 1fr; }
     }
     .panel {
       background: #f7f7f2;
       border: 1px solid var(--line);
-      border-radius: 2px;
-      padding: 1rem;
+      border-radius: 4px;
+      padding: 1.1rem;
     }
-    .list button {
+    .list button[data-key] {
       width: 100%;
+      min-height: 48px;
       text-align: left;
       border: 0;
       background: transparent;
       border-bottom: 1px solid var(--line);
-      padding: 0.85rem 0.4rem;
+      padding: 0.85rem 0.5rem;
       cursor: pointer;
       font: inherit;
       color: inherit;
     }
-    .list button:last-child { border-bottom: 0; }
-    .list button.active {
-      background: rgba(63, 90, 58, 0.1);
+    .list button[data-key]:last-child { border-bottom: 0; }
+    .list button[data-key].active {
+      background: rgba(63, 90, 58, 0.11);
+    }
+    :focus-visible {
+      outline: 3px solid var(--moss);
+      outline-offset: 2px;
     }
     .list .county {
       display: block;
@@ -80,32 +87,35 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--moss);
-      margin-bottom: 0.2rem;
+      margin-block-end: 0.2rem;
     }
-    .list .title { font-family: var(--serif); font-size: 1.05rem; }
+    .list .title { font-family: var(--serif); font-size: 1.05rem; display: block; }
     .stage {
       display: inline-block;
-      margin-top: 0.35rem;
+      margin-block-start: 0.35rem;
       font-size: 0.75rem;
       padding: 0.15rem 0.45rem;
       border: 1px solid var(--line);
-      color: rgba(28, 36, 24, 0.7);
+      border-radius: 4px;
+      color: rgba(28, 36, 24, 0.76);
     }
-    h2 {
+    h2, h3 {
       font-family: var(--serif);
       font-weight: 500;
       margin: 0 0 0.5rem;
     }
+    h3 { margin-block-start: 1.4rem; }
     .meta {
       display: grid;
       gap: 0.35rem;
-      margin-bottom: 1rem;
+      margin-block-end: 1rem;
       font-size: 0.92rem;
     }
     .meta code {
       font-size: 0.85em;
-      background: rgba(28, 36, 24, 0.06);
-      padding: 0.1rem 0.3rem;
+      background: rgba(28, 36, 24, 0.07);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
     }
     .workflow {
       display: flex;
@@ -119,160 +129,321 @@
       text-transform: uppercase;
       padding: 0.35rem 0.55rem;
       border: 1px solid var(--line);
-      color: rgba(28, 36, 24, 0.55);
+      border-radius: 4px;
+      color: rgba(28, 36, 24, 0.62);
     }
     .workflow span.current {
       border-color: var(--moss);
       color: var(--moss);
-      background: rgba(63, 90, 58, 0.08);
+      background: rgba(63, 90, 58, 0.09);
+      font-weight: 600;
     }
     .workflow span.done {
       border-color: var(--gold);
       color: var(--gold);
     }
+    fieldset {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 0.85rem 1rem 1rem;
+      margin: 1rem 0;
+      background: rgba(255, 255, 255, 0.42);
+    }
+    legend {
+      font-weight: 600;
+      padding-inline: 0.35rem;
+    }
     .signoffs {
       display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 0.55rem;
-      margin: 1rem 0;
     }
-    .signoffs label {
+    .check-row {
       display: flex;
       gap: 0.6rem;
       align-items: center;
-      padding: 0.55rem 0.65rem;
+      min-height: 48px;
+      padding: 0.45rem 0.65rem;
       border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.35);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.6);
     }
+    .check-row input[type="checkbox"] {
+      inline-size: 1.2rem;
+      block-size: 1.2rem;
+      accent-color: var(--moss);
+      flex-shrink: 0;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-block-end: 0.85rem;
+    }
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: rgba(28, 36, 24, 0.86);
+    }
+    input[type="text"],
+    input[type="search"],
+    input[type="date"],
+    input[type="number"],
+    select,
     textarea {
       width: 100%;
-      min-height: 110px;
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.5);
-      padding: 0.75rem;
+      min-height: 48px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: #ffffff;
+      color: var(--ink);
+      padding: 0.55rem 0.7rem;
       font: inherit;
+      font-size: max(1rem, 1em);
+    }
+    input:user-invalid, select:user-invalid, textarea:user-invalid {
+      border-color: var(--warn);
+      border-width: 2px;
+    }
+    textarea {
+      min-height: 100px;
       resize: vertical;
     }
     .actions {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-top: 1rem;
+      margin-block-start: 1rem;
     }
-    .actions button, .actions a {
+    .actions button, .toolbar button {
       appearance: none;
+      min-height: 48px;
       border: 1px solid var(--moss);
+      border-radius: 4px;
       background: var(--moss);
       color: #f7f3ea;
-      padding: 0.55rem 0.9rem;
+      padding: 0.55rem 0.95rem;
       font: inherit;
+      font-size: max(0.95rem, 1em);
       cursor: pointer;
-      text-decoration: none;
     }
-    .actions button.secondary, .actions a.secondary {
+    .actions button.secondary, .toolbar button.secondary {
       background: transparent;
       color: var(--moss);
     }
+    .actions button[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
     .hint {
-      margin-top: 1rem;
+      margin-block-start: 0.75rem;
       font-size: 0.85rem;
-      color: rgba(28, 36, 24, 0.62);
-      line-height: 1.4;
+      color: rgba(28, 36, 24, 0.7);
     }
-    .empty { color: rgba(28, 36, 24, 0.55); }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem; }
-    .toolbar input, .toolbar select {
-      min-height: 44px; border: 1px solid var(--line); background: white;
-      color: var(--ink); padding: 0.55rem 0.7rem; font: inherit;
+    .status-banner {
+      margin-block-start: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--moss);
+      font-weight: 600;
     }
-    .toolbar input { flex: 1 1 220px; }
-    .claim { padding: 1rem 0; border-top: 1px solid var(--line); }
-    .claim:first-of-type { border-top: 0; }
-    .claim h3 { font-family: var(--serif); font-weight: 600; margin: 0 0 0.5rem; }
-    .claim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.55rem; }
-    .claim-grid label { display: grid; gap: 0.25rem; font-size: 0.78rem; color: rgba(28,36,24,.72); }
-    .claim-grid input, .claim-grid select {
-      width: 100%; min-height: 42px; border: 1px solid var(--line); background: white;
-      color: var(--ink); padding: 0.5rem; font: inherit;
+    .status-banner.error {
+      color: var(--warn);
     }
-    .gate { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0.2rem 0.4rem 0.2rem 0; }
-    .gate.fail { color: var(--warn); }
-    .gate.pass { color: var(--moss); }
-    .preview { max-width: 42rem; padding: 1rem; background: white; border-top: 3px solid var(--moss); }
-    .preview strong { font-family: var(--serif); font-size: 1.3rem; }
+    .empty { color: rgba(28, 36, 24, 0.62); }
+    .toolbar { display: grid; gap: 0.5rem; margin-block-end: 0.85rem; }
+    .claim, .gate-card {
+      padding: 1rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .claim:first-of-type, .gate-card:first-of-type { border-top: 0; }
+    .claim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.65rem;
+    }
+    .gate {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin: 0.2rem 0.45rem 0.2rem 0;
+      font-size: 0.86rem;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.65);
+    }
+    .gate.fail { color: var(--warn); border-color: rgba(138, 75, 46, 0.35); }
+    .gate.pass { color: var(--moss); border-color: rgba(63, 90, 58, 0.35); }
+    .preview {
+      max-width: 48rem;
+      padding: 1rem;
+      background: #ffffff;
+      border-top: 3px solid var(--moss);
+      border-radius: 3px;
+      margin-block: 0.85rem;
+    }
+    .preview strong { font-family: var(--serif); font-size: 1.25rem; }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: rgba(63, 90, 58, 0.08);
+      color: var(--moss);
+      margin-inline-end: 0.35rem;
+    }
+    .badge.boundary {
+      background: rgba(138, 75, 46, 0.1);
+      color: var(--warn);
+      border-color: rgba(138, 75, 46, 0.35);
+    }
+    details.disclosure {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #ffffff;
+      margin-block-end: 0.55rem;
+    }
+    details.disclosure > summary {
+      min-height: 48px;
+      padding: 0.7rem 0.85rem;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5ch;
+    }
+    .disclosure-body {
+      padding: 0.25rem 0.95rem 0.95rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.93rem;
+    }
+    .disclosure-body ul {
+      margin: 0.35rem 0 0.75rem;
+      padding-inline-start: 1.25rem;
+    }
+    .page-row {
+      padding: 0.65rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .page-row:first-child { border-top: 0; }
   </style>
 </head>
 <body>
   <header>
     <h1>Content review</h1>
-    <p>Review county stories and personal-atlas claims, rights, audio, accessibility,
-      competing readings, and release gates. State remains in this browser until exported.</p>
+    <p>Inspect county story packs (chapters, L1/L2/L3 evidence records, competing readings, and D24 review dispositions)
+      alongside Personal Atlas claims, rights, audio, and release gates. State stays in this browser until exported.</p>
   </header>
   <main>
-    <section class="panel list" id="list"></section>
-    <section class="panel" id="detail">
-      <p class="empty">Select a story.</p>
+    <section class="panel list" id="list" aria-label="Review queue"></section>
+    <section class="panel" id="detail" aria-live="polite">
+      <p class="empty">Loading review manifest…</p>
     </section>
   </main>
   <script>
     const STORAGE_KEY = "anturas-content-review-v2";
-    const workflow = ["brief","draft","linguist","historian","audio","native_qa","signoff","bundle"];
+    const workflow = ["brief", "draft", "linguist", "historian", "audio", "native_qa", "signoff", "bundle"];
     const personalWorkflow = ["showcase-candidate", "specialist-reviewed", "showcase"];
+    const BOUNDARY_CERTAINTIES = new Set(["tradition", "afterlife", "disputed", "unknown", "reconstruction"]);
+
     let manifest = null;
     let pack = null;
+    const storyPackCache = new Map();
     let selectedKey = null;
     let filter = "";
-    let surface = "personal";
+    let surface = "stories";
 
     const esc = value => String(value ?? "").replace(/[&<>'"]/g, c => ({
-      "&":"&amp;", "<":"&lt;", ">":"&gt;", "'":"&#39;", '"':"&quot;"
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
     })[c]);
     const loadState = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; } };
     const saveState = state => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     const itemState = key => loadState()[key] || {};
     function setItemState(key, next) { const all = loadState(); all[key] = next; saveState(all); }
 
+    async function loadStoryPack(story) {
+      if (!story?.packPath) return null;
+      if (storyPackCache.has(story.packPath)) return storyPackCache.get(story.packPath);
+      try {
+        const res = await fetch("/" + story.packPath.replace(/^\/+/, ""));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const envelope = await res.json();
+        storyPackCache.set(story.packPath, envelope.pack || null);
+        return envelope.pack || null;
+      } catch (err) {
+        storyPackCache.set(story.packPath, { _loadError: err.message });
+        return storyPackCache.get(story.packPath);
+      }
+    }
+
     function renderList() {
       const el = document.getElementById("list");
-      const subjects = pack.subjects.filter(s => {
-        const haystack = [s.canonicalDisplay, s.subtitle, s.id, ...s.variants].join(" ").toLowerCase();
-        return haystack.includes(filter.toLowerCase());
+      const query = filter.trim().toLowerCase();
+      const subjects = (pack?.subjects || []).filter(s => {
+        const haystack = [s.canonicalDisplay, s.subtitle, s.id, ...(s.variants || [])].join(" ").toLowerCase();
+        return haystack.includes(query);
       });
+      const stories = (manifest?.stories || []).filter(s => {
+        const haystack = [s.title, s.county, s.id, s.notes].join(" ").toLowerCase();
+        return haystack.includes(query);
+      });
+
       el.innerHTML = `
-        <div class="toolbar">
-          <select id="surface" aria-label="Review surface">
-            <option value="personal" ${surface === "personal" ? "selected" : ""}>Personal atlas</option>
-            <option value="stories" ${surface === "stories" ? "selected" : ""}>County stories</option>
-          </select>
-          ${surface === "personal" ? `<input id="filter" type="search" value="${esc(filter)}" placeholder="Find a name, place, or id" />` : ""}
-          <button id="export" type="button">Export review log</button>
-        </div>
+        <search class="toolbar">
+          <div class="field" style="margin-block-end:0">
+            <label for="surface">Review surface</label>
+            <select id="surface" name="surface">
+              <option value="stories" ${surface === "stories" ? "selected" : ""}>County stories (${manifest.stories.length})</option>
+              <option value="personal" ${surface === "personal" ? "selected" : ""}>Personal atlas (${pack.subjects.length})</option>
+            </select>
+          </div>
+          <div class="field" style="margin-block-end:0">
+            <label for="filter">Filter items</label>
+            <input id="filter" name="filter" type="search" value="${esc(filter)}" autocorrect="off" autocapitalize="none" spellcheck="false" />
+          </div>
+          <button id="export" type="button" class="secondary">Export review log JSON</button>
+        </search>
         ${surface === "personal" ? subjects.map(s => {
           const key = `subject:${s.id}`;
           const st = itemState(key);
           const stage = st.stage || "showcase-candidate";
-          return `<button data-key="${esc(key)}" class="${key === selectedKey ? "active" : ""}">
+          return `<button type="button" data-key="${esc(key)}" class="${key === selectedKey ? "active" : ""}">
             <span class="county">${esc(s.kind)} · ${esc(s.depth)}</span>
             <span class="title">${esc(s.canonicalDisplay)}</span>
             <span class="stage">${esc(stage)}</span>
           </button>`;
-        }).join("") : manifest.stories.map(s => {
+        }).join("") : stories.map(s => {
           const key = `story:${s.id}`;
           const st = itemState(key);
-          return `<button data-key="${esc(key)}" class="${key === selectedKey ? "active" : ""}">
+          return `<button type="button" data-key="${esc(key)}" class="${key === selectedKey ? "active" : ""}">
             <span class="county">${esc(s.county)}</span>
             <span class="title">${esc(s.title)}</span>
             <span class="stage">${esc(st.stage || s.stage)}</span>
           </button>`;
         }).join("")}`;
+
       el.querySelector("#surface").onchange = event => {
         surface = event.target.value;
-        selectedKey = surface === "personal" ? `subject:${pack.subjects[0]?.id}` : `story:${manifest.stories[0]?.id}`;
-        renderList(); renderDetail();
+        selectedKey = surface === "personal"
+          ? `subject:${pack.subjects[0]?.id}`
+          : `story:${manifest.stories[0]?.id}`;
+        renderList();
+        renderDetail();
       };
-      el.querySelector("#filter")?.addEventListener("input", event => { filter = event.target.value; renderList(); });
+      el.querySelector("#filter").addEventListener("input", event => {
+        filter = event.target.value;
+        renderList();
+      });
       el.querySelector("#export").onclick = exportReviewLog;
-      el.querySelectorAll("button[data-key]").forEach(btn => btn.onclick = () => {
-        selectedKey = btn.dataset.key; renderList(); renderDetail();
+      el.querySelectorAll("button[data-key]").forEach(btn => {
+        btn.onclick = () => {
+          selectedKey = btn.dataset.key;
+          renderList();
+          renderDetail();
+        };
       });
     }
 
@@ -282,51 +453,361 @@
       else renderStory(selectedKey.slice(6));
     }
 
-    function renderStory(id) {
+    function dispositionValid(gateState, packRevision) {
+      if (gateState.status !== "complete") return false;
+      const scopeOk = (gateState.scopeSummary || "").trim().length > 3;
+      const dateOk = /^\d{4}-\d{2}-\d{2}$/.test((gateState.completedAt || "").trim());
+      const rev = Number(gateState.reviewedRevision || 0);
+      const revOk = Number.isInteger(rev) && rev > 0 && rev <= packRevision;
+      const whoOk = gateState.namingConsent
+        ? (gateState.publicReviewerName || "").trim().length > 1
+        : (gateState.qualifiedRoleLabel || "").trim().length > 1;
+      return scopeOk && dateOk && revOk && whoOk;
+    }
+
+    function storyGatesSummary(story, storyPack, signoffs, gateStates) {
+      const hasPack = storyPack && !storyPack._loadError;
+      const packGates = hasPack ? (storyPack.reviewGates || []) : [];
+      const packRevision = hasPack ? (storyPack.revision || 1) : 1;
+      const evidenceResources = hasPack
+        ? (storyPack.resources || []).filter(r => r.kind === "evidence" || r.kind === "source")
+        : [];
+      const recordsComplete = !hasPack || (
+        evidenceResources.length > 0 && evidenceResources.every(r => r.evidenceRecord && r.evidenceRecord.citations?.length)
+      );
+      const allPackGatesCleared = packGates.length > 0
+        ? packGates.every(g => dispositionValid(gateStates[g.id] || {}, packRevision))
+        : Object.values(signoffs).every(Boolean);
+      const allSignoffs = Object.values(signoffs).every(Boolean);
+      return {
+        "L2/L3 evidence ladder": recordsComplete,
+        "D24 pack review gates": allPackGatesCleared,
+        "role sign-offs": allSignoffs
+      };
+    }
+
+    async function renderStory(id, bannerMessage = "", isError = false) {
       const story = manifest.stories.find(x => x.id === id);
       const el = document.getElementById("detail");
       if (!story) { el.innerHTML = `<p class="empty">Select a story.</p>`; return; }
+      const storyPack = await loadStoryPack(story);
       const key = `story:${id}`;
       const st = itemState(key);
       const stage = st.stage || story.stage;
-      const signoffs = { ...story.signoffs, ...st.signoffs };
+      const signoffs = { ...story.signoffs, ...(st.signoffs || {}) };
       const stageIdx = workflow.indexOf(stage);
+
+      const hasPack = storyPack && !storyPack._loadError;
+      const packRevision = hasPack ? storyPack.revision : 1;
+      const packGates = hasPack ? (storyPack.reviewGates || []) : [];
+      const gateStates = {};
+      for (const gate of packGates) {
+        const saved = (st.gateDispositions || {})[gate.id] || {};
+        const seed = gate.disposition || {};
+        gateStates[gate.id] = {
+          status: saved.status || gate.status || "open",
+          reviewedRevision: saved.reviewedRevision ?? seed.reviewedRevision ?? packRevision,
+          scopeSummary: saved.scopeSummary ?? seed.scopeSummary ?? gate.detail ?? "",
+          completedAt: saved.completedAt ?? seed.completedAt ?? "",
+          namingConsent: saved.namingConsent ?? seed.namingConsent ?? false,
+          publicReviewerName: saved.publicReviewerName ?? seed.publicReviewerName ?? "",
+          qualifiedRoleLabel: saved.qualifiedRoleLabel ?? seed.qualifiedRoleLabel ?? "",
+          qualificationNote: saved.qualificationNote ?? "",
+          requestedChanges: saved.requestedChanges ?? ""
+        };
+      }
+
+      const gateChecks = storyGatesSummary(story, storyPack, signoffs, gateStates);
+      const canAdvanceToSignoff = Object.values(gateChecks).every(Boolean);
+      const nextStage = workflow[Math.min(stageIdx + 1, workflow.length - 1)];
+      const nextRequiresFullClearance = ["signoff", "bundle"].includes(nextStage);
+      const advanceBlocked = nextRequiresFullClearance && !canAdvanceToSignoff;
+
+      const historicalResources = hasPack
+        ? (storyPack.resources || []).filter(r => r.kind === "evidence" || r.kind === "source")
+        : [];
+      const chapters = hasPack ? (storyPack.chapters || []) : [];
+
       el.innerHTML = `
-        <h2>${esc(story.title)}</h2>
-        <div class="meta"><div><strong>ID</strong> <code>${esc(story.id)}</code></div>
-          <div><strong>Brief</strong> <code>${esc(story.briefPath)}</code></div><div>${esc(story.notes)}</div></div>
-        <div class="workflow">${workflow.map((w, i) => `<span class="${i < stageIdx ? "done" : i === stageIdx ? "current" : ""}">${esc(w.replace("_", " "))}</span>`).join("")}</div>
-        <div class="signoffs">${Object.keys(signoffs).map(role => `<label><input type="checkbox" data-role="${esc(role)}" ${signoffs[role] ? "checked" : ""} /> ${esc(role.replace("_", " "))} sign-off</label>`).join("")}</div>
-        <label for="note"><strong>Reviewer note</strong></label><textarea id="note">${esc(st.note)}</textarea>
-        <div class="actions"><button id="save">Save local review</button><button class="secondary" id="advance">Advance stage</button><button class="secondary" id="reset">Reset</button></div>`;
-      el.querySelector("#save").onclick = () => saveStory(story, stage, signoffs);
+        <h2 id="story-heading">${esc(story.title)}</h2>
+        <div class="meta">
+          <div><strong>ID</strong> <code>${esc(story.id)}</code> ${hasPack ? `· <strong>Pack rev</strong> <code>${esc(storyPack.revision)}</code> · <strong>Scope</strong> <code>${esc(storyPack.scope)}</code>` : ""}</div>
+          <div><strong>Source brief</strong> <code>${esc(story.briefPath)}</code></div>
+          ${story.packPath ? `<div><strong>Draft pack</strong> <code>${esc(story.packPath)}</code></div>` : ""}
+          ${story.bundledPackPath ? `<div><strong>Bundled pack</strong> <code>${esc(story.bundledPackPath)}</code></div>` : ""}
+          <div>${esc(story.notes)}</div>
+        </div>
+        <div class="workflow" aria-label="Workflow stages">
+          ${workflow.map((w, i) => `<span class="${i < stageIdx ? "done" : i === stageIdx ? "current" : ""}">${esc(w.replaceAll("_", " "))}</span>`).join("")}
+        </div>
+        <div>
+          ${Object.entries(gateChecks).map(([name, pass]) => `<span class="gate ${pass ? "pass" : "fail"}">${pass ? "✓" : "○"} ${esc(name)}</span>`).join("")}
+        </div>
+        ${bannerMessage ? `<p role="status" class="status-banner ${isError ? "error" : ""}">${esc(bannerMessage)}</p>` : ""}
+
+        ${storyPack?._loadError ? `<p class="status-banner error">Could not load pack JSON (${esc(storyPack._loadError)}).</p>` : ""}
+
+        ${hasPack ? `
+          <div class="preview">
+            <strong>${esc(storyPack.title)}</strong>
+            <p>${esc(storyPack.presentation?.opening || "")}</p>
+            <p><em>Dramatic question:</em> ${esc(storyPack.presentation?.question || "")}</p>
+            <small><strong>Evidence limit:</strong> ${esc(storyPack.presentation?.evidenceLimit || "")}</small>
+          </div>
+
+          <h3>Evidence ladder (${historicalResources.length} source &amp; claim records)</h3>
+          <div aria-label="Evidence records">
+            ${historicalResources.map(res => renderEvidenceDisclosure(res)).join("")}
+          </div>
+
+          <h3>Chapters &amp; narrative pages (${chapters.length} chapters)</h3>
+          <div aria-label="Story chapters">
+            ${chapters.map(ch => renderChapterDisclosure(ch, storyPack.resources || [])).join("")}
+          </div>
+        ` : ""}
+
+        <form id="story-form" aria-labelledby="story-heading" novalidate>
+          <fieldset>
+            <legend>Role sign-offs</legend>
+            <div class="signoffs">
+              ${Object.keys(signoffs).map(role => {
+                const inputId = `role-${role}`;
+                return `<div class="check-row">
+                  <input type="checkbox" id="${esc(inputId)}" name="${esc(inputId)}" data-role="${esc(role)}" ${signoffs[role] ? "checked" : ""} />
+                  <label for="${esc(inputId)}">${esc(role.replaceAll("_", " "))} sign-off</label>
+                </div>`;
+              }).join("")}
+            </div>
+          </fieldset>
+
+          ${packGates.length ? `
+            <fieldset>
+              <legend>D24 public &amp; internal review dispositions (rev ${esc(packRevision)})</legend>
+              <p class="hint" style="margin-block-start:0">
+                Per D24, public pack exports carry only reviewer name (with explicit naming consent) or qualified role label,
+                reviewed pack revision, scope summary, and completion date (YYYY-MM-DD). Qualification notes and requested changes remain internal.
+              </p>
+              ${packGates.map(gate => renderGateDispositionCard(gate, gateStates[gate.id], packRevision)).join("")}
+            </fieldset>
+          ` : ""}
+
+          <div class="field">
+            <label for="note">Editorial &amp; board review notes (internal)</label>
+            <textarea id="note" name="note">${esc(st.note || "")}</textarea>
+          </div>
+
+          <div class="actions">
+            <button type="submit" id="save">Save local review</button>
+            <button type="button" class="secondary" id="advance" ${advanceBlocked ? "disabled" : ""}>
+              ${advanceBlocked ? `Complete gates to reach ${esc(nextStage)}` : `Advance to ${esc(nextStage)}`}
+            </button>
+            <button type="button" class="secondary" id="reset">Reset local changes</button>
+          </div>
+          <p class="hint">
+            Export the review log JSON and run <code>python3 tools/apply_review_dispositions.py anturas-review-log.json</code>
+            to sync verified D24 public provenance into county story packs.
+          </p>
+        </form>`;
+
+      const form = el.querySelector("#story-form");
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const result = collectAndValidateStory(form, story, stage, signoffs, packGates, packRevision);
+        if (!result.ok) {
+          result.firstInvalid?.focus();
+          renderStory(id, result.error, true);
+          return;
+        }
+        setItemState(key, result.payload);
+        renderList();
+        renderStory(id, "Saved local county review state.");
+      });
       el.querySelector("#advance").onclick = () => {
-        saveStory(story, workflow[Math.min(workflow.indexOf(stage) + 1, workflow.length - 1)], signoffs);
+        const result = collectAndValidateStory(form, story, nextStage, signoffs, packGates, packRevision);
+        if (!result.ok) {
+          result.firstInvalid?.focus();
+          renderStory(id, result.error, true);
+          return;
+        }
+        setItemState(key, result.payload);
+        renderList();
+        renderStory(id, `Advanced stage to ${nextStage}.`);
       };
       el.querySelector("#reset").onclick = () => resetKey(key);
     }
 
-    function saveStory(story, stage, signoffs) {
-      const el = document.getElementById("detail");
-      const next = { ...signoffs };
-      el.querySelectorAll("input[data-role]").forEach(input => next[input.dataset.role] = input.checked);
-      setItemState(`story:${story.id}`, { stage, signoffs: next, note: el.querySelector("#note").value });
-      renderList(); renderDetail();
+    function renderEvidenceDisclosure(res) {
+      const rec = res.evidenceRecord;
+      if (!rec) {
+        return `<details class="disclosure">
+          <summary><span class="badge boundary">Missing L2/L3</span> ${esc(res.id)} · ${esc(res.value)}</summary>
+          <div class="disclosure-body"><p>No structured <code>evidenceRecord</code> attached yet.</p></div>
+        </details>`;
+      }
+      const isBoundary = BOUNDARY_CERTAINTIES.has(rec.certainty);
+      return `<details class="disclosure">
+        <summary>
+          <span class="badge ${isBoundary ? "boundary" : ""}">${esc(rec.certainty)}</span>
+          <span>${esc(rec.title)} <small>(${esc(rec.claimIDs.join(", "))} · ${esc(rec.evidenceKind)})</small></span>
+        </summary>
+        <div class="disclosure-body">
+          <p><strong>L2 Closer look:</strong> ${esc(rec.summary)}</p>
+          ${rec.dateBounds ? `<p><strong>Date / horizon:</strong> ${esc(rec.dateBounds)}</p>` : ""}
+          <strong>What it supports</strong>
+          <ul>${(rec.supports || []).map(item => `<li>${esc(item)}</li>`).join("")}</ul>
+          <strong>What it leaves uncertain</strong>
+          <ul>${(rec.leavesUncertain || []).map(item => `<li>${esc(item)}</li>`).join("")}</ul>
+          ${rec.transcription ? `<p><strong>Diplomatic / original text:</strong> <code>${esc(rec.transcription)}</code></p>` : ""}
+          ${rec.translation ? `<p><strong>Translation:</strong> ${esc(rec.translation)}</p>` : ""}
+          ${(rec.competingReadings || []).length ? `
+            <strong>Competing readings</strong>
+            <ul>${rec.competingReadings.map(cr => `<li><strong>${esc(cr.attribution || cr.label)}:</strong> ${esc(cr.reading || cr.summary)}</li>`).join("")}</ul>
+          ` : ""}
+          <strong>L3 Citations &amp; rights (${esc(rec.rightsPosture)})</strong>
+          <ul>
+            ${(rec.citations || []).map(c => `<li><strong>${esc(c.repository)}</strong> — ${esc(c.reference)}${(c.editionOrCalendar || c.editionNote) ? ` (${esc(c.editionOrCalendar || c.editionNote)})` : ""}${c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noreferrer">${esc(c.url)}</a>` : ""}</li>`).join("")}
+          </ul>
+          <p><small><strong>Credit:</strong> ${esc(rec.attributionCredit)} · <strong>Resource ID:</strong> <code>${esc(res.id)}</code></small></p>
+        </div>
+      </details>`;
     }
 
-    function renderPersonal(id) {
+    function renderChapterDisclosure(ch, allResources) {
+      const resById = Object.fromEntries(allResources.map(r => [r.id, r]));
+      const pages = ch.pages || [];
+      return `<details class="disclosure">
+        <summary>${esc(ch.title)} <small>(${pages.length} pages · ${esc((ch.targetLexemeIDs || []).join(", "))})</small></summary>
+        <div class="disclosure-body">
+          <p><em>${esc(ch.summary || "")}</em></p>
+          ${pages.map(pg => {
+            const evBadges = (pg.resourceIDs || [])
+              .map(rid => resById[rid])
+              .filter(r => r && (r.kind === "evidence" || r.kind === "source"))
+              .map(r => `<span class="badge ${BOUNDARY_CERTAINTIES.has(r.evidenceRecord?.certainty) ? "boundary" : ""}">${esc(r.id)} (${esc(r.evidenceRecord?.certainty || r.status)})</span>`)
+              .join("");
+            return `<div class="page-row">
+              <div><strong>${esc(pg.title)}</strong> <small>· <code>${esc(pg.id)}</code> · ${esc(pg.kind)} · ${esc(pg.visibility)}</small></div>
+              <div>${esc(pg.body)}</div>
+              ${pg.detail ? `<div class="hint" style="margin-block-start:0.25rem">${esc(pg.detail)}</div>` : ""}
+              ${pg.exercise ? `<div class="hint" style="margin-block-start:0.25rem"><strong>Exercise (${esc(pg.exercise.family)}):</strong> ${esc(pg.exercise.prompt)} → <code>${esc(pg.exercise.answer)}</code></div>` : ""}
+              ${evBadges ? `<div style="margin-block-start:0.35rem">${evBadges}</div>` : ""}
+            </div>`;
+          }).join("")}
+        </div>
+      </details>`;
+    }
+
+    function renderGateDispositionCard(gate, state, packRevision) {
+      const gid = gate.id.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const valid = dispositionValid(state, packRevision);
+      return `<div class="gate-card" data-gate="${esc(gate.id)}">
+        <div>
+          <span class="gate ${valid ? "pass" : "fail"}">${valid ? "✓ complete" : "○ " + esc(state.status)}</span>
+          <strong>${esc(gate.title)}</strong> <small>(<code>${esc(gate.id)}</code>)</small>
+        </div>
+        <p class="hint" style="margin-block:0.25rem 0.65rem">${esc(gate.detail)}</p>
+        <div class="claim-grid">
+          <div class="field">
+            <label for="g-status-${gid}">Disposition status</label>
+            <select id="g-status-${gid}" name="g-status-${gid}" data-gfield="status">
+              <option value="open" ${state.status === "open" ? "selected" : ""}>open</option>
+              <option value="in_review" ${state.status === "in_review" ? "selected" : ""}>in review</option>
+              <option value="changes_requested" ${state.status === "changes_requested" ? "selected" : ""}>changes requested</option>
+              <option value="complete" ${state.status === "complete" ? "selected" : ""}>complete (approved)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="g-rev-${gid}">Reviewed pack revision (≤ ${esc(packRevision)})</label>
+            <input id="g-rev-${gid}" name="g-rev-${gid}" type="number" min="1" max="${esc(packRevision)}" data-gfield="reviewedRevision" value="${esc(state.reviewedRevision)}" />
+          </div>
+          <div class="field">
+            <label for="g-date-${gid}">Completion date (YYYY-MM-DD)</label>
+            <input id="g-date-${gid}" name="g-date-${gid}" type="date" data-gfield="completedAt" value="${esc(state.completedAt)}" />
+          </div>
+          <div class="check-row" style="align-self:end;margin-block-end:0.85rem">
+            <input id="g-consent-${gid}" name="g-consent-${gid}" type="checkbox" data-gfield="namingConsent" ${state.namingConsent ? "checked" : ""} />
+            <label for="g-consent-${gid}">Explicit public naming consent</label>
+          </div>
+          <div class="field">
+            <label for="g-name-${gid}">Public reviewer name (if consent checked)</label>
+            <input id="g-name-${gid}" name="g-name-${gid}" type="text" data-gfield="publicReviewerName" value="${esc(state.publicReviewerName)}" />
+          </div>
+          <div class="field">
+            <label for="g-role-${gid}">Qualified role label (if consent withheld)</label>
+            <input id="g-role-${gid}" name="g-role-${gid}" type="text" data-gfield="qualifiedRoleLabel" value="${esc(state.qualifiedRoleLabel)}" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="g-scope-${gid}">Reviewed scope summary (public)</label>
+          <input id="g-scope-${gid}" name="g-scope-${gid}" type="text" data-gfield="scopeSummary" value="${esc(state.scopeSummary)}" />
+        </div>
+        <div class="claim-grid">
+          <div class="field">
+            <label for="g-qual-${gid}">Qualification &amp; conflict check (internal only)</label>
+            <input id="g-qual-${gid}" name="g-qual-${gid}" type="text" data-gfield="qualificationNote" value="${esc(state.qualificationNote)}" />
+          </div>
+          <div class="field">
+            <label for="g-changes-${gid}">Requested changes / resolution (internal only)</label>
+            <input id="g-changes-${gid}" name="g-changes-${gid}" type="text" data-gfield="requestedChanges" value="${esc(state.requestedChanges)}" />
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function collectAndValidateStory(form, story, stage, prevSignoffs, packGates, packRevision) {
+      const nextSignoffs = { ...prevSignoffs };
+      form.querySelectorAll("input[data-role]").forEach(input => {
+        nextSignoffs[input.dataset.role] = input.checked;
+      });
+      const gateDispositions = {};
+      let firstInvalid = null;
+      let error = "";
+
+      form.querySelectorAll("[data-gate]").forEach(card => {
+        const gateId = card.dataset.gate;
+        const rec = {};
+        card.querySelectorAll("[data-gfield]").forEach(ctrl => {
+          const field = ctrl.dataset.gfield;
+          if (ctrl.type === "checkbox") rec[field] = ctrl.checked;
+          else if (ctrl.type === "number") rec[field] = Number(ctrl.value || 0);
+          else rec[field] = ctrl.value;
+          ctrl.removeAttribute("aria-invalid");
+        });
+        if (rec.status === "complete" && !dispositionValid(rec, packRevision)) {
+          if (!firstInvalid) firstInvalid = card.querySelector("[data-gfield='completedAt']");
+          card.querySelectorAll("input, select").forEach(c => c.setAttribute("aria-invalid", "true"));
+          error = `Gate "${gateId}" is marked complete but is missing a valid YYYY-MM-DD date, scope summary, revision ≤ ${packRevision}, or D24 reviewer name/role.`;
+        }
+        gateDispositions[gateId] = rec;
+      });
+
+      if (error) return { ok: false, error, firstInvalid };
+      return {
+        ok: true,
+        payload: {
+          stage,
+          packRevision,
+          signoffs: nextSignoffs,
+          gateDispositions,
+          note: form.querySelector("#note")?.value || "",
+          reviewedAt: new Date().toISOString()
+        }
+      };
+    }
+
+    function renderPersonal(id, bannerMessage = "") {
       const subject = pack.subjects.find(x => x.id === id);
       const el = document.getElementById("detail");
       if (!subject) { el.innerHTML = `<p class="empty">Select a personal-atlas subject.</p>`; return; }
       const key = `subject:${id}`;
       const st = itemState(key);
       const stage = st.stage || "showcase-candidate";
-      const signoffs = { onomastics:false, placenames:false, historian:false, nativeSpeaker:false, rights:false, accessibility:false, ...st.signoffs };
+      const signoffs = { onomastics: false, placenames: false, historian: false, nativeSpeaker: false, rights: false, accessibility: false, ...st.signoffs };
       const claimReviews = st.claims || {};
       const gates = personalGates(subject, signoffs, claimReviews);
       const stageIndex = personalWorkflow.indexOf(stage);
       el.innerHTML = `
-        <h2>${esc(subject.canonicalDisplay)}</h2>
+        <h2 id="personal-heading">${esc(subject.canonicalDisplay)}</h2>
         <div class="meta">
           <div><strong>ID</strong> <code>${esc(subject.id)}</code></div>
           <div><strong>Shape</strong> ${esc(subject.kind)} · ${esc(subject.depth)} · ${esc(subject.editorial.releaseState)}</div>
@@ -334,19 +815,40 @@
         </div>
         <div class="workflow">${personalWorkflow.map((w, i) => `<span class="${i < stageIndex ? "done" : i === stageIndex ? "current" : ""}">${esc(w.replaceAll("-", " "))}</span>`).join("")}</div>
         <div>${Object.entries(gates).map(([name, pass]) => `<span class="gate ${pass ? "pass" : "fail"}">${pass ? "✓" : "○"} ${esc(name)}</span>`).join("")}</div>
+        ${bannerMessage ? `<p role="status" class="status-banner">${esc(bannerMessage)}</p>` : ""}
         <div class="preview"><strong>${esc(subject.canonicalDisplay)}</strong><p>${esc(subject.editorial.shortAnswer)}</p><small>${esc(subject.subtitle)}</small></div>
-        <h3>Release sign-offs</h3>
-        <div class="signoffs">${Object.keys(signoffs).map(role => `<label><input type="checkbox" data-role="${esc(role)}" ${signoffs[role] ? "checked" : ""} /> ${esc(role)} sign-off</label>`).join("")}</div>
-        <label><strong>Query demand (published ids or coarse unresolved counts only)</strong><input id="demand" type="number" min="0" value="${esc(st.queryDemand || 0)}" /></label>
-        <h3>Claim ledger</h3>
-        ${subject.assertions.map((claim, index) => renderClaim(subject, claim, index, claimReviews[index] || {})).join("")}
-        <label for="note"><strong>Subject review note</strong></label><textarea id="note">${esc(st.note)}</textarea>
-        <div class="actions"><button id="save">Save review</button><button class="secondary" id="advance" ${Object.values(gates).every(Boolean) ? "" : "disabled"}>Advance when gates pass</button><button class="secondary" id="reset">Reset</button></div>
-        <p class="hint">Advancement is deliberately gated. Pack depth and row count never confer evidence authority.</p>`;
-      el.querySelector("#save").onclick = () => savePersonal(subject, stage, signoffs, claimReviews);
+        <form id="personal-form" aria-labelledby="personal-heading" novalidate>
+          <fieldset>
+            <legend>Release sign-offs</legend>
+            <div class="signoffs">${Object.keys(signoffs).map(role => {
+              const cid = `p-role-${role}`;
+              return `<div class="check-row"><input id="${esc(cid)}" name="${esc(cid)}" type="checkbox" data-role="${esc(role)}" ${signoffs[role] ? "checked" : ""} /><label for="${esc(cid)}">${esc(role)} sign-off</label></div>`;
+            }).join("")}</div>
+          </fieldset>
+          <div class="field">
+            <label for="demand">Query demand (published ids or coarse unresolved counts only)</label>
+            <input id="demand" name="demand" type="number" min="0" value="${esc(st.queryDemand || 0)}" />
+          </div>
+          <h3>Claim ledger</h3>
+          ${subject.assertions.map((claim, index) => renderClaim(subject, claim, index, claimReviews[index] || {})).join("")}
+          <div class="field">
+            <label for="note">Subject review note</label>
+            <textarea id="note" name="note">${esc(st.note || "")}</textarea>
+          </div>
+          <div class="actions">
+            <button type="submit" id="save">Save review</button>
+            <button type="button" class="secondary" id="advance" ${Object.values(gates).every(Boolean) ? "" : "disabled"}>Advance when gates pass</button>
+            <button type="button" class="secondary" id="reset">Reset</button>
+          </div>
+          <p class="hint">Advancement is deliberately gated. Pack depth and row count never confer evidence authority.</p>
+        </form>`;
+      el.querySelector("#personal-form").addEventListener("submit", event => {
+        event.preventDefault();
+        savePersonal(subject, stage, signoffs);
+      });
       el.querySelector("#advance").onclick = () => {
         const next = personalWorkflow[Math.min(stageIndex + 1, personalWorkflow.length - 1)];
-        savePersonal(subject, next, signoffs, claimReviews);
+        savePersonal(subject, next, signoffs);
       };
       el.querySelector("#reset").onclick = () => resetKey(key);
     }
@@ -359,10 +861,36 @@
           <div>Sources: ${evidence.map(e => esc(e.citation)).join("; ") || "None"}</div>
           <div>Competing readings: ${esc(claim.competingAssertionIds.join(", ") || "none recorded")}</div></div>
         <div class="claim-grid">
-          <label>Named reviewer<input data-field="reviewer" value="${esc(review.reviewer || (claim.reviewer === "pilot-editorial" ? "" : claim.reviewer))}" /></label>
-          <label>Rights state<select data-field="rights"><option value="pending">pending</option><option value="cleared" ${(review.rights || claim.rightsState) === "cleared" ? "selected" : ""}>cleared</option><option value="link-only" ${(review.rights || claim.rightsState) === "link-only" ? "selected" : ""}>link only</option><option value="blocked" ${(review.rights || claim.rightsState) === "blocked" ? "selected" : ""}>blocked</option></select></label>
-          <label>Review decision<select data-field="decision"><option value="pending">pending</option><option value="accept" ${review.decision === "accept" ? "selected" : ""}>accept</option><option value="revise" ${review.decision === "revise" ? "selected" : ""}>revise</option><option value="reject" ${review.decision === "reject" ? "selected" : ""}>reject</option></select></label>
-          <label>Audio state<select data-field="audio"><option value="not-reviewed">not reviewed</option><option value="verified" ${review.audio === "verified" ? "selected" : ""}>verified</option><option value="intentionally-unavailable" ${review.audio === "intentionally-unavailable" ? "selected" : ""}>intentionally unavailable</option></select></label>
+          <div class="field">
+            <label for="c-rev-${index}">Named reviewer</label>
+            <input id="c-rev-${index}" name="c-rev-${index}" type="text" data-field="reviewer" value="${esc(review.reviewer || (claim.reviewer === "pilot-editorial" ? "" : claim.reviewer))}" />
+          </div>
+          <div class="field">
+            <label for="c-rights-${index}">Rights state</label>
+            <select id="c-rights-${index}" name="c-rights-${index}" data-field="rights">
+              <option value="pending">pending</option>
+              <option value="cleared" ${(review.rights || claim.rightsState) === "cleared" ? "selected" : ""}>cleared</option>
+              <option value="link-only" ${(review.rights || claim.rightsState) === "link-only" ? "selected" : ""}>link only</option>
+              <option value="blocked" ${(review.rights || claim.rightsState) === "blocked" ? "selected" : ""}>blocked</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-dec-${index}">Review decision</label>
+            <select id="c-dec-${index}" name="c-dec-${index}" data-field="decision">
+              <option value="pending">pending</option>
+              <option value="accept" ${review.decision === "accept" ? "selected" : ""}>accept</option>
+              <option value="revise" ${review.decision === "revise" ? "selected" : ""}>revise</option>
+              <option value="reject" ${review.decision === "reject" ? "selected" : ""}>reject</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-aud-${index}">Audio state</label>
+            <select id="c-aud-${index}" name="c-aud-${index}" data-field="audio">
+              <option value="not-reviewed">not reviewed</option>
+              <option value="verified" ${review.audio === "verified" ? "selected" : ""}>verified</option>
+              <option value="intentionally-unavailable" ${review.audio === "intentionally-unavailable" ? "selected" : ""}>intentionally unavailable</option>
+            </select>
+          </div>
         </div>
       </section>`;
     }
@@ -386,7 +914,8 @@
         queryDemand: Number(el.querySelector("#demand").value || 0), note: el.querySelector("#note").value,
         reviewedAt: new Date().toISOString()
       });
-      renderList(); renderDetail();
+      renderList();
+      renderPersonal(subject.id, "Saved Personal Atlas subject review.");
     }
 
     function personalGates(subject, signoffs, reviews) {
@@ -410,21 +939,40 @@
       };
     }
 
-    function resetKey(key) { const all = loadState(); delete all[key]; saveState(all); renderList(); renderDetail(); }
+    function resetKey(key) {
+      const all = loadState();
+      delete all[key];
+      saveState(all);
+      renderList();
+      renderDetail();
+    }
+
     function exportReviewLog() {
-      const blob = new Blob([JSON.stringify({ exportedAt:new Date().toISOString(), packVersion:pack.version, reviews:loadState() }, null, 2)], { type:"application/json" });
-      const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "anturas-review-log.json"; link.click(); URL.revokeObjectURL(link.href);
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        schemaVersion: 2,
+        packVersion: pack?.version || "unknown",
+        reviews: loadState()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "anturas-review-log.json";
+      link.click();
+      URL.revokeObjectURL(link.href);
     }
 
     Promise.all([
       fetch("/tools/content-review/manifest.json").then(r => { if (!r.ok) throw new Error("manifest"); return r.json(); }),
       fetch("/ios/AnTuras/Resources/personal-atlas-subjects.json").then(r => { if (!r.ok) throw new Error("personal pack"); return r.json(); })
     ]).then(([manifestData, packData]) => {
-      manifest = manifestData; pack = packData;
-      selectedKey = `subject:${pack.subjects[0]?.id}`;
-      renderList(); renderDetail();
+      manifest = manifestData;
+      pack = packData;
+      selectedKey = `story:${manifest.stories[0]?.id}`;
+      renderList();
+      renderDetail();
     }).catch(err => {
-      document.getElementById("detail").innerHTML = `<p class="empty">Could not load ${esc(err.message)}. Serve the repository root over HTTP.</p>`;
+      document.getElementById("detail").innerHTML = `<p class="empty">Could not load ${esc(err.message)}. Serve the repository root over HTTP (<code>python3 -m http.server 8765</code>).</p>`;
     });
   </script>
 </body>

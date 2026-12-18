@@ -7,8 +7,9 @@ Started 12 July 2026.*
 
 | Piece | Path | Purpose |
 | --- | --- | --- |
-| Review UI | `tools/content-review/index.html` | Story workflow plus personal-subject previews, assertion review, rights/audio/accessibility gates, query demand, and export |
-| Manifest | `tools/content-review/manifest.json` | County stories currently in review (Mayo ×2, Offaly, Dublin, Meath) |
+| Review UI | `tools/content-review/index.html` | County story pack inspector (chapters, pages, L2/L3 `evidenceRecord` ladder, competing readings, and D24 gate dispositions) plus personal-subject previews, assertion review, rights/audio/accessibility gates, query demand, and export |
+| Manifest | `tools/content-review/manifest.json` | County stories currently in review (Mayo ×2, Offaly, Dublin, Meath) with draft and bundled pack paths |
+| Disposition sync | `tools/apply_review_dispositions.py` | Projects verified D24 public provenance from exported review logs onto county pack `reviewGates` while stripping internal notes |
 | This doc | `docs/CONTENT-REVIEW-CMS.md` | Scope, workflow, next engineering |
 
 Open locally by serving the repository root (the personal review surface reads the
