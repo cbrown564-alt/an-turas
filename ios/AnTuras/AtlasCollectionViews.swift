@@ -9,36 +9,20 @@ struct FirstEncounterTakeawayView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                AtlasScreenHeader(
-                    "THE ISLAND OPENS",
-                    "You began with a name.",
-                    detail: "Gráinne’s name crossed the sea and entered the record. Yours has entered Irish."
-                )
-
-                AtlasCard(accent: Theme.moss) {
-                    VStack(alignment: .leading, spacing: 13) {
-                        Image(systemName: "quote.opening")
-                            .font(.system(size: 25, weight: .light))
-                            .foregroundStyle(Theme.moss)
-                        Text("Is mise \(atlas.learnerName).")
-                            .font(.system(size: 36, weight: .semibold, design: .serif))
-                            .foregroundStyle(Theme.moss)
-                        Text("I am \(atlas.learnerName).")
-                            .font(.system(size: 16, design: .serif))
-                            .foregroundStyle(Theme.inkSoft)
-                    }
-                    .padding(.vertical, 8)
+                Text("You began with a name.")
+                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Is mise \(atlas.learnerName).")
+                        .font(.system(.title, design: .serif, weight: .semibold))
+                        .foregroundStyle(Theme.moss)
+                    Text("I am \(atlas.learnerName).").foregroundStyle(Theme.inkSoft)
                 }
-
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "doc.text")
-                        .foregroundStyle(Theme.atlasGreen)
-                        .frame(width: 24)
-                    Text("From a castle at the edge of Clew Bay, Gráinne turned loss into a journey to the centre of English power — and made the state answer her.")
-                        .font(.system(size: 16, design: .serif))
-                        .foregroundStyle(Theme.ink)
-                        .lineSpacing(4)
-                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+                EditorialRule()
+                Text("Gráinne’s name survives in the questions sent to her in 1593. You can find her story on the coast of Mayo.")
+                    .lineSpacing(4)
 
                 PrimaryButton(title: "Explore the island", fullWidth: true) {
                     Haptics.tap()
@@ -196,19 +180,22 @@ struct AtlasCollectionView: View {
             ForEach(atlas.evidenceStories()) { story in
                 Button { onOpenLaunchEvidence(story.id) } label: {
                     HStack(spacing: 14) {
-                        LaunchObjectMark(kind: story.objectKind, compact: true)
-                            .frame(width: 52, height: 52)
+                        if !typeSize.isAccessibilitySize {
+                            LaunchObjectMark(kind: story.objectKind, compact: true)
+                                .frame(width: 52, height: 52).accessibilityHidden(true)
+                        }
                         VStack(alignment: .leading, spacing: 4) {
                             Text(story.sourceTitle)
                                 .font(.system(.headline, design: .serif))
                                 .foregroundStyle(Theme.ink)
                             Text("\(story.countyEn) · \(story.sourceDetail)")
-                                .font(.caption)
+                                .font(.subheadline)
                                 .foregroundStyle(Theme.inkSoft)
                         }
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(Theme.inkFaint)
+                        Spacer(minLength: 0)
+                        if !typeSize.isAccessibilitySize { Image(systemName: "chevron.right").foregroundStyle(Theme.moss) }
                     }
+                    .multilineTextAlignment(.leading)
                     .frame(minHeight: 64)
                     .contentShape(Rectangle())
                 }
@@ -222,13 +209,13 @@ struct AtlasCollectionView: View {
     private func sourceLink(_ title: String, detail: String, sign: StorySign, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                StoryGlyph(sign: sign, size: 52)
+                if !typeSize.isAccessibilitySize { StoryGlyph(sign: sign, size: 52).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.system(.headline, design: .serif)).foregroundStyle(Theme.ink)
                     Text(detail).font(.subheadline).foregroundStyle(Theme.inkSoft)
                 }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(Theme.moss)
+                Spacer(minLength: 0)
+                if !typeSize.isAccessibilitySize { Image(systemName: "chevron.right").foregroundStyle(Theme.moss) }
             }
             .multilineTextAlignment(.leading)
             .frame(minHeight: 64)
@@ -288,7 +275,7 @@ struct AtlasCollectionView: View {
                     .foregroundStyle(Theme.inkSoft)
             }
             if wordCount > 0 {
-                Text("\(wordCount) WORDS · \(countyWords.count) \(countyWords.count == 1 ? "COUNTY" : "COUNTIES")")
+                Text("\(wordCount) \(wordCount == 1 ? "word" : "words") · \(countyWords.count) \(countyWords.count == 1 ? "county" : "counties")")
                     .font(.subheadline).foregroundStyle(Theme.inkSoft)
                 tegProgress(countyCount: atlas.completedLaunchCountyCount)
             }
@@ -750,32 +737,36 @@ struct AtlasReturnView: View {
     }
 
     private var phraseReturn: some View {
-        AtlasCard(accent: Theme.moss) {
-            VStack(alignment: .leading, spacing: 13) {
-                HStack {
-                    Eyebrow(text: "A NEW INTRODUCTION", color: Theme.moss)
-                    Spacer()
-                    Text("FROM MAYO").font(.system(size: 9, weight: .bold)).kerning(1).foregroundStyle(Theme.inkFaint)
-                }
-                Text("You meet someone on the next road. Say who you are.")
-                    .font(.system(size: 19, weight: .semibold, design: .serif)).foregroundStyle(Theme.ink)
-                TextField("Is mise…", text: $answer)
-                    .textInputAutocapitalization(.sentences)
-                    .font(.system(size: 18, design: .serif))
-                    .padding(13)
-                    .background(Theme.bg)
-                    .clipShape(RoundedRectangle(cornerRadius: 7))
-                if atlas.progress.returnAnswered {
-                    Text("Tá tú ar ais · the phrase now belongs to another meeting.")
-                        .font(.system(size: 13.5, weight: .semibold, design: .serif)).foregroundStyle(Theme.moss)
-                } else {
-                    PrimaryButton(title: "Say it") {
-                        let normalized = answer.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-                        if normalized.hasPrefix("is mise") {
-                            atlas.progress.returnAnswered = true
-                            Haptics.chisel()
-                        } else { Haptics.error() }
+        VStack(alignment: .leading, spacing: 14) {
+            Text("How would you introduce yourself?")
+                .font(.system(.title2, design: .serif, weight: .semibold))
+                .foregroundStyle(Theme.ink)
+                .accessibilityAddTraits(.isHeader)
+            TextField("Is mise…", text: $answer, axis: .vertical)
+                .accessibilityLabel("Your introduction in Irish")
+                .onChange(of: answer) { _, _ in showIntroductionHint = false }
+                .textInputAutocapitalization(.sentences)
+                .font(.body)
+                .padding(13)
+                .background(Theme.raised, in: RoundedRectangle(cornerRadius: 7))
+            if atlas.progress.returnAnswered {
+                Text("Tá tú ar ais · You’re back.").foregroundStyle(Theme.moss)
+            } else {
+                PrimaryButton(title: "Say it", fullWidth: true) {
+                    let normalized = answer.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+                    if normalized.hasPrefix("is mise") {
+                        atlas.progress.returnAnswered = true
+                        Haptics.chisel()
+                    } else {
+                        showIntroductionHint = true
+                        hintFocused = true
+                        Haptics.error()
                     }
+                }
+                if showIntroductionHint {
+                    Text("Start with “Is mise” and add your name.")
+                        .foregroundStyle(Theme.inkSoft)
+                        .accessibilityFocused($hintFocused)
                 }
             }
         }
@@ -894,18 +885,24 @@ private struct RockfleetRecall: View {
                     SpokenWordRow(irish: irish, meaning: meaning)
                         .accessibilityFocused($promptFocused)
                 } else {
-                    Text(isWord ? "What’s the Irish for “\(meaning)”?" : "How would you say this in Irish?")
-                        .font(.system(.title2, design: .serif, weight: .semibold))
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityFocused($promptFocused)
-                    if !isWord { Text(meaning).font(.body) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(isWord ? "What’s the Irish for “\(meaning)”?" : "How would you say this in Irish?")
+                            .font(.system(.title2, design: .serif, weight: .semibold))
+                        if !isWord { Text(meaning).font(.body) }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($promptFocused)
                 }
                 PrimaryButton(title: buttonTitle, fullWidth: true) {
-                    if revealed {
-                        index = count == 1 ? 0 : index + 1
+                    // A press animation can otherwise blend two different action titles.
+                    var change = Transaction(animation: nil)
+                    change.disablesAnimations = true
+                    withTransaction(change) {
+                        if revealed { index = count == 1 ? 0 : index + 1 }
+                        revealed.toggle()
+                        promptFocused = true
                     }
-                    revealed.toggle()
-                    promptFocused = true
                 }
             } else {
                 Text("Back at Rockfleet")
@@ -914,11 +911,13 @@ private struct RockfleetRecall: View {
                     .accessibilityFocused($promptFocused)
                 Text("Your words are in An Cnuasach whenever you want to hear them again.")
                     .foregroundStyle(Theme.inkSoft)
-                Button("Try again") {
+                Button {
                     index = 0
                     promptFocused = true
+                } label: {
+                    Text("Try again").font(.headline).frame(minHeight: 44).contentShape(Rectangle())
                 }
-                .font(.headline).foregroundStyle(Theme.moss).frame(minHeight: 44)
+                .foregroundStyle(Theme.moss)
             }
         }
         .foregroundStyle(Theme.ink)

@@ -75,15 +75,37 @@ struct IslandAtlasView: View {
                 }
                 .font(.headline).foregroundStyle(Theme.moss)
 
+                let stacked = dynamicTypeSize > .xLarge
                 IslandMapSurface(stories: stories, completed: atlas.completedCountyNames,
                                  current: atlas.currentCountyName, onSelect: select)
-                    .aspectRatio(0.75, contentMode: .fit)
+                    .aspectRatio(stacked ? 1.05 : 0.75, contentMode: .fit)
+                    // Keep the featured stories ahead of the 32 county paths.
+                    .accessibilitySortPriority(stacked ? -1 : 0)
                     .padding(.horizontal, -16)
 
-                if dynamicTypeSize.isAccessibilitySize {
+                if stacked {
                     ForEach(stories) { story in
-                        Button("\(story.name) · \(story.id), \(story.date)") { select(story.id) }
-                            .frame(minHeight: 44).foregroundStyle(Theme.moss)
+                        EditorialRule()
+                        let done = atlas.completedCountyNames.contains(story.id)
+                        let current = atlas.currentCountyName == story.id
+                        Button { select(story.id) } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(story.name).font(.system(.title2, design: .serif, weight: .semibold))
+                                Text("\(story.id) · \(story.date)").font(.body).foregroundStyle(Theme.inkSoft)
+                                if done || current {
+                                    Text(done ? "Completed" : "Current county")
+                                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.moss)
+                                }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .multilineTextAlignment(.leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(CarvePress())
+                        .accessibilityLabel("\(story.name), \(story.id), \(story.date)")
+                        .accessibilityValue(done ? "Completed" : current ? "Current county" : "")
+                        .accessibilityIdentifier("story-\(story.id)")
                     }
                 }
             }
@@ -146,7 +168,7 @@ private struct IslandMapSurface: View {
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
-            let rect = Ireland.fit(in: CGRect(origin: .zero, size: size).insetBy(dx: 10, dy: size.height * 0.15))
+            let rect = Ireland.fit(in: CGRect(origin: .zero, size: size).insetBy(dx: 10, dy: largeLabels ? 12 : size.height * 0.15))
             let transform = CGAffineTransform(translationX: rect.minX, y: rect.minY)
                 .scaledBy(x: rect.height, y: rect.height)
             let paths = Self.outlines.map { ($0.0, $0.1.applying(transform)) }
@@ -195,7 +217,7 @@ private struct IslandMapSurface: View {
                         let p = sitePoint(story, in: rect)
                         return hypot(p.x - location.x, p.y - location.y)
                     }
-                    if let nearest = stories.min(by: { distance($0) < distance($1) }), distance(nearest) <= 12 {
+                    if let nearest = stories.min(by: { distance($0) < distance($1) }), distance(nearest) <= 22 {
                         onSelect(nearest.id)
                     } else if let hit = paths.first(where: { $0.1.contains(location) }) {
                         onSelect(hit.0)
@@ -224,12 +246,14 @@ private struct IslandMapSurface: View {
                         region.1.fill(color.opacity(active ? 0.45 : 0))
                             .allowsHitTesting(false)
                     }
-                    Path { path in
-                        path.move(to: label)
-                        path.addLine(to: point)
+                    if !largeLabels {
+                        Path { path in
+                            path.move(to: label)
+                            path.addLine(to: point)
+                        }
+                        .stroke(Theme.ink.opacity(active ? 1 : 0.76), style: StrokeStyle(lineWidth: active ? 2 : 1.1, lineCap: .round))
+                        .allowsHitTesting(false)
                     }
-                    .stroke(Theme.ink.opacity(active ? 1 : 0.76), style: StrokeStyle(lineWidth: active ? 2 : 1.1, lineCap: .round))
-                    .allowsHitTesting(false)
                     ZStack {
                         Circle().fill(Theme.raised)
                         Circle().stroke(Theme.ink, lineWidth: 1.3)
@@ -247,39 +271,38 @@ private struct IslandMapSurface: View {
                     .position(point)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
-                    Button { onSelect(story.id) } label: {
-                        HStack(spacing: 6) {
-                            if !largeLabels {
+                    if !largeLabels {
+                        Button { onSelect(story.id) } label: {
+                            HStack(spacing: 6) {
                                 storyMark(story.id)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(story.name).font(.system(.body, design: .serif, weight: .semibold))
+                                    Text("\(story.id) · \(story.date)").font(.footnote)
+                                }
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
                             }
-                            VStack(alignment: largeLabels ? .center : .leading, spacing: 3) {
-                                Text(story.name).font(.system(.body, design: .serif, weight: .semibold))
-                                Text("\(story.id) · \(story.date)").font(.caption)
+                            .padding(.horizontal, 4)
+                            .frame(width: size.width * 0.46)
+                            .frame(minHeight: 58)
+                            .foregroundStyle(Theme.ink)
+                            .background(Theme.raised, in: RoundedRectangle(cornerRadius: 9))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 9)
+                                    .stroke(story.id == current || active ? color : Theme.line, lineWidth: story.id == current || active ? 1.5 : 0.8)
                             }
-                            .multilineTextAlignment(largeLabels ? .center : .leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .shadow(color: .black.opacity(0.08), radius: 3, y: 2)
+                            .contentShape(Rectangle())
                         }
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                        .padding(.horizontal, 4)
-                        .frame(width: size.width * 0.46)
-                        .frame(minHeight: 58)
-                        .foregroundStyle(Theme.ink)
-                        .background(Theme.raised, in: RoundedRectangle(cornerRadius: 9))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 9)
-                                .stroke(story.id == current || active ? color : Theme.line, lineWidth: story.id == current || active ? 1.5 : 0.8)
-                        }
-                        .shadow(color: .black.opacity(0.08), radius: 3, y: 2)
-                        .contentShape(Rectangle())
+                        .buttonStyle(StoryPress { down in
+                            if down { pressed = story.id } else if pressed == story.id { pressed = nil }
+                        })
+                        .accessibilityLabel("\(story.name), \(story.id), \(story.date)")
+                        .accessibilityValue(completed.contains(story.id) ? "Completed" : story.id == current ? "Current county" : "")
+                        .accessibilityIdentifier("story-\(story.id)")
+                        .accessibilitySortPriority(1)
+                        .position(label)
                     }
-                    .buttonStyle(StoryPress { down in
-                        if down { pressed = story.id } else if pressed == story.id { pressed = nil }
-                    })
-                    .accessibilityLabel("\(story.name), \(story.id), \(story.date)")
-                    .accessibilityValue(completed.contains(story.id) ? "Completed" : story.id == current ? "Current county" : "")
-                    .accessibilityIdentifier("story-\(story.id)")
-                    .accessibilitySortPriority(1)
-                    .position(label)
                 }
             }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: pressed)

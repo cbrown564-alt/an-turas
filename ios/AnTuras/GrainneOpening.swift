@@ -7,6 +7,7 @@ struct GrainneOpening: View {
     let onOpenPlace: () -> Void
     @State private var step = Step.portrait
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AccessibilityFocusState private var readingTitle: Bool
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 44
 
@@ -173,7 +174,7 @@ struct GrainneOpening: View {
             } label: {
                 HStack(spacing: 10) {
                     Text(actionTitle).fixedSize(horizontal: false, vertical: true)
-                    Image(systemName: "arrow.right")
+                    if !typeSize.isAccessibilitySize { Image(systemName: "arrow.right").accessibilityHidden(true) }
                 }
                 .font(.headline)
                 .foregroundStyle(night)
@@ -183,9 +184,13 @@ struct GrainneOpening: View {
             }
             .buttonStyle(CarvePress())
             if step == .bay {
-                Button("Read the story without exercises") { begin(.story) }
-                    .font(.subheadline.weight(.semibold))
-                    .frame(minHeight: 48)
+                Button { begin(.story) } label: {
+                    Text("Read the story without exercises")
+                        .font(.subheadline.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
+                }
             }
         }
         .padding(.horizontal, 24).padding(.top, 22).padding(.bottom, 14)

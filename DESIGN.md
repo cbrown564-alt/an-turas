@@ -356,6 +356,8 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
 
 - Keep four destinations. Explore in An tOileán, resume the saved chapter in An Scéal, revisit saved material in An Cnuasach and return to a familiar word or the calendar in Ar Ais.
 - Give the island room. Keep one search entry, a story filter and a county list beside the map. Put story labels clear of the coast and connect them to their sites. A learner can select a story directly or explore a county by its boundary or name.
+- Above the Extra Large text size, move the four story labels into full-width rows below the island. Keep the sites tappable and put the stories before the county paths in VoiceOver order. Each story should have one accessible label.
+- Keep notes and credits outside the manuscript. Let the learner enlarge the page, move around it and change the zoom with labelled controls. Show the same percentage visually and in the accessibility value. Closing the image returns to the same source.
 - Offer only periods and themes represented by the available stories. Keep the county geography visible when filtering.
 - Lead a name or place result with the short answer and any limits on family claims. Let the reader open the history and records when ready.
 - Carry the chapter illustration and its preview label into the saved memory and return visit. At accessibility sizes, put the caption below the image. Let the learner recall a word or completed sentence before revealing it. Offer replay when the exact clip exists. End the round after the last item and let the learner choose whether to repeat it.
