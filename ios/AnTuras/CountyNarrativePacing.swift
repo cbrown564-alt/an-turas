@@ -173,7 +173,14 @@ private extension CountyNarrativePage {
                 NarrativeProse(page: page, inverted: dark, detailStyle: .turn)
                 if page.presentation == .languageField {
                     ForEach(items) { item in
-                        SpokenWordRow(irish: item.title, meaning: item.detail)
+                        VStack(alignment: .leading, spacing: 2) {
+                            SpokenWordRow(irish: item.title, meaning: item.detail)
+                            if let word = pack.targetWords.first(where: {
+                                $0.ga.caseInsensitiveCompare(item.title) == .orderedSame
+                            }) {
+                                SoundLensDisclosure(word: word)
+                            }
+                        }
                     }
                 }
                 evidence(rockfleetSource, inverted: dark)
@@ -314,17 +321,15 @@ private extension CountyNarrativePage {
 
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    VStack(alignment: index.isMultiple(of: 2) ? .leading : .trailing, spacing: 5) {
-                        Text(item.title)
-                            .font(.system(.title, design: .serif, weight: .semibold))
-                            .foregroundStyle(index == 0 ? Theme.moss : Theme.ink)
-                        Text(item.detail)
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.inkSoft)
+                    VStack(alignment: .leading, spacing: 4) {
+                        SpokenWordRow(irish: item.title, meaning: item.detail)
+                        if let word = pack.targetWords.first(where: {
+                            $0.ga.caseInsensitiveCompare(item.title) == .orderedSame
+                        }) {
+                            SoundLensDisclosure(word: word)
+                        }
                     }
-                    .frame(maxWidth: .infinity, alignment: index.isMultiple(of: 2) ? .leading : .trailing)
-                    .multilineTextAlignment(index.isMultiple(of: 2) ? .leading : .trailing)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, 8)
                     if index < items.count - 1 { EditorialRule() }
                 }
             }

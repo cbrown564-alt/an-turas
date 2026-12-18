@@ -266,6 +266,7 @@ struct CountyStoryExperienceView: View {
             onCollect: {
                 atlas.recordFixtureCollection(collectionWords.map(\.ga), in: pack)
             },
+            targetWords: pack.targetWords,
             onStruggle: nil,
             onMemoryEvent: { event in
                 atlas.recordMemoryEvent(event, in: pack)

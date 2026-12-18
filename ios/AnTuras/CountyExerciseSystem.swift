@@ -44,6 +44,8 @@ struct CountyExerciseView: View {
     let collectionWords: [AtlasWord]
     let collectionHandoff: String
     let onCollect: (() -> Void)?
+    /// County target words used to surface optional sound-to-spelling notes.
+    let targetWords: [AtlasWord]
     /// D27 struggle memory event: fires when a repair window closes uncorrected
     /// or an explicit Check fails. Prefer `onMemoryEvent` for the full quartet.
     let onStruggle: (() -> Void)?
@@ -77,6 +79,7 @@ struct CountyExerciseView: View {
         collectionWords: [AtlasWord] = [],
         collectionHandoff: String = "",
         onCollect: (() -> Void)? = nil,
+        targetWords: [AtlasWord] = [],
         onStruggle: (() -> Void)? = nil,
         onMemoryEvent: ((CountyMemoryEvent) -> Void)? = nil
     ) {
@@ -91,6 +94,7 @@ struct CountyExerciseView: View {
         self.collectionWords = collectionWords
         self.collectionHandoff = collectionHandoff
         self.onCollect = onCollect
+        self.targetWords = targetWords
         self.onStruggle = onStruggle
         self.onMemoryEvent = onMemoryEvent
         let exercise = page.exercise!
@@ -110,15 +114,38 @@ struct CountyExerciseView: View {
 
     private var exercise: CountyExercise { page.exercise! }
     private var locksResponse: Bool { engine.isComplete }
-    private var isCastleRecall: Bool { page.id == "mayo.rockfleet.recall-caislean" }
-    private var isHouseholdMatch: Bool { page.id == "mayo.rockfleet.match-household" }
-    private var isRockfleetListening: Bool { page.id == "mayo.rockfleet.listen-caislean" }
 
-    private var isCoastSentence: Bool { page.id == "mayo.rockfleet.listen-build-together" }
-    private var isHouseholdBuild: Bool { page.id == "mayo.rockfleet.build-household" }
+    private var isGatedAudioBuild: Bool {
+        exercise.requiresPlaybackBeforeBuild == true && exercise.audioText != nil
+    }
+
+    private var hasComparisonScaffold: Bool {
+        !(page.displayItems ?? []).isEmpty && !isGatedAudioBuild
+    }
+
+    private var showsVisualAnchorBeforeComplete: Bool {
+        exercise.visualAnchorImage != nil && exercise.showsVisualAnchorOnlyOnComplete != true
+    }
+
+    private var showsVisualAnchorOnComplete: Bool {
+        exercise.visualAnchorImage != nil && exercise.showsVisualAnchorOnlyOnComplete == true
+    }
+
+    private var isSingleWordTyping: Bool {
+        exercise.family == .freeTyping && !exercise.operatesOnSentence
+    }
+
+    private var singleTargetWord: AtlasWord? {
+        guard !exercise.operatesOnSentence else { return nil }
+        let candidates = [exercise.answer, exercise.audioText, exercise.modelText].compactMap { $0 }
+        return targetWords.first { word in
+            candidates.contains { $0.caseInsensitiveCompare(word.ga) == .orderedSame }
+                || exercise.lexemeIDs == ["lex." + CountyStoryPackValidator.foldingFadas(word.ga)]
+        }
+    }
 
     private var requiredPlayback: CountyExercise? {
-        isCoastSentence ? exercise : listeningExercise
+        isGatedAudioBuild ? exercise : listeningExercise
     }
 
     private var listeningExercise: CountyExercise? {
@@ -143,6 +170,8 @@ struct CountyExerciseView: View {
         switch exercise.family {
         case .sentenceConstruction, .freeTyping:
             return .explicitCheck
+        case .grammarDiscovery:
+            return exercise.discovery != nil ? .explicitCheck : .selectionTouch
         case .contextualReview:
             return candidate?.exercise.family == .freeTyping ? .explicitCheck : .selectionTouch
         default:
@@ -161,7 +190,9 @@ struct CountyExerciseView: View {
         case .completion: return .containerAction
         case .contextualReview:
             return resolvedReviewCandidate?.exercise.family == .freeTyping ? .typedText : .selection
-        case .listenChoose, .fillGap, .readRespond, .grammarDiscovery:
+        case .grammarDiscovery:
+            return exercise.discovery != nil ? .arrangement : .selection
+        case .listenChoose, .fillGap, .readRespond:
             return .selection
         }
     }
@@ -255,13 +286,19 @@ struct CountyExerciseView: View {
         }
     }
 
+    private var completedDisplayTitle: String? {
+        guard locksResponse else { return nil }
+        if let title = exercise.completionTitle, !title.isEmpty {
+            return title
+        }
+        if showsVisualAnchorBeforeComplete, exercise.family == .listenChoose {
+            return exercise.audioText?.capitalized
+        }
+        return nil
+    }
+
     private var taskTitle: String {
-        if isCoastSentence && locksResponse { return "From the coast to here" }
-        if isHouseholdBuild && locksResponse { return "From castle to household" }
-        if isRockfleetListening && locksResponse { return exercise.audioText?.capitalized ?? page.title }
-        if isHouseholdMatch && locksResponse { return "The words of Rockfleet" }
-        if isCastleRecall && locksResponse { return "Back at Rockfleet" }
-        return page.title
+        completedDisplayTitle ?? page.title
     }
 
     /// Cold open is one imperative line (page title). Prompt and objective stay
@@ -270,7 +307,7 @@ struct CountyExerciseView: View {
     private var supportCopy: String {
         // The listening objective names the answer. Keep it out of the spoken prompt.
         if let requiredPlayback { return requiredPlayback.prompt }
-        if isCastleRecall { return page.body }
+        if isSingleWordTyping, !page.body.isEmpty { return page.body }
         return [exercise.prompt, exercise.objective]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
@@ -279,12 +316,12 @@ struct CountyExerciseView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if isRockfleetListening || isCoastSentence {
-                rockfleetShore
+            if showsVisualAnchorBeforeComplete, let imageName = exercise.visualAnchorImage {
+                visualAnchorBanner(imageName: imageName)
             }
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(taskTitle)
-                    .font((isRockfleetListening || isHouseholdMatch || isCastleRecall || isCoastSentence || isHouseholdBuild) && locksResponse
+                    .font(completedDisplayTitle != nil
                           ? .system(.largeTitle, design: .serif, weight: .semibold)
                           : .system(.title2, weight: .bold))
                     .foregroundStyle(Theme.ink)
@@ -312,9 +349,9 @@ struct CountyExerciseView: View {
                 }
             }
 
-            if isRockfleetListening {
+            if let listeningExercise, showsVisualAnchorBeforeComplete {
                 if locksResponse {
-                    Text(exercise.translation ?? exercise.answer)
+                    Text(listeningExercise.translation ?? listeningExercise.answer)
                         .font(.title2)
                         .foregroundStyle(Theme.inkSoft)
                 } else {
@@ -336,9 +373,9 @@ struct CountyExerciseView: View {
                 } else {
                     Text(listeningExercise.prompt).font(.body).foregroundStyle(Theme.inkSoft)
                 }
-            } else if isCoastSentence && !locksResponse {
+            } else if isGatedAudioBuild && !locksResponse {
                 Text(exercise.prompt).font(.body).foregroundStyle(Theme.inkSoft)
-            } else if isHouseholdBuild {
+            } else if hasComparisonScaffold {
                 ForEach(page.displayItems ?? []) { item in
                     sentencePair(item.title, meaning: item.detail)
                 }
@@ -346,7 +383,7 @@ struct CountyExerciseView: View {
                 if !locksResponse {
                     Text(page.body).font(.headline).foregroundStyle(Theme.ink)
                 }
-            } else if isCastleRecall && !locksResponse {
+            } else if isSingleWordTyping && !locksResponse && !page.body.isEmpty {
                 Text(page.body).font(.body).foregroundStyle(Theme.inkSoft)
             } else if showsStoryContext,
                (!page.context.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -385,15 +422,6 @@ struct CountyExerciseView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            // Stage zoning: prompt pinned top; the working area and its
-            // adjacent feedback share the flexible middle, so a surface's
-            // bank (builder tiles, choice list, meanings) lands in the lower
-            // half instead of directly under the prompt. The story page
-            // supplies a viewport min-height; AX-size content outgrows it and
-            // scrolls as one composition, and with the keyboard up the scroll
-            // view still brings the focused field into view.
-            // Matching and builder keep fixed surface heights — pin under the
-            // prompt so banks stay above the bar inset.
             if let requiredPlayback {
                 let text = requiredPlayback.audioText ?? ""
                 CountyAudioPromptControl(text: text, compact: true, disabled: false, onPlayed: {
@@ -405,12 +433,12 @@ struct CountyExerciseView: View {
                         .foregroundStyle(Theme.rust)
                 }
                 EditorialRule()
-                if isCoastSentence {
+                if isGatedAudioBuild {
                     if locksResponse {
-                        sentencePair(exercise.answer, meaning: exercise.translation)
+                        SpokenWordRow(irish: exercise.answer, meaning: exercise.translation)
                         feedbackPanel
                         ForEach(page.displayItems ?? []) { item in
-                            sentencePair(item.title, meaning: item.detail)
+                            SpokenWordRow(irish: item.title, meaning: item.detail)
                         }
                     } else if heardWord {
                         responseSurface
@@ -424,33 +452,52 @@ struct CountyExerciseView: View {
                             grade(option, reviewFeedback: exercise.family == .contextualReview ? listeningExercise.feedback : nil)
                         },
                         showsSentenceTemplate: false, demoted: !heardWord,
-                        rockfleet: isRockfleetListening
+                        rockfleet: showsVisualAnchorBeforeComplete
                     )
                         .disabled(!heardWord)
                 }
-                if !isCoastSentence { feedbackPanel }
+                if !isGatedAudioBuild {
+                    feedbackPanel
+                    if locksResponse, let word = singleTargetWord {
+                        SoundLensDisclosure(word: word)
+                    }
+                }
                 Spacer(minLength: 0)
-            } else if isHouseholdBuild && locksResponse {
-                sentencePair(exercise.answer, meaning: exercise.translation)
+            } else if hasComparisonScaffold && locksResponse {
+                SpokenWordRow(irish: exercise.answer, meaning: exercise.translation)
                 feedbackPanel
                 Spacer(minLength: 0)
-            } else if isHouseholdMatch && locksResponse {
+            } else if exercise.family == .matching && locksResponse {
                 ForEach(exercise.pairs) { pair in
                     EditorialRule()
                     SpokenWordRow(irish: pair.left, meaning: pair.right)
                 }
                 feedbackPanel
                 Spacer(minLength: 0)
-            } else if isCastleRecall {
+            } else if isSingleWordTyping {
                 if locksResponse {
-                    rockfleetShore
-                    SpokenWordRow(irish: exercise.answer, meaning: "castle")
+                    if showsVisualAnchorOnComplete, let imageName = exercise.visualAnchorImage {
+                        visualAnchorBanner(imageName: imageName)
+                    }
+                    SpokenWordRow(
+                        irish: exercise.answer,
+                        meaning: exercise.translation ?? singleTargetWord?.en
+                    )
+                    if let word = singleTargetWord {
+                        SoundLensDisclosure(word: word)
+                    }
                 } else {
                     responseSurface
                 }
                 feedbackPanel
-                if !locksResponse && (presentationPhase == .hint || presentationPhase == .recovery) {
-                    CountyAudioPromptControl(text: exercise.answer, compact: true, disabled: false)
+                if !locksResponse,
+                   (presentationPhase == .hint || presentationPhase == .recovery),
+                   SpeechService.shared.canSpeak(exercise.modelText ?? exercise.answer) {
+                    CountyAudioPromptControl(
+                        text: exercise.modelText ?? exercise.answer,
+                        compact: true,
+                        disabled: false
+                    )
                 }
                 Spacer(minLength: 0)
             } else if exercise.family == .matching || exercise.family == .sentenceConstruction {
@@ -458,13 +505,34 @@ struct CountyExerciseView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, ExerciseSurface.zoneGap)
 
+                if locksResponse,
+                   exercise.family == .sentenceConstruction,
+                   exercise.authoredUse != "ordering",
+                   SpeechService.shared.canSpeak(exercise.answer) {
+                    SpokenWordRow(irish: exercise.answer, meaning: exercise.translation)
+                }
                 feedbackPanel
             } else {
                 Spacer(minLength: ExerciseSurface.zoneGap)
 
                 responseSurface
 
+                if locksResponse,
+                   exercise.family == .freeTyping,
+                   SpeechService.shared.canSpeak(exercise.answer) {
+                    SpokenWordRow(irish: exercise.answer, meaning: exercise.translation)
+                }
                 feedbackPanel
+                if !locksResponse,
+                   exercise.family == .freeTyping,
+                   presentationPhase == .recovery,
+                   SpeechService.shared.canSpeak(exercise.modelText ?? exercise.answer) {
+                    CountyAudioPromptControl(
+                        text: exercise.modelText ?? exercise.answer,
+                        compact: true,
+                        disabled: false
+                    )
+                }
 
                 Spacer(minLength: ExerciseSurface.zoneGap)
             }
@@ -510,24 +578,29 @@ struct CountyExerciseView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var rockfleetShore: some View {
+    private func visualAnchorBanner(imageName: String) -> some View {
         ZStack(alignment: .bottomLeading) {
             GeometryReader { geometry in
-                StoryArtImage(name: "mayo-rockfleet-sea-surge")
+                StoryArtImage(name: imageName)
                     .scaledToFill()
                     .frame(width: geometry.size.width, height: geometry.size.height)
                     .clipped()
             }
             LinearGradient(colors: [.clear, .black.opacity(0.86)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 3) {
-                Text(isCoastSentence ? "Rockfleet · Clew Bay" : page.context).font(.headline)
+                Text(exercise.visualAnchorContext ?? page.context).font(.headline)
                 Text("Generated illustration").font(.footnote)
             }
             .foregroundStyle(.white)
             .padding(.horizontal, EditorialLayout.pageInset)
             .padding(.vertical, 14)
         }
-        .frame(minHeight: isCoastSentence ? (locksResponse ? 166 : (heardWord ? 142 : 256)) : (locksResponse ? 240 : 164), alignment: .bottom)
+        .frame(
+            minHeight: isGatedAudioBuild
+                ? (locksResponse ? 166 : (heardWord ? 142 : 256))
+                : (locksResponse ? 240 : 164),
+            alignment: .bottom
+        )
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, -EditorialLayout.pageInset)
     }
@@ -535,7 +608,7 @@ struct CountyExerciseView: View {
     /// English target line for construction / typing when the title is the
     /// short imperative and the prompt would otherwise restate the sentence.
     private var showsEnglishTarget: Bool {
-        if isCoastSentence || (isHouseholdBuild && locksResponse) { return false }
+        if isGatedAudioBuild || (hasComparisonScaffold && locksResponse) { return false }
         switch exercise.family {
         case .sentenceConstruction, .freeTyping:
             return exercise.translation != nil
@@ -553,7 +626,7 @@ struct CountyExerciseView: View {
             CountyBuilderSurface(
                 exercise: exercise,
                 locked: locksResponse,
-                audioHandledByShell: isCoastSentence,
+                audioHandledByShell: isGatedAudioBuild,
                 onCheck: { gradeText($0, for: exercise) },
                 onCheckReadyChange: updateCheck
             )
@@ -590,7 +663,13 @@ struct CountyExerciseView: View {
                 CountyConversationSurface(exercise: exercise, locked: locksResponse, onPick: grade)
             }
         case .grammarDiscovery:
-            CountyGrammarDiscoverySurface(exercise: exercise, locked: locksResponse, onPick: grade)
+            CountyGrammarDiscoverySurface(
+                exercise: exercise,
+                locked: locksResponse,
+                onPick: grade,
+                onCheck: { gradeText($0, for: exercise, expectedAnswer: exercise.discovery?.produceAnswer) },
+                onCheckReadyChange: updateCheck
+            )
         case .fillGap:
             CountyChoiceSurface(
                 exercise: exercise,
@@ -656,7 +735,7 @@ struct CountyExerciseView: View {
         switch presentationPhase {
         case .unanswered:
             EmptyView()
-        case .complete where isRockfleetListening || isHouseholdBuild || isCoastSentence:
+        case .complete where (showsVisualAnchorBeforeComplete && exercise.family == .listenChoose) || hasComparisonScaffold || isGatedAudioBuild:
             Label(exercise.feedback, systemImage: "checkmark.circle.fill")
                 .font(.body)
                 .foregroundStyle(Theme.moss)
@@ -756,33 +835,18 @@ struct CountyExerciseView: View {
         }
     }
 
-    private func gradeText(_ value: String, for target: CountyExercise) {
-        let sentence = page.id == "mayo.rockfleet.type-castle" || page.id == "mayo.rockfleet.delayed-retrieval"
-        let typed = normalized(value)
-        let answer = normalized(target.answer)
-        if typed == answer || (sentence && typed + "." == answer) {
-            acceptAnswer(target.feedback)
-        } else if sentence {
-            let line = typed.hasSuffix(".") ? typed : typed + "."
-            if line.compare(answer, options: .diacriticInsensitive, locale: Locale(identifier: "ga_IE")) == .orderedSame {
-                markWrong(target.lexemeIDs.contains("lex.teaghlach")
-                    ? "The words are in order. Add the fada to Tá."
-                    : "The words are in order. Check the á in Tá and the last á in caisleán.")
-            } else if line == "tá an caisleán anseo." {
-                markWrong("That puts the castle here. Change caisleán to the word for household.")
-            } else if line == "tá an teaghlach anseo." {
-                markWrong("That puts the household here. Change teaghlach to the word for castle.")
-            } else {
-                markWrong(target.recovery)
-            }
-        } else if isCastleRecall {
-            let locale = Locale(identifier: "ga_IE")
-            let matchesWithoutFada = normalized(value).compare(target.answer, options: .diacriticInsensitive, locale: locale) == .orderedSame
-            markWrong(matchesWithoutFada
-                ? "The letters are right. Put the fada on the last a to make á."
-                : "Think of the stone tower. Try again or use the hint to hear the word.")
+    private func gradeText(_ value: String, for target: CountyExercise, expectedAnswer: String? = nil) {
+        let resolved = target.resolvedContract()
+        let result = IrishTextGrader.grade(
+            input: value,
+            target: expectedAnswer ?? target.answer,
+            misconceptions: target.learningContract?.misconceptions ?? [],
+            fallbackRecovery: resolved.recovery.guidance
+        )
+        if result.isCorrect {
+            acceptAnswer(resolved.successFeedback)
         } else {
-            markWrong(target.recovery)
+            markWrong(result.diagnostic ?? resolved.recovery.guidance)
         }
     }
 
@@ -866,9 +930,16 @@ struct CountyExerciseView: View {
             // (Record, Stop, I compared both, or the mic-denied escape).
             break
         case .sentenceConstruction, .freeTyping:
-            let title = exercise.family == .sentenceConstruction ? "Check the order" : (isCastleRecall ? "Check the word" : "Check the sentence")
+            let title = exercise.family == .sentenceConstruction
+                ? "Check the order"
+                : (isSingleWordTyping ? "Check the word" : "Check the sentence")
             onBarUpdate(
                 CountyExerciseBarState(title: title, isEnabled: checkReady, isCheck: true),
+                checkReady ? checkAction : nil
+            )
+        case .grammarDiscovery where exercise.discovery != nil:
+            onBarUpdate(
+                CountyExerciseBarState(title: "Check the pattern", isEnabled: checkReady, isCheck: true),
                 checkReady ? checkAction : nil
             )
         case .contextualReview:
@@ -940,6 +1011,78 @@ struct SpokenWordRow: View {
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+    }
+}
+
+/// Optional disclosure for non-obvious Irish orthography (lenition, eclipsis,
+/// broad/slender consonants, fada vowel length) paired with 0.7x slow replay.
+struct SoundLensDisclosure: View {
+    let word: AtlasWord
+    @State private var expanded = false
+    @ObservedObject private var speech = SpeechService.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if let note = word.soundNote, !note.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Button {
+                    Haptics.tap()
+                    withAnimation(reduceMotion ? nil : Motion.settle) {
+                        expanded.toggle()
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                            .font(.caption.weight(.semibold))
+                        Text("How the spelling works")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .foregroundStyle(Theme.moss)
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("sound-lens-\(word.ga)")
+                .accessibilityLabel("How the spelling works for \(word.ga)")
+                .accessibilityValue(expanded ? "Expanded" : "Collapsed")
+
+                if expanded {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text(word.sound)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Theme.ink)
+                            if speech.canSpeak(word.ga) {
+                                Button {
+                                    Haptics.tap()
+                                    speech.speak(word.ga, rate: 0.7)
+                                } label: {
+                                    HStack(spacing: 5) {
+                                        TurasGlyph(mark: .slow, size: 18, playing: speech.isSpeaking(word.ga))
+                                        Text("Slow")
+                                            .font(.caption.weight(.semibold))
+                                    }
+                                    .foregroundStyle(Theme.moss)
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(CarvePress())
+                                .accessibilityLabel("Play \(word.ga) slowly")
+                            }
+                        }
+                        Text(note)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.inkSoft)
+                            .lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.sunk)
+                    .clipShape(RoundedRectangle(cornerRadius: ExerciseSurface.tileRadius))
+                }
+            }
+        }
     }
 }
 
@@ -1724,8 +1867,239 @@ private struct CountyGrammarDiscoverySurface: View {
     let exercise: CountyExercise
     let locked: Bool
     let onPick: (CountyExerciseOption) -> Void
+    let onCheck: (String) -> Void
+    let onCheckReadyChange: (Bool, @escaping () -> Void) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var speech = SpeechService.shared
+    @State private var revealedCount = 1
+    @State private var placed: Set<Int> = []
+    @State private var chosen: [Int] = []
 
     var body: some View {
+        if let discovery = exercise.discovery {
+            progressiveDiscoveryView(discovery)
+        } else {
+            legacyChoiceDiscoveryView
+        }
+    }
+
+    @ViewBuilder
+    private func progressiveDiscoveryView(_ discovery: CountyGrammarDiscoveryPayload) -> some View {
+        let visibleCount = locked ? discovery.workedCases.count : min(max(revealedCount, 1), discovery.workedCases.count)
+        let allCasesRevealed = visibleCount >= discovery.workedCases.count
+
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Array(discovery.workedCases.prefix(visibleCount))) { item in
+                    workedCaseRow(item)
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.sunk)
+            .clipShape(RoundedRectangle(cornerRadius: ExerciseSurface.tileRadius))
+
+            if !allCasesRevealed {
+                Button {
+                    Haptics.tap()
+                    withAnimation(reduceMotion ? nil : Motion.settle) {
+                        revealedCount = min(discovery.workedCases.count, revealedCount + 1)
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus.circle")
+                            .font(.subheadline.weight(.semibold))
+                        Text("Compare the next example")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .foregroundStyle(Theme.moss)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(Theme.raised)
+                    .clipShape(Capsule())
+                    .overlay {
+                        Capsule().stroke(Theme.line, lineWidth: ExerciseSurface.borderHairline)
+                    }
+                }
+                .buttonStyle(CarvePress())
+                .accessibilityIdentifier("discovery-reveal-next")
+            } else if locked {
+                SpokenWordRow(irish: discovery.produceAnswer, meaning: discovery.produceTranslation)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Pattern")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.moss)
+                        .textCase(.uppercase)
+                        .kerning(0.6)
+                    Text(discovery.ruleSummary)
+                        .font(.body)
+                        .foregroundStyle(Theme.ink)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let scopeGuard = discovery.scopeGuard, !scopeGuard.isEmpty {
+                        Text(scopeGuard)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.inkSoft)
+                            .lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Theme.raised)
+                .clipShape(RoundedRectangle(cornerRadius: ExerciseSurface.tileRadius))
+                .overlay {
+                    RoundedRectangle(cornerRadius: ExerciseSurface.tileRadius)
+                        .stroke(Theme.moss, lineWidth: ExerciseSurface.borderHairline)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("discovery-rule-card")
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(discovery.producePrompt)
+                        .font(.headline)
+                        .foregroundStyle(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let translation = discovery.produceTranslation, !translation.isEmpty {
+                        Text(translation)
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                discoveryAnswerTray(tokens: discovery.produceTokens)
+
+                discoveryTokenBank(tokens: discovery.produceTokens)
+            }
+        }
+        .onAppear { publishDiscoveryCheck(tokens: discovery.produceTokens) }
+        .onChange(of: locked) { _, _ in publishDiscoveryCheck(tokens: discovery.produceTokens) }
+        .onChange(of: revealedCount) { _, _ in publishDiscoveryCheck(tokens: discovery.produceTokens) }
+    }
+
+    private func workedCaseRow(_ item: CountyDiscoveryCase) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                highlightedIrish(item.irish, highlight: item.highlight)
+                    .font(.system(.title3, design: .serif, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if speech.canSpeak(item.irish) {
+                    Button {
+                        Haptics.tap()
+                        speech.speak(item.irish)
+                    } label: {
+                        TurasGlyph(mark: .listen, size: 20, playing: speech.isSpeaking(item.irish))
+                            .foregroundStyle(Theme.moss)
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(CarvePress())
+                    .accessibilityLabel("Hear \(item.irish)")
+                }
+            }
+            Text(item.gloss)
+                .font(.subheadline)
+                .foregroundStyle(Theme.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func highlightedIrish(_ irish: String, highlight: String?) -> Text {
+        guard let highlight, !highlight.isEmpty,
+              let range = irish.range(of: highlight, options: [.caseInsensitive]) else {
+            return Text(irish).foregroundStyle(Theme.ink)
+        }
+        let prefix = String(irish[..<range.lowerBound])
+        let matched = String(irish[range])
+        let suffix = String(irish[range.upperBound...])
+        return Text(prefix).foregroundStyle(Theme.ink)
+            + Text(matched).foregroundStyle(Theme.moss)
+            + Text(suffix).foregroundStyle(Theme.ink)
+    }
+
+    private func discoveryAnswerTray(tokens: [String]) -> some View {
+        FlowLayout(spacing: ExerciseSurface.tileGridSpacing) {
+            ForEach(Array(chosen.enumerated()), id: \.offset) { position, slot in
+                discoveryTile(tokens[slot], inAnswer: true) {
+                    placed.remove(slot)
+                    chosen.remove(at: position)
+                    publishDiscoveryCheck(tokens: tokens)
+                }
+                .accessibilityLabel(tokens[slot])
+                .accessibilityHint("In your answer. Double-tap to return it to the bank.")
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: ExerciseSurface.builderTrayMinHeight, alignment: .leading)
+        .padding(12)
+        .background(Theme.sunk)
+        .clipShape(RoundedRectangle(cornerRadius: ExerciseSurface.trayRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: ExerciseSurface.trayRadius)
+                .stroke(Theme.line, lineWidth: ExerciseSurface.borderHairline)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(
+            chosen.isEmpty
+                ? "Your pattern answer. Tap words from the bank below."
+                : "Your answer: \(chosen.map { tokens[$0] }.joined(separator: " "))"
+        )
+    }
+
+    private func discoveryTokenBank(tokens: [String]) -> some View {
+        FlowLayout(spacing: ExerciseSurface.tileGridSpacing) {
+            ForEach(Array(tokens.enumerated()), id: \.offset) { slot, token in
+                if !placed.contains(slot) {
+                    discoveryTile(token, inAnswer: false) {
+                        placed.insert(slot)
+                        chosen.append(slot)
+                        publishDiscoveryCheck(tokens: tokens)
+                    }
+                    .accessibilityIdentifier("builder-bank-\(token)")
+                    .accessibilityLabel(token)
+                    .accessibilityHint("Add to your answer.")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: ExerciseSurface.chipMinHeight, alignment: .leading)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func discoveryTile(_ token: String, inAnswer: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(token)
+                .font(.system(.title3, design: .serif))
+                .foregroundStyle(Theme.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, ExerciseSurface.optionPadH)
+                .frame(minHeight: ExerciseSurface.chipMinHeight)
+                .background(Theme.raised)
+                .clipShape(RoundedRectangle(cornerRadius: ExerciseSurface.chipRadius))
+                .overlay {
+                    RoundedRectangle(cornerRadius: ExerciseSurface.chipRadius)
+                        .stroke(
+                            inAnswer ? Theme.moss : Theme.line,
+                            lineWidth: inAnswer ? ExerciseSurface.borderState : ExerciseSurface.borderHairline
+                        )
+                }
+                .tactileLip(radius: ExerciseSurface.chipRadius, active: !inAnswer)
+        }
+        .buttonStyle(CarvePress())
+        .disabled(locked)
+    }
+
+    private func publishDiscoveryCheck(tokens: [String]) {
+        let allRevealed = revealedCount >= (exercise.discovery?.workedCases.count ?? 0)
+        let ready = allRevealed && chosen.count == tokens.count && !locked
+        onCheckReadyChange(ready) {
+            onCheck(chosen.map { tokens[$0] }.joined(separator: " "))
+        }
+    }
+
+    private var legacyChoiceDiscoveryView: some View {
         VStack(alignment: .leading, spacing: 16) {
             if !workedExamples.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -2064,12 +2438,21 @@ private struct CountyMatchingSurface: View {
 
                 Group {
                     if !joined, missed, let selectedLeft {
-                        Text(mismatchNote(attempted: pair, selected: selectedLeft))
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.rust)
-                            .lineSpacing(3)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, ExerciseSurface.optionPadH)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(mismatchNote(attempted: pair, selected: selectedLeft))
+                                .font(.subheadline)
+                                .foregroundStyle(Theme.rust)
+                                .lineSpacing(3)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if let hint = pairDiagnostic(attempted: pair, selected: selectedLeft) {
+                                Text(hint)
+                                    .font(.caption)
+                                    .foregroundStyle(Theme.rust)
+                                    .lineSpacing(2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .padding(.horizontal, ExerciseSurface.optionPadH)
                     } else {
                         Color.clear.frame(height: 0)
                     }
@@ -2126,6 +2509,18 @@ private struct CountyMatchingSurface: View {
 
     private func mismatchNote(attempted: CountyExercisePair, selected: CountyExercisePair) -> String {
         "Not a match."
+    }
+
+    private func pairDiagnostic(attempted: CountyExercisePair, selected: CountyExercisePair) -> String? {
+        guard let misconceptions = exercise.learningContract?.misconceptions else { return nil }
+        let pairKey = "\(selected.id)->\(attempted.id)"
+        if let exact = misconceptions.first(where: { $0.trigger == pairKey }) {
+            return exact.feedback
+        }
+        if let wordHint = misconceptions.first(where: { $0.trigger == selected.id }) {
+            return wordHint.feedback
+        }
+        return nil
     }
 
     private enum MatchTileSide {
