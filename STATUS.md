@@ -9,6 +9,26 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Phase 15 · Exploration and navigation — 2026-12-18
+
+The island filter limits shading, story markers and selectable counties
+together. The 32-county list stays available. The portrait offers name
+and place search. Each result brings its short answer and available
+pronunciation guides together before the records.
+
+Collection opens on saved names and places when available, then prefers
+encountered Irish, inspected sources or projects. The chapter menu and
+An Scéal show other stories with their opening question or saved page.
+Opening a new county’s mode chooser leaves the previous story active
+until the learner chooses a mode.
+
+The iPhone Air simulator passed 177 unit tests and 11 distinct UI checks
+across focused runs. These covered filter reset, both map appearances,
+largest-text map navigation, search recovery, Trim, surname bookmarks,
+Collection, Rockfleet recall, Mayo and Offaly resume, and switching from
+Offaly learning to Dublin reading and back. Physical-device VoiceOver
+and observed learner sessions remain open.
+
 ### Phase 14 · County introductions — 2026-12-18
 
 Dublin opens with Sihtric’s penny and the question of how it reached
@@ -276,7 +296,7 @@ even when a learner starts outside Mayo.
 
 Search puts the short answer and any family-history caveat before the
 optional records. An Cnuasach brings the Rockfleet preview above Saved,
-Sources, Made and Words. Ar Ais offers recall and replay from that preview
+Words, Sources and Projects. Ar Ais offers recall and replay from that preview
 without scheduling a review. An Féilire opens from Ar Ais.
 
 All 154 unit tests and 12 focused UI tests passed across iPhone 17
