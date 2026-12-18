@@ -1,13 +1,26 @@
 # STATUS
 
 *Project: An Turas (working title) — an iOS app for learning Irish through the real
-stories and places of Ireland. Updated 2026-12-17.*
+stories and places of Ireland. Updated 2026-12-18.*
 
 ## Current priority: the opening experience
 
 Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
+
+### Reading at larger text sizes — 2026-12-18
+
+Above Extra Large, the island moves story labels into rows below the map.
+The four stories come before county paths in accessibility order. The July
+source guide keeps the writing clear of annotations. Its enlarged page
+opens on Gráinne’s name when highlighted, with labelled zoom buttons and
+a percentage. Opening the guide also makes it available from Ar Ais.
+
+On the iPhone 17 simulator, focused UI tests passed for county search and
+manuscript inspection at the largest text size and for a four-item recall
+round at standard size. The incremental build used the relevant illustrations
+and recordings. Spoken VoiceOver and physical-device testing remain open.
 
 ### Learning interaction and teaching model pass — 2026-12-17
 

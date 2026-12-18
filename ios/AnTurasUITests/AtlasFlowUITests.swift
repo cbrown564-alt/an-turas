@@ -256,6 +256,40 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Source guide"].waitForExistence(timeout: 5))
     }
 
+    func testManuscriptInspectionAndReturnAtLargestText() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--mode", "learning",
+            "--page", "mayo.rockfleet.record-detail", "--fresh-county-pack",
+            "--transient-test-state", "--appearance", "dark",
+            "-UIPreferredContentSizeCategoryName", UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue
+        ]
+        app.launch()
+        tapButton("Reveal her name", in: app)
+        tapButton("About the July questions", in: app)
+        tapButton("See the July 1593 questions", in: app)
+        tapButton("Enlarge the manuscript", in: app)
+        let scale = app.staticTexts["Manuscript zoom"]
+        XCTAssertTrue(scale.waitForExistence(timeout: 4))
+        let previous = scale.value as? String
+        tapButton("Zoom in", in: app)
+        XCTAssertNotEqual(scale.value as? String, previous)
+        tapButton("Zoom out", in: app)
+        XCTAssertEqual(scale.value as? String, previous)
+        tapButton("Done", in: app)
+        let highlight = app.switches["Highlight Gráinne’s name"].firstMatch
+        XCTAssertTrue(highlight.waitForExistence(timeout: 4))
+        for _ in 0..<5 where !highlight.isHittable { app.swipeUp() }
+        let initial = highlight.value as? String
+        highlight.tap()
+        XCTAssertNotEqual(highlight.value as? String, initial)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["The questions and answers"].waitForExistence(timeout: 4))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Show the page"].waitForExistence(timeout: 4))
+    }
+
     func testPartialRockfleetMemoryAtLargestTextSize() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -486,6 +520,11 @@ final class AtlasFlowUITests: XCTestCase {
                                UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue]
         app.launch()
         XCTAssertTrue(app.buttons["32 counties"].waitForExistence(timeout: 5))
+        for county in ["Mayo", "Offaly", "Dublin", "Meath"] {
+            let matches = app.buttons.matching(identifier: "story-" + county)
+            XCTAssertEqual(matches.count, 1)
+            XCTAssertGreaterThanOrEqual(matches.firstMatch.frame.height, 44)
+        }
         keepScreenshot(named: "Island largest text", from: app)
         tapButton("32 counties", in: app)
         XCTAssertTrue(app.navigationBars["32 counties"].waitForExistence(timeout: 5))
@@ -616,7 +655,7 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.segmentedControls.buttons["Words"].waitForExistence(timeout: 5))
         app.segmentedControls.buttons["Words"].tap()
 
-        XCTAssertTrue(app.staticTexts["80 WORDS · 4 COUNTIES"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["80 words · 4 counties"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["A1 foundations carried into an A2 bridge"].exists)
         let disclaimer = app.staticTexts.matching(NSPredicate(format: "label == %@", "You have added possession, location and old/new description. This is product guidance, not an awarded TEG qualification.")).firstMatch
         for _ in 0..<3 where !disclaimer.exists { app.swipeUp() }
