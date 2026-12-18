@@ -109,7 +109,7 @@ CONSTRUCTED_RESPONSE_FAMILIES = {"sentenceConstruction", "freeTyping"}
 FAMILY_COMPLETION_EVIDENCE = {
     "listenChoose": {"correctSelection"},
     "readRespond": {"correctSelection"},
-    "grammarDiscovery": {"correctSelection"},
+    "grammarDiscovery": {"correctSelection", "correctConstruction"},
     "fillGap": {"correctSelection", "correctConstruction"},
     "sentenceConstruction": {"correctConstruction", "orderedSequence"},
     "freeTyping": {"correctConstruction"},
@@ -194,11 +194,51 @@ def _validate_phrase_family_members(page_id: str, pack_id: str, exercise: dict) 
         return
     county = pack_id.split(".", 1)[0] if isinstance(pack_id, str) else ""
     catalog = load_phrase_family_members(county)
-    bound = {
-        _fold_fadas(value)
-        for key in ("answer", "audioText", "modelText")
-        if isinstance((value := exercise.get(key)), str) and value.strip()
-    }
+    model_lines = [
+        line.strip()
+        for line in (exercise.get("modelText") or "").splitlines()
+        if line.strip()
+    ]
+    discovery = exercise.get("discovery") or {}
+    discovery_values = [
+        case.get("irish", "").strip()
+        for case in discovery.get("workedCases", [])
+        if isinstance(case, dict) and isinstance(case.get("irish"), str) and case.get("irish").strip()
+    ]
+    if isinstance(discovery.get("produceAnswer"), str) and discovery["produceAnswer"].strip():
+        discovery_values.append(discovery["produceAnswer"].strip())
+    conversation = exercise.get("conversation") or {}
+    conversation_values: list[str] = []
+    for node in conversation.get("nodes", []):
+        if not isinstance(node, dict):
+            continue
+        for key in ("partner", "audioText"):
+            val = node.get(key)
+            if isinstance(val, str) and val.strip():
+                conversation_values.append(val.strip())
+        for reply in node.get("replies", []):
+            if not isinstance(reply, dict):
+                continue
+            for key in ("text", "audioText"):
+                val = reply.get(key)
+                if isinstance(val, str) and val.strip():
+                    conversation_values.append(val.strip())
+    bound_values = (
+        [
+            value
+            for key in ("answer", "audioText", "modelText")
+            if isinstance((value := exercise.get(key)), str) and value.strip()
+        ]
+        + model_lines
+        + [
+            left
+            for pair in exercise.get("pairs", [])
+            if isinstance(pair, dict) and isinstance((left := pair.get("left")), str) and left.strip()
+        ]
+        + discovery_values
+        + conversation_values
+    )
+    bound = {_fold_fadas(value) for value in bound_values}
     for member_id in member_ids:
         member = catalog.get(member_id)
         if member is None:
@@ -267,6 +307,35 @@ def _validate_conversation_graph(page_id: str, graph: dict) -> None:
     if not ok:
         raise PackValidationError(
             "invalidConversationGraph", f"{page_id} fails the C1 turn-graph contract"
+        )
+
+
+def _validate_grammar_discovery(page_id: str, discovery: dict) -> None:
+    """F8 contract: an inductive grammar-discovery payload presents at least two
+    worked examples, requires an active learner produce step built from authored
+    tokens, and supplies a plain-language rule summary. Mirrors
+    ``validateGrammarDiscovery`` in ``CountyStoryPack.swift``."""
+    worked = discovery.get("workedCases") or []
+    prompt = (discovery.get("producePrompt") or "").strip()
+    answer = (discovery.get("produceAnswer") or "").strip()
+    rule = (discovery.get("ruleSummary") or "").strip()
+    tokens = discovery.get("produceTokens") or []
+    valid_cases = len(worked) >= 2 and all(
+        isinstance(case, dict)
+        and (case.get("irish") or "").strip()
+        and (case.get("gloss") or "").strip()
+        for case in worked
+    )
+    folded_answer = _fold_fada(answer)
+    folded_tokens = {_fold_fada(str(tok).strip()) for tok in tokens}
+    tokens_cover = (
+        len(tokens) >= 2
+        and all(tok and tok in folded_answer for tok in folded_tokens)
+    )
+    if not (valid_cases and prompt and answer and rule and tokens_cover):
+        raise PackValidationError(
+            "invalidGrammarDiscovery",
+            f"{page_id} fails the F8 progressive-discovery contract",
         )
 
 
@@ -598,6 +667,23 @@ def validate(envelope: dict) -> PackReport:
             # C1: a graph-authored conversation must be a real turn graph.
             if exercise.get("family") == "conversation" and exercise.get("conversation") is not None:
                 _validate_conversation_graph(page.get("id"), exercise["conversation"])
+            # F8: a progressive grammar-discovery payload must include worked cases,
+            # a tokenised produce step and a rule summary.
+            if exercise.get("family") == "grammarDiscovery" and exercise.get("discovery") is not None:
+                _validate_grammar_discovery(page.get("id"), exercise["discovery"])
+            # D40: English-only ordering and reading-comprehension tasks without
+            # an Irish sentence/audio prompt may not emit lexical memory credit.
+            if (
+                (exercise.get("authoredUse") == "ordering" or exercise.get("family") == "readRespond")
+                and exercise.get("sentenceTemplate") is None
+                and exercise.get("audioText") is None
+                and not (exercise.get("phraseFamilyMemberIDs") or [])
+                and exercise.get("lexemeIDs")
+            ):
+                raise PackValidationError(
+                    "offTargetMemoryCredit",
+                    f"{page.get('id')} is English-only and must not claim Irish lexical targets (D40)",
+                )
             # C5: completion states capabilities, not points.
             if exercise.get("family") == "completion" and not exercise.get("capabilities"):
                 raise PackValidationError(

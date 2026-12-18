@@ -332,6 +332,26 @@ enum CountyContextualReviewTargeting {
     }
 }
 
+/// F8: one worked example inside an inductive grammar discovery exercise.
+struct CountyDiscoveryCase: Identifiable, Codable, Equatable {
+    let id: String
+    let irish: String
+    let gloss: String
+    let highlight: String?
+}
+
+/// F8: progressive reveal of worked examples, a required learner produce step,
+/// and a rule summary withheld until production succeeds (D27 / DRILL.md).
+struct CountyGrammarDiscoveryPayload: Codable, Equatable {
+    let workedCases: [CountyDiscoveryCase]
+    let producePrompt: String
+    let produceTranslation: String?
+    let produceTokens: [String]
+    let produceAnswer: String
+    let ruleSummary: String
+    let scopeGuard: String?
+}
+
 struct CountyExercise: Codable, Equatable {
     let family: CountyExerciseFamily
     /// D27: a pedagogical purpose achieved by configuring an existing family rather than
@@ -369,6 +389,18 @@ struct CountyExercise: Codable, Equatable {
     /// The authored learning contract. Absent on flat pre-contract packs;
     /// `resolvedContract` adapts one from the flat fields instead.
     let learningContract: CountyLearningContract?
+    /// F8 progressive grammar-discovery payload (worked cases → produce → withheld rule).
+    var discovery: CountyGrammarDiscoveryPayload? = nil
+    /// Declarative headline shown once the exercise completes.
+    var completionTitle: String? = nil
+    /// Declarative contextual illustration asset shown in the exercise shell.
+    var visualAnchorImage: String? = nil
+    /// Optional place/context caption over `visualAnchorImage`.
+    var visualAnchorContext: String? = nil
+    /// When true, `visualAnchorImage` appears as a recall reward upon completion rather than before answering.
+    var showsVisualAnchorOnlyOnComplete: Bool? = nil
+    /// When true on an `audioPrompted` construction, the shell gates tile display on initial audio playback.
+    var requiresPlaybackBeforeBuild: Bool? = nil
 }
 
 // MARK: - Authored learning contract (D27, rebuild plan step 5)
@@ -409,6 +441,9 @@ struct CountyMisconception: Identifiable, Codable, Equatable {
     let id: String
     let rationale: String
     let feedback: String
+    /// Optional normalized answer or pair key (`leftID->rightID`) that triggers
+    /// this diagnostic deterministically in typed or matched tasks.
+    var trigger: String? = nil
 }
 
 /// A supported version of the same objective, including the response the
@@ -500,8 +535,10 @@ extension CountyExerciseFamily {
     /// `FAMILY_COMPLETION_EVIDENCE` in tools/validate_county_pack.py.
     var compatibleCompletionEvidence: Set<CountyCompletionEvidence> {
         switch self {
-        case .listenChoose, .readRespond, .grammarDiscovery:
+        case .listenChoose, .readRespond:
             return [.correctSelection]
+        case .grammarDiscovery:
+            return [.correctSelection, .correctConstruction]
         case .fillGap:
             return [.correctSelection, .correctConstruction]
         case .sentenceConstruction:
@@ -597,6 +634,10 @@ struct CountyStoryChapter: Identifiable, Codable, Equatable {
     let title: String
     let place: String
     let pages: [CountyStoryPage]
+    /// Optional chapter-scoped review gates (D39). When present and all `"complete"`,
+    /// completing this chapter in Learning mode can graduate its lifecycle-complete
+    /// words into **Words you carry** and `Ar Ais` before later chapters clear.
+    var reviewGates: [CountyReviewGate]? = nil
 }
 
 struct CountyPackCompletion: Codable, Equatable {
@@ -702,6 +743,32 @@ struct CountyStoryPack: Identifiable, Codable, Equatable {
     var isReviewDraft: Bool {
         scope == .completeCounty && !openReviewGateTitles.isEmpty
     }
+
+    /// D39: true when either the entire county pack is release-cleared or this
+    /// chapter carries explicit chapter-level review gates that are all closed.
+    func isChapterLanguageCleared(_ chapter: CountyStoryChapter) -> Bool {
+        if isReleaseCleared { return true }
+        guard scope == .completeCounty,
+              let gates = chapter.reviewGates,
+              !gates.isEmpty else { return false }
+        return gates.allSatisfy { $0.status == "complete" }
+    }
+
+    /// D39: target words whose complete four-stage lifecycle (`introduced`,
+    /// `heard`, `produced`, `reused`) has been completed by the learner.
+    func completedLifecycleWords(completedPageIDs: Set<String>) -> [AtlasWord] {
+        let closedLexemeIDs = Set(
+            lifecycle.filter { entry in
+                completedPageIDs.contains(entry.introducedPageID)
+                    && completedPageIDs.contains(entry.heardPageID)
+                    && completedPageIDs.contains(entry.producedPageID)
+                    && completedPageIDs.contains(entry.reusedPageID)
+            }.map(\.id)
+        )
+        return targetWords.filter { word in
+            closedLexemeIDs.contains("lex." + CountyStoryPackValidator.foldingFadas(word.ga))
+        }
+    }
 }
 
 struct CountyStoryPackEnvelope: Codable, Equatable {
@@ -747,6 +814,7 @@ enum CountyStoryPackError: LocalizedError, Equatable {
     case invalidLifecycle(String)
     case invalidMatchingBoard(String)
     case invalidConversationGraph(String)
+    case invalidGrammarDiscovery(String)
     case invalidCompletionPayload(String)
     case invalidReviewPayload(String)
     case legacyBeatStructure
@@ -781,6 +849,7 @@ enum CountyStoryPackError: LocalizedError, Equatable {
         case .invalidLifecycle(let id): return "Lexeme lifecycle \(id) is missing or out of order."
         case .invalidMatchingBoard(let id): return "Matching exercise \(id) must board two to four pairs (F5)."
         case .invalidConversationGraph(let id): return "Conversation exercise \(id) fails the C1 turn-graph contract."
+        case .invalidGrammarDiscovery(let id): return "Grammar discovery exercise \(id) fails the F8 progressive-discovery contract."
         case .invalidCompletionPayload(let id): return "Completion page \(id) states no capabilities (C5)."
         case .invalidReviewPayload(let id): return "Contextual review \(id) has no authored re-entry candidates (C3)."
         case .legacyBeatStructure: return "The pack still depends on a fixed three-page chapter structure."
@@ -888,6 +957,16 @@ enum CountyStoryPackValidator {
                 }
                 if exercise.family == .conversation, let graph = exercise.conversation {
                     try validateConversationGraph(graph, pageID: page.id)
+                }
+                if exercise.family == .grammarDiscovery, let discovery = exercise.discovery {
+                    try validateGrammarDiscovery(discovery, pageID: page.id)
+                }
+                if (exercise.authoredUse == "ordering" || exercise.family == .readRespond),
+                   exercise.sentenceTemplate == nil,
+                   exercise.audioText == nil,
+                   (exercise.phraseFamilyMemberIDs ?? []).isEmpty,
+                   !exercise.lexemeIDs.isEmpty {
+                    throw CountyStoryPackError.offTargetMemoryCredit(page.id)
                 }
                 if exercise.family == .completion,
                    exercise.capabilities?.isEmpty != false {
@@ -1111,8 +1190,21 @@ enum CountyStoryPackValidator {
         // answer is "all pairs" and the taught Irish is the left side of each pair.
         // Without these, matching exercises cannot name a phrase-family member at
         // all (docs/CHAPTER-BINDING.md §6.2).
+        let discoveryStrings = (exercise.discovery?.workedCases.map(\.irish) ?? [])
+            + [exercise.discovery?.produceAnswer].compactMap { $0 }
+        let conversationStrings = (exercise.conversation?.nodes ?? []).flatMap { node in
+            [node.partner, node.audioText].compactMap { $0 }
+                + node.replies.flatMap { [$0.text, $0.audioText].compactMap { $0 } }
+        }
+        let modelLines = (exercise.modelText ?? "")
+            .components(separatedBy: .newlines)
+            .filter { !$0.isEmpty }
         let boundValues = [exercise.answer, exercise.audioText, exercise.modelText]
-            .compactMap { $0 } + exercise.pairs.map(\.left)
+            .compactMap { $0 }
+            + modelLines
+            + exercise.pairs.map(\.left)
+            + discoveryStrings
+            + conversationStrings
         for value in boundValues {
             let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmed.isEmpty { bound.insert(foldingFadas(trimmed)) }
@@ -1162,6 +1254,34 @@ enum CountyStoryPackValidator {
             && graph.nodes.contains { $0.replies.filter(\.isFitting).count >= 2 }
         guard valid else {
             throw CountyStoryPackError.invalidConversationGraph(pageID)
+        }
+    }
+
+    /// F8 contract: an inductive grammar-discovery payload presents at least
+    /// two worked examples, requires an active learner produce step built from
+    /// authored tokens, and supplies a plain-language rule summary.
+    static func validateGrammarDiscovery(
+        _ discovery: CountyGrammarDiscoveryPayload,
+        pageID: String
+    ) throws {
+        let prompt = discovery.producePrompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        let answer = discovery.produceAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let rule = discovery.ruleSummary.trimmingCharacters(in: .whitespacesAndNewlines)
+        let validCases = discovery.workedCases.count >= 2
+            && discovery.workedCases.allSatisfy {
+                !$0.irish.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && !$0.gloss.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            }
+        let joinedTokens = Set(
+            discovery.produceTokens.map {
+                foldingFadas($0.trimmingCharacters(in: .whitespacesAndNewlines))
+            }
+        )
+        let answerWords = foldingFadas(answer)
+        let tokensCoverAnswer = discovery.produceTokens.count >= 2
+            && joinedTokens.allSatisfy { token in !token.isEmpty && answerWords.contains(token) }
+        guard validCases, !prompt.isEmpty, !answer.isEmpty, !rule.isEmpty, tokensCoverAnswer else {
+            throw CountyStoryPackError.invalidGrammarDiscovery(pageID)
         }
     }
 }

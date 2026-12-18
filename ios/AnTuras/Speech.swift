@@ -41,8 +41,11 @@ struct SpeechRuntimeIndex {
         exclusions: []
     )
 
-    fileprivate func isLearnerUsable(_ line: SpeechRuntimeLine) -> Bool {
-        ["generated_unreviewed", "spot_flagged", "qa_passed"].contains(line.qaState)
+    fileprivate func isLearnerUsable(_ line: SpeechRuntimeLine, requiresApprovedQA: Bool = false) -> Bool {
+        let allowedStates: Set<String> = requiresApprovedQA
+            ? ["qa_passed"]
+            : ["generated_unreviewed", "spot_flagged", "qa_passed"]
+        return allowedStates.contains(line.qaState)
             && !exclusions.contains(line.slug)
     }
 }
@@ -120,15 +123,17 @@ final class SpeechService: NSObject, ObservableObject {
     deinit { NotificationCenter.default.removeObserver(self) }
 
     /// Whether this exact line can be heard on this device.
-    func canSpeak(_ text: String) -> Bool {
-        Self.bundledURL(for: text) != nil
+    /// Pass `requiresApprovedQA: true` for release-cleared packs so unreviewed
+    /// harvest clips never play as approved learner audio.
+    func canSpeak(_ text: String, requiresApprovedQA: Bool = false) -> Bool {
+        Self.bundledURL(for: text, requiresApprovedQA: requiresApprovedQA) != nil
     }
 
     /// Plays the bundled clip for `text`. Pass `rate` below 1 for a slower
     /// teaching listen (AVAudioPlayer rate; 1 is normal, ~0.7 is the Slow control).
-    func speak(_ text: String, rate: Float = 1) {
+    func speak(_ text: String, rate: Float = 1, requiresApprovedQA: Bool = false) {
         stop()
-        if let url = Self.bundledURL(for: text) {
+        if let url = Self.bundledURL(for: text, requiresApprovedQA: requiresApprovedQA) {
             playClip(url: url, text: text, rate: rate)
         }
     }
@@ -228,15 +233,23 @@ final class SpeechService: NSObject, ObservableObject {
         return flat.split(separator: " ").joined(separator: "-")
     }
 
-    nonisolated static func bundledURL(for text: String) -> URL? {
+    nonisolated static func bundledURL(for text: String, requiresApprovedQA: Bool = false) -> URL? {
+        bundledURL(for: text, requiresApprovedQA: requiresApprovedQA, using: SpeechRuntimeCatalog.index)
+    }
+
+    nonisolated static func bundledURL(
+        for text: String,
+        requiresApprovedQA: Bool = false,
+        using index: SpeechRuntimeIndex
+    ) -> URL? {
         let name = slug(for: text)
-        let index = SpeechRuntimeCatalog.index
         guard let line = index.linesBySlug[name],
               line.text == text,
-              index.isLearnerUsable(line)
+              index.isLearnerUsable(line, requiresApprovedQA: requiresApprovedQA)
         else { return nil }
 
-        return Bundle.main.url(forResource: name, withExtension: "mp3")
+        return Bundle.main.url(forResource: name, withExtension: "mp3", subdirectory: "Audio")
+            ?? Bundle.main.url(forResource: name, withExtension: "mp3")
     }
 
     nonisolated static func bundledURL(named assetName: String) -> URL? {
