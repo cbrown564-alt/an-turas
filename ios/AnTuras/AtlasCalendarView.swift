@@ -46,7 +46,7 @@ struct AtlasCalendarView: View {
             VStack(alignment: .leading, spacing: EditorialLayout.sectionGap) {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(ritual.title)
-                        .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                        .font(.tideDisplay)
                         .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
                     Text(ritual.context).font(.body).foregroundStyle(Theme.inkSoft)
                     AtlasAudioLine(ga: ritual.ga, en: ritual.en, sound: ritual.sound)
@@ -76,7 +76,7 @@ struct AtlasCalendarView: View {
                 }
                 EditorialRule()
                 Text("Through the year")
-                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .font(.tideSection)
                     .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
 
                 YearWheel(today: now)
@@ -91,7 +91,7 @@ struct AtlasCalendarView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     EditorialContextLabel(text: "No missed days", color: Theme.moss)
                     Text("The calendar opens again whenever you do.")
-                        .font(.system(.title2, design: .serif, weight: .semibold))
+                        .font(.tideSection)
                         .foregroundStyle(Theme.ink)
                     Text("A visit can be as small as listening to one line.")
                         .font(.body)

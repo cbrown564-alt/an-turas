@@ -174,7 +174,7 @@ struct PersonalAtlasSearchView: View {
     private func suggestionRow(title: String, examples: [String]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.system(.title2, design: .serif, weight: .semibold))
+                .font(.tideSection)
                 .foregroundStyle(Theme.ink)
             FlowLayout(spacing: 8) {
                 ForEach(examples, id: \.self) { example in

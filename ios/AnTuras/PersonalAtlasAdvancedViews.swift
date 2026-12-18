@@ -79,7 +79,7 @@ struct PersonalKeepsakeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(subject.canonicalDisplay)
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .font(.tideDisplay)
                     .foregroundStyle(Theme.ink)
                 Text("A record of what you encountered")
                     .font(.headline)
@@ -136,7 +136,7 @@ struct PersonalFieldModeView: View {
         List {
             Section {
                 Text(subject.canonicalDisplay)
-                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .font(.tideSection)
                 Text(place?.hierarchy ?? subject.subtitle)
                     .foregroundStyle(Theme.inkSoft)
             } header: {

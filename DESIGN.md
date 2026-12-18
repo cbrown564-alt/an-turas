@@ -28,21 +28,21 @@ colors:
   salt: "#F2F3EC"
 typography:
   display:
-    fontFamily: "New York, Georgia, serif"
+    fontFamily: "Tide, New York, Georgia, serif"
     fontSize: "34pt"
-    fontWeight: 600
+    fontWeight: 400
     lineHeight: 1.12
     letterSpacing: "normal"
   headline:
-    fontFamily: "New York, Georgia, serif"
-    fontSize: "26pt"
-    fontWeight: 600
+    fontFamily: "Tide, New York, Georgia, serif"
+    fontSize: "28pt"
+    fontWeight: 400
     lineHeight: 1.18
     letterSpacing: "normal"
   title:
-    fontFamily: "New York, Georgia, serif"
-    fontSize: "20pt"
-    fontWeight: 600
+    fontFamily: "Tide, New York, Georgia, serif"
+    fontSize: "22pt"
+    fontWeight: 400
     lineHeight: 1.25
     letterSpacing: "normal"
   body:
@@ -168,9 +168,9 @@ The palette is drawn from limestone, vegetation, oxidized metal, and the shoreli
 
 ## Typography
 
-**Display font.** Use Tide Regular for the An Turas wordmark, the Gráinne opening headings, the Maigh Eo and Clew Bay map labels, and completed exercise titles. Keep New York for other serif text, with Georgia as the documentation fallback.
+**Display font.** Use Tide Regular for the An Turas wordmark, screen and story headings, featured names and places, and short Irish lines to hear or repeat. Its fadas and rounded capitals are clearest when the words have room. Keep New York for reading passages, dense source material and answer choices. Use SF Pro for navigation, controls, instructions and metadata.
 
-Tide uses its own spacing. Scale the wordmark from 30 pt, opening headings from 44 pt and completed exercise titles from 34 pt. The map labels scale from 21 pt up to 28 pt to fit beside their markers.
+Preserve Tide’s own spacing and scale it with Dynamic Type. The wordmark starts at 30 pt and the opening headings at 44 pt. The Maigh Eo and Clew Bay labels scale from 21 to 28 pt beside their markers. Island story names start at 19 pt on the map and 22 pt in the stacked layout.
 
 **Body Font:** SF Pro through SwiftUI system text styles  
 **Label/Mono Font:** SF Pro for labels; SF Mono only for dates, inscriptions, coordinates, and source-like strings
@@ -179,9 +179,9 @@ Tide uses its own spacing. Scale the wordmark from 30 pt, opening headings from 
 
 ### Hierarchy
 
-- **Display** (semibold, 34 pt reference, 1.12): County openings, major people, and singular story turns. Implement with a scalable semantic style, not a fixed-size assumption.
-- **Headline** (semibold, 26 pt reference, 1.18): Screen and dossier headings.
-- **Title** (semibold, 20 pt reference, 1.25): Evidence objects, story registers, and important Irish phrases.
+- **Display** (Tide Regular, 34 pt, 1.12) for screen and story titles, featured names and completed exercises.
+- **Headline** (Tide Regular, 28 pt, 1.18) for secondary titles such as the July petition.
+- **Title** (Tide Regular, 22 pt, 1.25) for section headings and short Irish phrases.
 - **Body** (regular, 17 pt reference, 1.35): Exposition and instructions, normally limited to roughly 65–70 characters per line.
 - **Label** (semibold, 12 pt reference, 1.6 pt tracking): Sparse contextual markers such as place, date, or register. Sentence case is the default; uppercase is reserved for short archival or cartographic labels.
 

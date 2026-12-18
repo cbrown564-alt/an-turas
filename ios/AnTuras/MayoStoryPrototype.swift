@@ -50,7 +50,7 @@ struct MayoDossierView: View {
                     EditorialRule()
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Irish at Rockfleet")
-                            .font(.system(.title2, design: .serif, weight: .semibold))
+                            .font(.tideSection)
                             .foregroundStyle(Theme.ink)
                             .accessibilityAddTraits(.isHeader)
                         SpokenWordRow(irish: "caisleán", meaning: "castle")
@@ -183,7 +183,7 @@ private struct MayoDossierHero: View {
                 .font(.caption.weight(.semibold))
                 .kerning(1.05)
             Text("Mayo")
-                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .font(.tideDisplay)
             Text("Maigh Eo · ‘plain of the yew trees’")
                 .font(.body)
         }
@@ -349,7 +349,7 @@ private struct GrainnePersonHero: View {
                 .kerning(1.15)
                 .foregroundStyle(Theme.salt.opacity(0.76))
             Text("Gráinne Ní Mháille")
-                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .font(.tideDisplay)
                 .foregroundStyle(Theme.salt)
                 .fixedSize(horizontal: false, vertical: true)
             Text("Grace O’Malley")
@@ -509,7 +509,7 @@ struct PetitionEvidenceView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("The July 1593 questions and answers")
-                    .font(.system(.title, design: .serif, weight: .semibold))
+                    .font(.tideTitle)
                     .accessibilityAddTraits(.isHeader)
                 Text("Gráinne’s name appears at the top of this page. The English Crown sent her eighteen questions. Her answers survive on a separate sheet.")
                     .lineSpacing(3)
@@ -532,7 +532,7 @@ struct PetitionEvidenceView: View {
                 Text("The published calendar of state papers gives her name as “Grany Ne Malley”. In Irish, she is Gráinne Ní Mháille.")
                 EditorialRule()
                 Text("What do her answers tell us?")
-                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .font(.tideSection)
                     .accessibilityAddTraits(.isHeader)
                 Text("Gráinne names her children and describes her marriages. We can trace some family ties, but we can’t tell who lived with her at Rockfleet.")
                 DisclosureGroup {

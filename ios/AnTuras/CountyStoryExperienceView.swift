@@ -351,7 +351,7 @@ struct CountyStoryExperienceView: View {
                     ForEach(Array(collectionWords.prefix(4)), id: \.ga) { word in
                         VStack(alignment: .leading, spacing: 3) {
                             Text(word.ga)
-                                .font(.system(.title2, design: .serif, weight: .semibold))
+                                .font(.tideSection)
                                 .foregroundStyle(Theme.ink)
                             Text(word.en)
                                 .font(.body)
@@ -591,7 +591,7 @@ private struct CountyModeOpeningView: View {
 
                 VStack(alignment: .leading, spacing: 12) {
                     Text("About this story")
-                        .font(.system(.title3, design: .serif, weight: .semibold))
+                        .font(.tideSection)
                         .foregroundStyle(Theme.ink)
                         .accessibilityAddTraits(.isHeader)
                     if isMayoSample {

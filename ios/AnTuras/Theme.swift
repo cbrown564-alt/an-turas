@@ -7,6 +7,10 @@ import UIKit
 extension Font {
     static let tideName = "TurasTide"
 
+    static let tideDisplay = Font.custom(tideName, size: 34, relativeTo: .largeTitle)
+    static let tideTitle = Font.custom(tideName, size: 28, relativeTo: .title)
+    static let tideSection = Font.custom(tideName, size: 22, relativeTo: .title2)
+
     // Callers pass a size already scaled by @ScaledMetric.
     static func tide(scaledSize: CGFloat) -> Font {
         .custom(tideName, fixedSize: scaledSize)
@@ -289,7 +293,7 @@ struct EditorialScreenHeader: View {
                 EditorialContextLabel(text: context, color: accent)
             }
             Text(title)
-                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .font(.tideDisplay)
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -319,7 +323,7 @@ struct EditorialSectionHeader: View {
                 EditorialContextLabel(text: context, color: accent)
             }
             Text(title)
-                .font(.system(.title2, design: .serif, weight: .semibold))
+                .font(.tideSection)
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

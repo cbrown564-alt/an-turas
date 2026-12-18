@@ -9,6 +9,19 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Tide across the atlas — 2026-12-18
+
+Tide now carries screen and story headings, featured names, and short Irish
+lines. See the simulator captures for [the island and stories](art/exploration/type/native-atlas.jpg),
+[search, places, collection and calendar](art/exploration/type/native-personal.jpg)
+and [the largest text size](art/exploration/type/native-atlas-large.jpg).
+
+The unit suite and seven selected UI flows passed, including search recovery
+and large-text navigation. The island audit reported four dark-mode contrast
+issues with Tide and six with the earlier typography. Xcode did not identify
+the elements. No clipping or hit-region issues were reported. Spoken VoiceOver
+and physical-device checks remain open.
+
 ### Tide in the opening — 2026-12-18
 
 The native app now uses Tide for the opening wordmark, headings, map labels

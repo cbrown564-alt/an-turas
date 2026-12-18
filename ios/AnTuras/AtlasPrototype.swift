@@ -1106,7 +1106,7 @@ struct AtlasAudioLine: View {
             VStack(alignment: .leading, spacing: 7) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(ga)
-                        .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                        .font(.tideDisplay)
                         .foregroundStyle(Theme.moss)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()

@@ -322,7 +322,7 @@ struct CountyExerciseView: View {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(taskTitle)
                     .font(completedDisplayTitle != nil
-                          ? .custom(Font.tideName, size: 34, relativeTo: .largeTitle)
+                          ? .tideDisplay
                           : .system(.title2, weight: .bold))
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1005,7 +1005,7 @@ struct SpokenWordRow: View {
 
     private var definition: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(irish).font(.system(.title2, design: .serif, weight: .semibold)).foregroundStyle(Theme.ink)
+            Text(irish).font(.tideSection).foregroundStyle(Theme.ink)
             if let meaning { Text(meaning).font(.body).foregroundStyle(Theme.inkSoft) }
         }
         .multilineTextAlignment(.leading)

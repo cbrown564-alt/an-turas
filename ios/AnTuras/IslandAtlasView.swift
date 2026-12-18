@@ -56,7 +56,7 @@ struct IslandAtlasView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("An tOileán")
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .font(.tideDisplay)
                     .accessibilityAddTraits(.isHeader)
 
                 Button(action: onOpenPersonalSearch) {
@@ -90,7 +90,7 @@ struct IslandAtlasView: View {
                         let current = atlas.currentCountyName == story.id
                         Button { select(story.id) } label: {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(story.name).font(.system(.title2, design: .serif, weight: .semibold))
+                                Text(story.name).font(.tideSection)
                                 Text("\(story.id) · \(story.date)").font(.body).foregroundStyle(Theme.inkSoft)
                                 if done || current {
                                     Text(done ? "Completed" : "Current county")
@@ -276,7 +276,7 @@ private struct IslandMapSurface: View {
                             HStack(spacing: 6) {
                                 storyMark(story.id)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(story.name).font(.system(.body, design: .serif, weight: .semibold))
+                                    Text(story.name).font(.custom(Font.tideName, size: 19, relativeTo: .body))
                                     Text("\(story.id) · \(story.date)").font(.footnote)
                                 }
                                 .multilineTextAlignment(.leading)
@@ -442,14 +442,14 @@ struct CurrentStoryView: View {
                 .flatMap { pack.page(id: $0) }
             let finished = mode.map { atlas.nextIncompleteVisiblePageID(in: pack, mode: $0) == nil } ?? false
 
-            Text("An Scéal").font(.system(.largeTitle, design: .serif, weight: .semibold))
+            Text("An Scéal").font(.tideDisplay)
                 .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
             RockfleetCover()
             VStack(alignment: .leading, spacing: 14) {
                 if let page, let mode {
                     Text(finished ? "Chapter complete" : mode.title).font(.headline).foregroundStyle(Theme.moss)
                     Text(finished ? pack.title : page.title)
-                        .font(.system(.title2, design: .serif, weight: .semibold))
+                        .font(.tideSection)
                         .foregroundStyle(Theme.ink)
                 } else {
                     Text(pack.presentation.question).font(.body).foregroundStyle(Theme.ink)
@@ -481,12 +481,12 @@ struct CurrentStoryView: View {
             .flatMap { story.pack.page(id: $0) }
         let finished = mode.map { atlas.nextIncompleteVisiblePageID(in: story.pack, mode: $0) == nil } ?? false
         return VStack(alignment: .leading, spacing: 16) {
-            Text(story.countyGa).font(.system(.largeTitle, design: .serif, weight: .semibold))
+            Text(story.countyGa).font(.tideDisplay)
                 .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
             LaunchObjectMark(kind: story.objectKind)
                 .frame(height: 200).frame(maxWidth: .infinity)
                 .accessibilityHidden(true)
-            Text(story.title).font(.system(.title2, design: .serif, weight: .semibold))
+            Text(story.title).font(.tideSection)
             Text(finished ? "Chapter complete" : page?.title ?? story.question)
                 .foregroundStyle(Theme.inkSoft)
             PrimaryButton(title: finished ? "Revisit the chapter" : mode == nil ? "Open the story" :
@@ -547,7 +547,7 @@ struct AtlasCountyPreviewView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text(county?.ga ?? countyName).font(.system(.largeTitle, design: .serif, weight: .semibold))
+                Text(county?.ga ?? countyName).font(.tideDisplay)
                     .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
                 Text("\(countyName) · \(county?.province ?? "Ireland")").font(.headline).foregroundStyle(Theme.moss)
                 if let county {

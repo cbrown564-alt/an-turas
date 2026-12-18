@@ -10,7 +10,7 @@ struct FirstEncounterTakeawayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text("You began with a name.")
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .font(.tideDisplay)
                     .accessibilityAddTraits(.isHeader)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Is mise \(atlas.learnerName).")
@@ -64,7 +64,7 @@ struct AtlasCollectionView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text("An Cnuasach").font(.system(.largeTitle, design: .serif, weight: .semibold))
+                Text("An Cnuasach").font(.tideDisplay)
                     .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
                 if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
                    let memory = RockfleetMemory(atlas: atlas, pack: pack) {
@@ -266,7 +266,7 @@ struct AtlasCollectionView: View {
                 HStack(spacing: 12) {
                     StoryGlyph(sign: .tower)
                     Text("From the Rockfleet preview")
-                        .font(.system(.title2, design: .serif, weight: .semibold))
+                        .font(.tideSection)
                         .accessibilityAddTraits(.isHeader)
                 }
                 RockfleetWords(memory: memory)
@@ -377,7 +377,7 @@ struct AtlasReturnView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text("Ar Ais")
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .font(.tideDisplay)
                     .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
                 reviewReturn
                 if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
@@ -906,7 +906,7 @@ private struct RockfleetRecall: View {
                 }
             } else {
                 Text("Back at Rockfleet")
-                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .font(.tideSection)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($promptFocused)
                 Text("Your words are in An Cnuasach whenever you want to hear them again.")
@@ -966,7 +966,7 @@ struct RockfleetCover: View {
     private var caption: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Rockfleet")
-                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .font(.tideDisplay)
                 .accessibilityAddTraits(.isHeader)
             Text("Gráinne Ní Mháille · Mayo").font(.headline)
             Text("Chapter preview · Generated illustration").font(.footnote)
@@ -983,7 +983,7 @@ struct RockfleetMemoryView: View {
             RockfleetCover().padding(.horizontal, -EditorialLayout.pageInset)
             VStack(alignment: .leading, spacing: 6) {
                 Text(completing ? "Saved in An Cnuasach" : "Your Rockfleet memory")
-                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .font(.tideSection)
                     .accessibilityAddTraits(.isHeader)
                 Text("At Rockfleet, a boat could come close to the castle walls. Gráinne’s household had a way out to sea.")
                     .foregroundStyle(Theme.inkSoft)

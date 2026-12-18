@@ -20,7 +20,7 @@ struct CountyNarrativePage: View {
         VStack(alignment: .leading, spacing: 12) {
             EditorialContextLabel(text: page.context, color: accent)
             Text(page.title)
-                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .font(.tideDisplay)
                 .foregroundStyle(ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -114,7 +114,7 @@ private extension CountyNarrativePage {
         VStack(alignment: .leading, spacing: 10) {
             EditorialContextLabel(text: page.context, color: dynamicTypeSize.isAccessibilitySize ? Theme.moss : imageInk.opacity(0.78))
             Text(page.title)
-                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .font(.tideDisplay)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
         }
@@ -161,7 +161,7 @@ private extension CountyNarrativePage {
             if openingImage { scene }
 
             Text(page.title)
-                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .font(.tideDisplay)
                 .foregroundStyle(dark ? Theme.salt : Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -350,7 +350,7 @@ private extension CountyNarrativePage {
 
             VStack(spacing: 20) {
                 Text("Authority reaches beyond one person")
-                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .font(.tideSection)
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
@@ -430,7 +430,7 @@ private struct GrainneManuscript: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(page.visualCaption ?? "").font(.footnote).foregroundStyle(Theme.inkSoft)
                 Text(page.title)
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .font(.tideDisplay)
                     .accessibilityAddTraits(.isHeader)
                 Button(revealed ? "Show the page" : "Reveal her name", action: toggle)
                     .font(.headline).foregroundStyle(Theme.rust).frame(minHeight: 44)

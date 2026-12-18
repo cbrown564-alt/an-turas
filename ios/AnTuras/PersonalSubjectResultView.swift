@@ -150,7 +150,7 @@ struct PersonalSubjectResultView: View {
     private func header(_ subject: OriginSubject) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(subject.canonicalDisplay)
-                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .font(.tideDisplay)
                 .foregroundStyle(Theme.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(subject.subtitle)
@@ -549,7 +549,7 @@ struct PersonalSubjectResultView: View {
             VStack(alignment: .leading, spacing: 8) {
                 sectionLabel("Carry a little Irish")
                 Text(moment.ga)
-                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .font(.tideSection)
                     .foregroundStyle(Theme.moss)
                 Text(moment.en)
                     .font(.system(.body, design: .serif))
@@ -901,7 +901,7 @@ struct PersonalSourcesSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(subject.canonicalDisplay)
-                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .font(.tideSection)
                 Text(packAttribution)
                     .font(.footnote)
                     .foregroundStyle(Theme.inkSoft)
