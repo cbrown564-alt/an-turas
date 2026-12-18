@@ -1145,6 +1145,7 @@ struct AtlasAudioLine: View {
 }
 
 struct SourceFooter: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     var source: String
     var onOpen: (() -> Void)?
 
@@ -1162,14 +1163,20 @@ struct SourceFooter: View {
 
     private var content: some View {
         HStack(alignment: .top, spacing: 9) {
-            Image(systemName: "building.columns")
-                .foregroundStyle(Theme.inkFaint)
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: "building.columns")
+                    .foregroundStyle(Theme.inkSoft)
+                    .accessibilityHidden(true)
+            }
             Text(source)
-                .font(.caption)
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(Theme.inkSoft)
                 .lineSpacing(3)
         }
         .padding(13)
+        .frame(minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
         .background(Theme.sunk)
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .accessibilityElement(children: .combine)

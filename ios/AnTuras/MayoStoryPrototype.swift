@@ -502,143 +502,114 @@ struct MayoPageEvidenceView: View {
 
 struct PetitionEvidenceView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
-    @State private var zoom: Double = 1
-    @State private var annotations = true
-    @State private var compareAfterlife = false
+    @State private var highlightName = true
+    @State private var inspecting = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                AtlasScreenHeader("WHAT SURVIVES · DOCUMENT", "The July 1593 questions and answers", detail: "This first page shows how the English state questioned Gráinne. Her answers survive separately.")
-                HStack {
-                    CertaintyPill(certainty: .documented)
-                    Text("ORIGINAL MANUSCRIPT · EDUCATIONAL USE")
-                        .font(.caption2.weight(.bold))
-                        .kerning(1)
-                        .foregroundStyle(Theme.inkFaint)
-                }
-                PetitionInspectionPanel(zoom: $zoom, showAnnotations: $annotations)
-
-                Toggle(isOn: $compareAfterlife) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Compare with the ‘pirate queen’ afterlife").font(.system(size: 14, weight: .semibold, design: .serif))
-                        Text("Keeps later storytelling in a separate register.").font(.system(size: 11.5)).foregroundStyle(Theme.inkSoft)
+            VStack(alignment: .leading, spacing: 16) {
+                Text("The July 1593 questions and answers")
+                    .font(.system(.title, design: .serif, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text("Gráinne’s name appears at the top of this page. The English Crown sent her eighteen questions. Her answers survive on a separate sheet.")
+                    .lineSpacing(3)
+                Button { inspecting = true } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        TNAInterrogatoryFolio(highlightName: highlightName)
+                        Label("Enlarge the manuscript", systemImage: "plus.magnifyingglass")
+                            .font(.headline).foregroundStyle(Theme.moss)
+                            .frame(minHeight: 44)
                     }
+                    .multilineTextAlignment(.leading)
+                    .contentShape(Rectangle())
                 }
-                .tint(Theme.rust)
-                .padding(14)
-                .background(Theme.raised)
-                .clipShape(RoundedRectangle(cornerRadius: 9))
-
-                if compareAfterlife {
-                    AtlasCard(accent: Theme.rust) {
-                        VStack(alignment: .leading, spacing: 9) {
-                            CertaintyPill(certainty: .later)
-                            Text("The popular image is historically consequential: it shaped how Gráinne is remembered. It is not allowed to rewrite the document beside it.")
-                                .font(.system(size: 15, design: .serif)).foregroundStyle(Theme.ink).lineSpacing(4)
-                        }
-                    }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Enlarge the manuscript")
+                .accessibilityHint("Opens the first page of the July questions for closer reading.")
+                Toggle("Highlight Gráinne’s name", isOn: $highlightName)
+                    .frame(minHeight: 44)
+                    .tint(Theme.moss)
+                Text("The published calendar of state papers gives her name as “Grany Ne Malley”. In Irish, she is Gráinne Ní Mháille.")
+                EditorialRule()
+                Text("What do her answers tell us?")
+                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text("Gráinne names her children and describes her marriages. We can trace some family ties, but we can’t tell who lived with her at Rockfleet.")
+                DisclosureGroup {
+                    Text("The nickname “pirate queen” comes from later stories about Gráinne. The questions here ask about her family and her life on the coast.")
+                        .foregroundStyle(Theme.ink)
+                        .padding(.vertical, 8)
+                } label: {
+                    Text("Why “pirate queen”?").font(.headline)
+                        .frame(minHeight: 44, alignment: .leading)
                 }
-
-                VStack(alignment: .leading, spacing: 10) {
-                    Eyebrow(text: "PROVENANCE AND REVIEW")
-                    MetadataRow(label: "Repository", value: "The National Archives, Kew")
-                    MetadataRow(label: "Reference", value: "SP 63/170, f. 201 questions · f. 202 answers")
-                    MetadataRow(label: "Image status", value: "TNA web-resolution f. 201 bundled for free, exclusively educational use")
-                    MetadataRow(label: "Reading rule", value: "Archival record and later storytelling remain separate")
-                    MetadataRow(label: "Question answered", value: "What did the English state ask Gráinne?")
-                }
-                .padding(16)
-                .background(Theme.sunk)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-
+                .tint(Theme.moss)
+                EditorialRule()
+                Text("The National Archives, Kew\nSP 63/170, f. 201 (questions) and f. 202 (answers)\nImage of f. 201 · Crown copyright · Educational use only")
+                    .font(.subheadline).foregroundStyle(Theme.inkSoft)
+                    .lineSpacing(3)
             }
-            .padding(20)
-            .padding(.bottom, 36)
-            .frame(maxWidth: 720)
+            .foregroundStyle(Theme.ink)
+            .padding(EditorialLayout.pageInset)
+            .frame(maxWidth: EditorialLayout.readingWidth)
             .frame(maxWidth: .infinity)
         }
         .background(Theme.bg.ignoresSafeArea())
         .navigationTitle("Source guide")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { atlas.progress.evidenceInspected = true }
+        .sheet(isPresented: $inspecting) {
+            PetitionInspectionPanel(highlightName: highlightName)
+        }
+        .onAppear {
+            atlas.progress.evidenceInspected = true
+            atlas.markEvidenceInspected(MayoEvidence.questions.id)
+        }
     }
 }
 
-struct PetitionInspectionPanel: View {
-    @Binding var zoom: Double
-    @Binding var showAnnotations: Bool
+private struct PetitionInspectionPanel: View {
+    let highlightName: Bool
+    @Environment(\.dismiss) private var dismiss
+    @State private var zoom = 1.5
 
     var body: some View {
-        VStack(spacing: 12) {
+        NavigationStack {
             GeometryReader { geo in
-                ScrollView([.horizontal, .vertical], showsIndicators: false) {
-                    PetitionFacsimileView(showAnnotations: showAnnotations)
-                        .frame(width: max(geo.size.width * zoom, geo.size.width), height: max(geo.size.height * zoom, geo.size.height))
+                ScrollView([.horizontal, .vertical]) {
+                    TNAInterrogatoryFolio(highlightName: highlightName)
+                        .frame(width: geo.size.width * zoom)
                 }
-                .background(Color(light: 0xCABF9E, dark: 0x554D3C))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .defaultScrollAnchor(highlightName ? UnitPoint(x: 0.74, y: 0) : .topLeading)
             }
-            .frame(height: 390)
-
-            HStack(spacing: 12) {
-                Image(systemName: "minus.magnifyingglass").foregroundStyle(Theme.inkFaint)
-                Slider(value: $zoom, in: 1...2.4).tint(Theme.moss)
-                Image(systemName: "plus.magnifyingglass").foregroundStyle(Theme.inkFaint)
-            }
-            Toggle("Show what the record tells us", isOn: $showAnnotations)
-                .font(.system(size: 13, weight: .semibold))
+            .safeAreaInset(edge: .bottom) {
+                HStack(spacing: 12) {
+                    Button { zoom -= 0.25 } label: {
+                        Image(systemName: "minus.magnifyingglass")
+                            .frame(width: 48, height: 48).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Zoom out")
+                    .disabled(zoom <= 1)
+                    Text(zoom.formatted(.percent))
+                        .font(.headline.monospacedDigit())
+                        .accessibilityLabel("Manuscript zoom")
+                        .accessibilityValue(zoom.formatted(.percent))
+                    Button { zoom += 0.25 } label: {
+                        Image(systemName: "plus.magnifyingglass")
+                            .frame(width: 48, height: 48).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Zoom in")
+                    .disabled(zoom >= 3)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+                .padding(.horizontal, EditorialLayout.pageInset)
+                .background(Theme.bg)
                 .tint(Theme.moss)
-        }
-    }
-}
-
-private struct PetitionFacsimileView: View {
-    let showAnnotations: Bool
-    var body: some View {
-        ZStack {
-            TNAInterrogatoryFolio(highlightName: showAnnotations)
-            if showAnnotations {
-                VStack {
-                    HStack {
-                        AnnotationFlag(text: "HER NAME HEADS THE QUESTIONS", certainty: .documented)
-                        Spacer()
-                    }
-                    .padding(.top, 64)
-                    Spacer()
-                    HStack {
-                        Spacer()
-                        AnnotationFlag(text: "18 QUESTIONS SHAPE THE RECORD", certainty: .documented)
-                    }
-                    .padding(.bottom, 72)
-                }
-                .padding(.horizontal, 18)
             }
-        }
-    }
-}
-
-private struct AnnotationFlag: View {
-    let text: String
-    let certainty: EvidenceCertainty
-    var body: some View {
-        HStack(spacing: 6) {
-            Circle().fill(certainty.color).frame(width: 6, height: 6)
-            Text(text).font(.system(size: 8.5, weight: .bold)).kerning(0.8)
-        }
-        .foregroundStyle(certainty.color)
-        .padding(.horizontal, 8).padding(.vertical, 6)
-        .background(Theme.bg.opacity(0.93)).clipShape(Capsule())
-    }
-}
-
-private struct MetadataRow: View {
-    let label: String
-    let value: String
-    var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text(label.uppercased()).font(.system(size: 9, weight: .bold)).kerning(0.8).foregroundStyle(Theme.inkFaint).frame(width: 90, alignment: .leading)
-            Text(value).font(.system(size: 12.5)).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.bg.ignoresSafeArea())
+            .navigationTitle("July 1593")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Done") { dismiss() } }
         }
     }
 }
