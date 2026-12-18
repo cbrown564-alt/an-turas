@@ -54,6 +54,14 @@ answers in `SP 63/170`. The published State Papers calendar renders the heading 
 family, marriages, lands and maintenance. The September draft supports the later royal
 answer rather than serving as the handled manuscript.
 
+For the Rockfleet preview, C08, C10 and C13–14 also draw on Emmett O’Byrne’s
+[Dictionary of Irish Biography account](https://www.dib.ie/biography/omalley-grainne-grace-granuaile-a6886)
+(2009, DOI 10.3318/dib.006886.v1). He describes the threat from Bingham’s ships,
+places the release of Tibbott and Donal in late November or early December 1593
+and reports that Bingham quartered troops on Gráinne’s lands in 1594. Keep that
+chronology separate from the September draft, which cannot establish when
+the men went free. The expanded account awaits historian review.
+
 ## Claim ledger
 
 Certainty: **story** = safe for narrative surface if wording stays bounded;

@@ -9,6 +9,20 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Phase 12 · Gráinne’s family and the royal response — 2026-12-18
+
+Rockfleet retains ten Story pages. The family diagram distinguishes the two
+husbands, Tibbott and Donal. The pressure page pairs Gráinne’s petition
+with Bingham’s response. Both modes offer a dated account of the September
+draft, the later release and the quartering of troops in 1594. The expanded
+chronology awaits historian review. See the [Mayo source brief](content/mayo/grainne-1593-source-brief.md).
+
+The iPhone 17e simulator passed 175 unit tests and the complete dark Story
+and light Learning journeys with Reduce Motion enabled. Largest-text family
+and closing pages passed. The pronunciation disclosure check passed on
+rerun after scrolling the control clear of the bottom bar. Spoken VoiceOver
+and physical-device checks remain open.
+
 ### Phase 11 · Rockfleet Learning — 2026-12-18
 
 The landing activity illustrates each event as the learner places it.

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "pack": {
     "id": "mayo.grainne-1593",
-    "revision": 8,
+    "revision": 9,
     "scope": "representativeChapter",
     "title": "Rockfleet: harbour, household, stronghold",
     "presentation": {
@@ -287,6 +287,67 @@
         "kind": "audio",
         "value": "Tá sé anseo.",
         "status": "bundled"
+      },
+      {
+        "id": "evidence.release-c14",
+        "kind": "evidence",
+        "value": "C14",
+        "status": "historian-review-pending",
+        "evidenceRecord": {
+          "claimIDs": [
+            "C08",
+            "C10",
+            "C13",
+            "C14"
+          ],
+          "evidenceKind": "secondarySynthesis",
+          "certainty": "supportedInterpretation",
+          "dateBounds": "1591–1594",
+          "reconstructionState": "none",
+          "title": "When did they go free?",
+          "summary": "The September draft called for Tibbott and Donal to be released on bonds. Historian Emmett O’Byrne places their release in late November or early December 1593, after Gráinne threatened to take her case to the Queen again.",
+          "supports": [
+            "Bingham’s ships threatened Gráinne’s livelihood. He had her son arrested on a charge of treason and her brother detained.",
+            "Bingham quartered troops on her lands the following year."
+          ],
+          "leavesUncertain": [
+            "The draft alone cannot tell us when the men went free. The later account gives a range of dates."
+          ],
+          "citations": [
+            {
+              "repository": "Hatfield House, Cecil Papers (Salisbury MSS)",
+              "reference": "Draft letter to Sir Richard Bingham, 6 September 1593 (NLI Sources MS_UR_010761)",
+              "editionOrCalendar": "HMC Calendar of the Cecil Papers, Vol. 4 (1892), pp. 367–381",
+              "url": "https://sources.nli.ie/Record/MS_UR_010761"
+            },
+            {
+              "repository": "Royal Irish Academy",
+              "reference": "Emmett O’Byrne, O’Malley, Gráinne (Grace) (‘Granuaile’)",
+              "editionOrCalendar": "Dictionary of Irish Biography (2009) · doi:10.3318/dib.006886.v1",
+              "url": "https://www.dib.ie/biography/omalley-grainne-grace-granuaile-a6886"
+            }
+          ],
+          "rightsPosture": "citationOnlyNoImage",
+          "attributionCredit": "Salisbury MSS · NLI MS_UR_010761 · 6 September 1593\nEmmett O’Byrne · Dictionary of Irish Biography · 2009"
+        }
+      },
+      {
+        "id": "image.mayo-tudor-pressure",
+        "kind": "image",
+        "value": "mayo-tudor-pressure",
+        "status": "generated-editorial-interpretation"
+      },
+      {
+        "id": "image.mayo-sea-voyage-london",
+        "kind": "image",
+        "value": "mayo-sea-voyage-london",
+        "status": "generated-editorial-interpretation"
+      },
+      {
+        "id": "image.mayo-return-clew-bay",
+        "kind": "image",
+        "value": "mayo-return-clew-bay",
+        "status": "generated-editorial-interpretation"
       }
     ],
     "reviewGates": [
@@ -491,7 +552,7 @@
             "title": "Gráinne’s household",
             "context": "Castle · fleet · kin",
             "body": "In 1593 Gráinne’s son Tibbott was in prison. Her brother Donal was being held too.",
-            "detail": "Teaghlach can mean a family or everyone who belongs to a household.",
+            "detail": "Teaghlach can mean a family or the people of a household.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
@@ -503,13 +564,14 @@
             ],
             "resourceIDs": [
               "evidence.family-c06",
-              "source.sp63-170"
+              "source.sp63-170",
+              "image.grainne-crossing"
             ],
             "exercise": null,
             "presentation": "languageField",
             "advanceLabel": "Enter the household",
-            "visualResourceID": null,
-            "visualCaption": null,
+            "visualResourceID": "image.grainne-crossing",
+            "visualCaption": "Gráinne at sea · Generated illustration",
             "displayItems": [
               {
                 "id": "caislean",
@@ -809,22 +871,49 @@
             "legacyBeatIndex": null,
             "title": "Two marriages, two families",
             "context": "Marriage · children · followers",
-            "body": "Gráinne first married Dónal an Chogaidh Ó Flaithbheartaigh. Later she married Risdeárd an Iarainn Bourke.",
-            "detail": "Tibbott was their son. It was through the Bourke family that Gráinne became associated with Rockfleet.",
+            "body": "Two men in Gráinne’s life had almost the same name. Which one was in prison?",
+            "detail": "Her brother and her son were both prisoners in 1593.",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
             "estimatedSeconds": 95,
             "introducedLexemeIDs": [],
             "resourceIDs": [
-              "evidence.family-c06"
+              "evidence.family-c06",
+              "evidence.rockfleet-c07",
+              "evidence.release-c14"
             ],
             "exercise": null,
             "presentation": "relationshipField",
             "advanceLabel": "Look back at the bay",
             "visualResourceID": null,
             "visualCaption": null,
-            "displayItems": null
+            "displayItems": [
+              {
+                "id": "first-husband",
+                "title": "Dónal an Chogaidh Ó Flaithbheartaigh",
+                "detail": "Their son Murrough was free when the September letter was drafted.",
+                "symbol": "circle"
+              },
+              {
+                "id": "second-husband",
+                "title": "Risdeárd an Iarainn Bourke",
+                "detail": "Through this marriage Gráinne became associated with Rockfleet.",
+                "symbol": "circle"
+              },
+              {
+                "id": "son",
+                "title": "Tibbott Bourke",
+                "detail": "Gráinne and Risdeárd’s son faced a charge of treason in 1593.",
+                "symbol": "circle"
+              },
+              {
+                "id": "brother",
+                "title": "Donal na Píopa",
+                "detail": "This was the Donal Bingham held. Gráinne sought his freedom too.",
+                "symbol": "circle"
+              }
+            ]
           },
           {
             "id": "mayo.rockfleet.build-household",
@@ -1426,8 +1515,8 @@
             "legacyBeatIndex": null,
             "title": "Who lived at Rockfleet?",
             "context": "What survives · what remains open",
-            "body": "In her answers, Gráinne named her children and described how she made a living.",
-            "detail": "We can trace a family through those pages. We still don’t know who sat down together for a meal at Rockfleet.",
+            "body": "In July, Gráinne named her children for the Queen’s officials. Those names tell us who belonged to her family.",
+            "detail": "Who sat down together for a meal at Rockfleet? The papers don’t say.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
@@ -1435,13 +1524,15 @@
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.rockfleet-c07",
-              "source.sp63-170"
+              "source.sp63-170",
+              "image.mayo-tudor-pressure",
+              "evidence.family-c06"
             ],
             "exercise": null,
             "presentation": "evidenceBoundary",
             "advanceLabel": "Return to Gráinne’s family",
-            "visualResourceID": null,
-            "visualCaption": null,
+            "visualResourceID": "image.mayo-tudor-pressure",
+            "visualCaption": "An imagined coastal settlement · Generated illustration",
             "displayItems": null
           },
           {
@@ -1513,31 +1604,46 @@
             "id": "mayo.rockfleet.pressure",
             "legacyBeatIndex": null,
             "title": "What could Gráinne do now?",
-            "context": "London in 1593",
-            "body": "Gráinne said she had lost her means of making a living. Tibbott and Donal were still being held.",
-            "detail": "She took her case to London. In a petition to Elizabeth I, she asked for enough to live on.",
+            "context": "Connacht · 1593",
+            "body": "Sir Richard Bingham, Elizabeth’s governor in Connacht, sent ships that threatened Gráinne’s livelihood. He held Donal and accused Tibbott of treason.",
+            "detail": "Gráinne went to London to ask Elizabeth I to overrule him.",
             "visibility": "both",
             "requirement": "bothRequired",
             "kind": "narrative",
             "estimatedSeconds": 85,
             "introducedLexemeIDs": [],
             "resourceIDs": [
-              "evidence.pressure-c08"
+              "evidence.pressure-c08",
+              "image.mayo-sea-voyage-london",
+              "evidence.release-c14"
             ],
             "exercise": null,
             "presentation": "pressureField",
             "advanceLabel": "Continue",
-            "visualResourceID": null,
-            "visualCaption": null,
-            "displayItems": null
+            "visualResourceID": "image.mayo-sea-voyage-london",
+            "visualCaption": "A galley in rough water · Generated illustration",
+            "displayItems": [
+              {
+                "id": "petition",
+                "title": "Gráinne’s petition · July",
+                "detail": "She asked Elizabeth I for enough to live on and offered to fight the Queen’s enemies.",
+                "symbol": "circle"
+              },
+              {
+                "id": "reply",
+                "title": "Bingham’s letters · August",
+                "detail": "He told the Queen’s adviser that Gráinne was a rebel and dismissed her complaints.",
+                "symbol": "circle"
+              }
+            ]
           },
           {
             "id": "mayo.rockfleet.story-consequence",
             "legacyBeatIndex": null,
             "title": "Why leave Mayo?",
             "context": "Castle · boats · household",
-            "body": "The castle could shelter Gráinne’s household. It couldn’t free her son or her brother.",
-            "detail": "She had put her case to the Queen. Would Elizabeth intervene?",
+            "body": "Rockfleet could shelter a boat. Its walls couldn’t free Tibbott or Donal. For that, Gráinne crossed the sea to London.",
+            "detail": "Would Elizabeth intervene?",
             "visibility": "storyOnly",
             "requirement": "storyRequired",
             "kind": "narrative",
@@ -1545,14 +1651,34 @@
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.pressure-c08",
-              "image.grainne-crossing"
+              "image.grainne-crossing",
+              "evidence.release-c14"
             ],
             "exercise": null,
             "presentation": "closingQuestion",
             "advanceLabel": "Finish at Rockfleet",
             "visualResourceID": "image.grainne-crossing",
             "visualCaption": "Gráinne on the crossing · Generated illustration",
-            "displayItems": null
+            "displayItems": [
+              {
+                "id": "draft",
+                "title": "6 September 1593",
+                "detail": "A draft from Elizabeth’s court directed Bingham to release both men on bonds. They would have to give guarantees.",
+                "symbol": "circle"
+              },
+              {
+                "id": "release",
+                "title": "Late November or early December",
+                "detail": "Gráinne was back in Ireland. Only after she threatened to appeal again did Bingham let Tibbott and Donal go.",
+                "symbol": "circle"
+              },
+              {
+                "id": "aftermath",
+                "title": "1594",
+                "detail": "The men were free. But Bingham sent soldiers to live on Gráinne’s lands.",
+                "symbol": "circle"
+              }
+            ]
           },
           {
             "id": "mayo.rockfleet.fill-gap",
@@ -1652,7 +1778,7 @@
             "legacyBeatIndex": null,
             "title": "The people behind the walls",
             "context": "The journey to London",
-            "body": "Gráinne had a castle on the bay. What took her to London was the future of her household.",
+            "body": "Gráinne crossed the sea for Tibbott and Donal. Months passed before her son and brother went free.",
             "detail": "What was the Irish word for her household?",
             "visibility": "learningOnly",
             "requirement": "learningRequired",
@@ -1661,13 +1787,14 @@
             "introducedLexemeIDs": [],
             "resourceIDs": [
               "evidence.pressure-c08",
-              "image.clew-bay"
+              "evidence.release-c14",
+              "image.mayo-return-clew-bay"
             ],
             "exercise": null,
             "presentation": "languageField",
             "advanceLabel": "Remember the household",
-            "visualResourceID": "image.clew-bay",
-            "visualCaption": "Clew Bay · Generated illustration",
+            "visualResourceID": "image.mayo-return-clew-bay",
+            "visualCaption": "Back on Clew Bay · Generated illustration",
             "displayItems": null
           },
           {

@@ -155,6 +155,7 @@ private extension CountyNarrativePage {
     // Keep each account and its source together in the reading order.
     var rockfleetReading: some View {
         let openingImage = page.presentation == .tidalMeasure || page.presentation == .closingQuestion
+            || page.presentation == .pressureField || page.presentation == .evidenceBoundary
         let dark = page.presentation == .pressureField
         let inset = EditorialLayout.pageInset
         return VStack(alignment: .leading, spacing: 20) {
@@ -170,18 +171,28 @@ private extension CountyNarrativePage {
             if !openingImage, visual != nil { scene }
 
             VStack(alignment: .leading, spacing: 14) {
-                NarrativeProse(page: page, inverted: dark, detailStyle: .turn)
-                if page.presentation == .languageField {
-                    ForEach(items) { item in
-                        VStack(alignment: .leading, spacing: 2) {
-                            SpokenWordRow(irish: item.title, meaning: item.detail)
-                            if let word = pack.targetWords.first(where: {
-                                $0.ga.caseInsensitiveCompare(item.title) == .orderedSame
-                            }) {
-                                SoundLensDisclosure(word: word)
-                            }
-                        }
+                switch page.presentation {
+                case .languageField where page.id == "mayo.rockfleet.household":
+                    storyParagraph(page.body)
+                    // Keep the word for this family beside their names. The pack
+                    // retains the original order for Collection and Return.
+                    if let household = items.first(where: { $0.id == "teaghlach" }) {
+                        householdWord(household)
                     }
+                    if let detail = page.detail {
+                        Text(detail).font(.body).foregroundStyle(Theme.inkSoft)
+                    }
+                    ForEach(items.filter { $0.id != "teaghlach" }) { householdWord($0) }
+                case .relationshipField:
+                    RockfleetFamily(page: page)
+                case .pressureField:
+                    pressureAccounts
+                case .closingQuestion:
+                    storyParagraph(page.body)
+                    aftermath
+                default:
+                    NarrativeProse(page: page, detailStyle: .turn)
+                    if page.id == "mayo.rockfleet.learning-consequence" { aftermath }
                 }
                 evidence(rockfleetSource, inverted: dark)
             }
@@ -191,6 +202,9 @@ private extension CountyNarrativePage {
         .padding(.top, openingImage ? 0 : 24)
         .padding(.bottom, 24)
         .background(dark ? Theme.atlantic : Color.clear)
+        .transformEnvironment(\.colorScheme) { scheme in
+            if dark { scheme = .dark }
+        }
     }
 
     var scene: some View {
@@ -198,9 +212,79 @@ private extension CountyNarrativePage {
             image(height: dynamicTypeSize.isAccessibilitySize ? 146 : 176)
             Text(page.visualCaption ?? "")
                 .font(.footnote)
-                .foregroundStyle(Theme.inkSoft)
+                .foregroundStyle(page.presentation == .pressureField ? Theme.salt : Theme.inkSoft)
                 .padding(.horizontal, EditorialLayout.pageInset)
                 .accessibilityHidden(true)
+        }
+    }
+
+    func householdWord(_ item: CountyNarrativeDisplayItem) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            SpokenWordRow(irish: item.title, meaning: item.detail)
+            if let word = pack.targetWords.first(where: {
+                $0.ga.caseInsensitiveCompare(item.title) == .orderedSame
+            }) {
+                SoundLensDisclosure(word: word)
+            }
+        }
+    }
+
+    func storyParagraph(_ text: String, inverted: Bool = false) -> some View {
+        Text(text)
+            .font(.system(.title3, design: .serif))
+            .foregroundStyle(inverted ? Theme.salt : Theme.ink)
+            .lineSpacing(4)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    var pressureAccounts: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            storyParagraph(page.body, inverted: true)
+            ForEach(items) { account in
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(account.title).font(.headline).foregroundStyle(Theme.weatheredGold)
+                    Text(account.detail).font(.body).foregroundStyle(Theme.salt).lineSpacing(3)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+            }
+            if let detail = page.detail {
+                Divider().overlay(Theme.salt.opacity(0.5))
+                storyParagraph(detail, inverted: true)
+            }
+        }
+    }
+
+    @ViewBuilder
+    var aftermath: some View {
+        // The same dated account follows the question in Story and the recall cue in Learning.
+        if let ending = pack.page(id: "mayo.rockfleet.story-consequence"),
+           let events = ending.displayItems, !events.isEmpty {
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: 20) {
+                    ForEach(events) { event in
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(event.title).font(.headline).foregroundStyle(Theme.moss)
+                            Text(event.detail).font(.body).foregroundStyle(Theme.ink).lineSpacing(3)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityElement(children: .combine)
+                        .padding(.leading, 22)
+                        .overlay(alignment: .topLeading) {
+                            Circle().fill(Theme.moss).frame(width: 9, height: 9).padding(.top, 7)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 12)
+            } label: {
+                Text(page.presentation == .closingQuestion ? (ending.detail ?? "What happened next?") : "How did they go free?")
+                    .font(.system(.title3, design: .serif, weight: .semibold))
+                    .foregroundStyle(Theme.moss)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            }
+            .tint(Theme.moss)
         }
     }
 
@@ -210,6 +294,7 @@ private extension CountyNarrativePage {
         case .relationshipField: "Gráinne’s family in the record"
         case .connectedSystem: "The castle and the family"
         case .evidenceBoundary: "The walls and the papers"
+        case .closingQuestion: "The petition and the release"
         default: page.resourceIDs.contains(MayoEvidence.pressure.id)
             ? "Gráinne’s July petition" : "Her family in the July papers"
         }
@@ -226,6 +311,77 @@ private extension CountyNarrativePage {
         }
         .padding(.horizontal, EditorialLayout.pageInset)
         .padding(.top, 40)
+    }
+}
+
+/// Keep names and relationships readable even with all the notes closed.
+private struct RockfleetFamily: View {
+    let page: CountyStoryPage
+    @State private var expanded: String?
+
+    private func role(_ id: String) -> String {
+        switch id {
+        case "first-husband": "First husband"
+        case "second-husband": "Second husband"
+        case "son": "Son with Risdeárd"
+        case "brother": "Brother"
+        default: "Family"
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(page.body).font(.system(.title3, design: .serif)).foregroundStyle(Theme.ink)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Gráinne Ní Mháille")
+                    .font(.system(.title2, design: .serif, weight: .bold))
+                    .foregroundStyle(Theme.moss)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, 6)
+                ForEach(page.displayItems ?? []) { person in
+                    let child = person.id == "son"
+                    DisclosureGroup(isExpanded: Binding(
+                        get: { expanded == person.id },
+                        set: { expanded = $0 ? person.id : nil }
+                    )) {
+                        Text(person.detail)
+                            .font(.body)
+                            .foregroundStyle(Theme.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.bottom, 12)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(role(person.id)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.moss)
+                            Text(person.title).font(.system(.title3, design: .serif)).foregroundStyle(Theme.ink).multilineTextAlignment(.leading)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                        .padding(.vertical, 8)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(person.title), \(role(person.id))")
+                    }
+                    .tint(Theme.moss)
+                    .padding(.leading, child ? 42 : 22)
+                    .overlay(alignment: .topLeading) {
+                        Path { path in
+                            path.move(to: CGPoint(x: child ? 25 : 5, y: 0))
+                            path.addLine(to: CGPoint(x: child ? 25 : 5, y: 18))
+                            path.addLine(to: CGPoint(x: child ? 36 : 16, y: 18))
+                        }
+                        .stroke(Theme.moss, lineWidth: 1)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                    }
+                    .background(alignment: .leading) {
+                        if person.id != "brother" {
+                            Rectangle().fill(Theme.moss).frame(width: 1).padding(.leading, 4.5)
+                        }
+                    }
+                }
+            }
+            if let detail = page.detail { Text(detail).foregroundStyle(Theme.inkSoft) }
+        }
     }
 }
 

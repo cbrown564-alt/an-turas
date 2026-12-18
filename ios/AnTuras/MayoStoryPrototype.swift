@@ -429,6 +429,7 @@ enum MayoEvidence: String, CaseIterable, Identifiable {
     case place = "evidence.rockfleet-c07"
     case family = "evidence.family-c06"
     case pressure = "evidence.pressure-c08"
+    case release = "evidence.release-c14"
     case questions = "source.sp63-170"
 
     var id: String { rawValue }
@@ -438,6 +439,7 @@ enum MayoEvidence: String, CaseIterable, Identifiable {
         case .place: return "Rockfleet at the water’s edge"
         case .family: return "Gráinne’s family in the record"
         case .pressure: return "What Gráinne asked for"
+        case .release: return "When did they go free?"
         case .questions: return "The questions and answers"
         }
     }
@@ -450,6 +452,7 @@ enum MayoEvidence: String, CaseIterable, Identifiable {
             return "Gráinne’s answers name her children and describe her marriages. A September draft letter from Elizabeth to Bingham also names Tibbott, her son, and Donal, her brother. Neither document tells us who lived at Rockfleet."
         case .pressure:
             return "Gráinne’s petition asks for help securing enough to live on. It tells us how she presented her losses to the Crown. It cannot settle every dispute about what happened."
+        case .release: return "The September draft called for Tibbott and Donal to be released on bonds. Historian Emmett O’Byrne places their release in late November or early December 1593, after Gráinne threatened to take her case to the Queen again."
         case .questions:
             return "The first page shows the questions put to Gráinne. Her answers are a separate part of the record. Neither gives us a full account of her private life."
         }
@@ -460,6 +463,7 @@ enum MayoEvidence: String, CaseIterable, Identifiable {
         case .place: return "Heritage Ireland · Rockfleet Castle, County Mayo"
         case .family: return "The National Archives · SP 63/170, f. 202 · Answers, July 1593\nSalisbury MSS · NLI MS_UR_010761 · Draft letter, 6 September 1593"
         case .pressure: return "The National Archives · SP 63/170, f. 204 · Petition, July 1593"
+        case .release: return "Salisbury MSS · NLI MS_UR_010761 · 6 September 1593\nEmmett O’Byrne · Dictionary of Irish Biography · 2009"
         case .questions: return "The National Archives · SP 63/170, ff. 201–202 · July 1593"
         }
     }

@@ -347,6 +347,19 @@ final class AtlasProgressTests: XCTestCase {
         XCTAssertTrue(report.missingAudioIDs.isEmpty)
     }
 
+    func testRockfleetFamilyAndReleaseKeepTheDocumentAndLaterAccountDistinct() throws {
+        let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: RockfleetMemory.packID))
+        let family = try XCTUnwrap(pack.page(id: "mayo.rockfleet.kin-detail"))
+        XCTAssertEqual(family.displayItems?.map(\.id), ["first-husband", "second-husband", "son", "brother"])
+        let ending = try XCTUnwrap(pack.page(id: "mayo.rockfleet.story-consequence"))
+        XCTAssertEqual(ending.displayItems?.map(\.id), ["draft", "release", "aftermath"])
+        for suffix in ["pressure", "story-consequence", "learning-consequence"] {
+            let page = try XCTUnwrap(pack.page(id: "mayo.rockfleet." + suffix))
+            XCTAssertTrue(page.resourceIDs.contains(MayoEvidence.release.id))
+            XCTAssertTrue(page.visualCaption?.contains("Generated illustration") == true)
+        }
+    }
+
     func testRockfleetStoryCarriesAuthoredVisualPacingInThePack() throws {
         let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "mayo.grainne-1593"))
         let storyPages = pack.pages(for: .story)

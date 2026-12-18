@@ -713,6 +713,25 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Story"].exists)
     }
 
+    func testRockfleetFamilyAtLargestText() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--mode", "story",
+            "--page", "mayo.rockfleet.kin-detail", "--fresh-county-pack",
+            "--transient-test-state", "--appearance", "light",
+            "-UIPreferredContentSizeCategoryName", UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue
+        ]
+        app.launch()
+        let brother = "Donal na Píopa, Brother"
+        tapReadingButton(brother, above: "Look back at the bay", in: app)
+        let note = app.staticTexts["This was the Donal Bingham held. Gráinne sought his freedom too."]
+        XCTAssertTrue(note.waitForExistence(timeout: 3))
+        for _ in 0..<3 where !note.isHittable { app.swipeUp() }
+        keepScreenshot(named: "Family relationship at largest size", from: app)
+        XCTAssertLessThanOrEqual(note.frame.maxX, app.frame.maxX - 12)
+    }
+
     func testRockfleetClosingAtLargestText() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -727,7 +746,7 @@ final class AtlasFlowUITests: XCTestCase {
         let scene = app.descendants(matching: .any)["county-visual-mayo.rockfleet.story-consequence"]
         XCTAssertTrue(scene.label.contains("Generated illustration"))
         keepScreenshot(named: "Crossing large", from: app)
-        let link = app.buttons["Gráinne’s July petition"]
+        let link = app.buttons["The petition and the release"]
         for _ in 0..<8 where !link.isHittable || link.frame.maxY > app.frame.maxY - 130 { app.swipeUp() }
         XCTAssertTrue(link.isHittable)
         keepScreenshot(named: "Question large", from: app)
@@ -756,9 +775,28 @@ final class AtlasFlowUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), "Missing Story page: \(title)")
             keepScreenshot(named: "Story page \(index + 1)", from: app)
             if title == "Two marriages, two families" {
-                tapButton("Gráinne’s family in the record", in: app)
+                tapReadingButton("Tibbott Bourke, Son with Risdeárd", above: action, in: app)
+                XCTAssertTrue(app.staticTexts["Gráinne and Risdeárd’s son faced a charge of treason in 1593."].waitForExistence(timeout: 3))
+                keepScreenshot(named: "Tibbott and his parents", from: app)
+                tapReadingButton("Donal na Píopa, Brother", above: action, in: app)
+                XCTAssertTrue(app.staticTexts["This was the Donal Bingham held. Gráinne sought his freedom too."].waitForExistence(timeout: 3))
+                tapReadingButton("Gráinne’s family in the record", above: action, in: app)
                 XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'NLI MS_UR_010761'")).firstMatch.waitForExistence(timeout: 5))
                 keepScreenshot(named: "Family guide", from: app)
+                app.navigationBars.buttons.firstMatch.tap()
+            }
+            if title == "What could Gráinne do now?" {
+                app.swipeUp()
+                keepScreenshot(named: "The two accounts", from: app)
+            }
+            if title == "Why leave Mayo?" {
+                tapReadingButton("Would Elizabeth intervene?", above: action, in: app)
+                let release = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Late November or early December'")).firstMatch
+                XCTAssertTrue(release.waitForExistence(timeout: 3))
+                app.swipeUp()
+                keepScreenshot(named: "After the crossing", from: app)
+                tapReadingButton("The petition and the release", above: action, in: app)
+                XCTAssertTrue(app.staticTexts["When did they go free?"].waitForExistence(timeout: 5))
                 app.navigationBars.buttons.firstMatch.tap()
             }
             if action == "What do we know?" {
@@ -968,7 +1006,8 @@ final class AtlasFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Gráinne’s household"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Household", from: app)
-        tapButton("Hear teaghlach, family / household", in: app)
+        tapReadingButton("Hear teaghlach, family / household", above: "Enter the household", in: app)
+        XCTAssertEqual(app.buttons["Hear teaghlach, family / household"].value as? String, "Played")
         tapButton("Enter the household", in: app)
 
         XCTAssertTrue(app.staticTexts["Tap the matching pairs"].waitForExistence(timeout: 5))
@@ -1075,6 +1114,10 @@ final class AtlasFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.buttons["Remember the household"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Household question", from: app)
+        tapReadingButton("How did they go free?", above: "Remember the household", in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '6 September 1593'")).firstMatch.waitForExistence(timeout: 3))
+        app.swipeUp()
+        keepScreenshot(named: "The release in Learning", from: app)
         tapButton("Remember the household", in: app)
 
         XCTAssertTrue(app.staticTexts["Can you write it again?"].waitForExistence(timeout: 5))
@@ -1479,6 +1522,20 @@ final class AtlasFlowUITests: XCTestCase {
         return button
     }
 
+    // A partially visible row can report hittable when its centre is under the chapter bar.
+    private func tapReadingButton(_ label: String, above action: String, in app: XCUIApplication) {
+        let button = app.buttons[label]
+        let bar = app.buttons[action]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        XCTAssertTrue(bar.waitForExistence(timeout: 3))
+        for _ in 0..<6 where !button.isHittable || button.frame.midY >= bar.frame.minY - 8 {
+            app.swipeUp()
+        }
+        XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+        XCTAssertLessThan(button.frame.midY, bar.frame.minY)
+        button.tap()
+    }
+
     private func tapButton(
         _ label: String,
         in app: XCUIApplication,
@@ -1569,10 +1626,7 @@ final class AtlasFlowUITests: XCTestCase {
             "--appearance", "dark",
         ]
         narrativeApp.launch()
-        let lensButton = narrativeApp.buttons["How the spelling works for caisleán"]
-        XCTAssertTrue(lensButton.waitForExistence(timeout: 5))
-        XCTAssertGreaterThanOrEqual(lensButton.frame.height, 44)
-        lensButton.tap()
+        tapReadingButton("How the spelling works for caisleán", above: "Enter the household", in: narrativeApp)
         XCTAssertTrue(narrativeApp.staticTexts["kash-lawn"].waitForExistence(timeout: 3))
         keepScreenshot(named: "Sound lens expanded — dark", from: narrativeApp)
         narrativeApp.terminate()
