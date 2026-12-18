@@ -986,3 +986,113 @@ struct CountySilhouette: Shape {
             .translatedBy(x: -bounds.midX, y: -bounds.midY))
     }
 }
+
+// MARK: Atlas tabs
+
+extension AtlasTab {
+    var title: String {
+        switch self {
+        case .island: "An tOileán"
+        case .story: "An Scéal"
+        case .collection: "An Cnuasach"
+        case .returning: "Ar Ais"
+        }
+    }
+
+    /// The system tab bar takes a template image. Keep every frame on the
+    /// same optical centre so a moving page never shifts the tab caption.
+    func glyph(selected: Bool, progress t: CGFloat, scale: CGFloat) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = scale
+        return UIGraphicsImageRenderer(size: CGSize(width: 28, height: 26), format: format).image { renderer in
+            let c = renderer.cgContext
+            c.setLineJoin(.round)
+            c.setLineCap(.round)
+            c.setLineWidth(selected ? 2.1 : 1.7)
+            let lift = sin(.pi * t)
+            func stroke(_ points: [CGPoint]) {
+                c.addLines(between: points)
+                c.strokePath()
+            }
+            func cut(_ draw: () -> Void) {
+                c.saveGState()
+                c.setBlendMode(.clear)
+                draw()
+                c.restoreGState()
+            }
+            switch self {
+            case .island:
+                let radius = 11.25 + 0.65 * lift
+                let start = -CGFloat.pi / 2
+                c.addArc(center: CGPoint(x: 14, y: 13), radius: radius, startAngle: start,
+                         endAngle: start + .pi * 2 * (0.68 + 0.32 * t), clockwise: false)
+                c.strokePath()
+                let height = (selected ? 16.5 : 15) + 1.6 * lift
+                let coast = IrelandOutline().path(in: CGRect(x: 4, y: 13 - height / 2, width: 20, height: height))
+                c.addPath(coast.cgPath)
+                c.fillPath()
+            case .story:
+                // The two leaves meet at a low spine. The loose leaf travels
+                // over the gutter as the story opens.
+                for side in [-1.0, 1.0] as [CGFloat] {
+                    c.saveGState()
+                    c.translateBy(x: 14, y: 0)
+                    c.scaleBy(x: side, y: 1)
+                    c.move(to: CGPoint(x: 0, y: 6))
+                    c.addQuadCurve(to: CGPoint(x: 12, y: 4), control: CGPoint(x: 5, y: 2.5))
+                    c.addLine(to: CGPoint(x: 12, y: 20))
+                    c.addQuadCurve(to: CGPoint(x: 0, y: 22.5), control: CGPoint(x: 5, y: 19))
+                    c.closePath()
+                    c.drawPath(using: selected ? .fillStroke : .stroke)
+                    if selected {
+                        cut { c.fill(CGRect(x: 0, y: 5, width: 0.85, height: 18.5)) }
+                    }
+                    c.restoreGState()
+                }
+                let leaf = 8 * cos(.pi * t)
+                func page() {
+                    stroke([CGPoint(x: 14, y: 6), CGPoint(x: 14 + leaf, y: 3.5 - 2 * lift),
+                            CGPoint(x: 14 + leaf, y: 19 - 2 * lift), CGPoint(x: 14, y: 22)])
+                }
+                c.setLineWidth(1.45)
+                if selected { cut(page) } else { page() }
+            case .collection:
+                // Pivot the saved pieces around their common foot.
+                for side in [-1.0, 1.0] as [CGFloat] {
+                    c.saveGState()
+                    c.translateBy(x: 14, y: 22)
+                    c.rotate(by: side * (0.36 + lift * 0.19))
+                    c.addPath(CGPath(roundedRect: CGRect(x: -7, y: -17, width: 14, height: 17),
+                                     cornerWidth: 1.8, cornerHeight: 1.8, transform: nil))
+                    c.strokePath()
+                    c.restoreGState()
+                }
+                let card = CGRect(x: 6.8, y: 4 - 2 * lift, width: 14.4, height: 19)
+                cut { c.fill(card.insetBy(dx: -1, dy: -1)) }
+                c.addPath(CGPath(roundedRect: card, cornerWidth: 2, cornerHeight: 2, transform: nil))
+                c.drawPath(using: selected ? .fillStroke : .stroke)
+                func ribbon() {
+                    c.addLines(between: [CGPoint(x: 11, y: card.minY), CGPoint(x: 11, y: card.minY + 10),
+                                         CGPoint(x: 14, y: card.minY + 8), CGPoint(x: 17, y: card.minY + 10),
+                                         CGPoint(x: 17, y: card.minY)])
+                    c.fillPath()
+                }
+                if selected { cut(ribbon) } else { ribbon() }
+            case .returning:
+                c.translateBy(x: 14, y: 13)
+                c.saveGState()
+                c.rotate(by: (1 - t) * 1.45)
+                c.addArc(center: .zero, radius: 10.6, startAngle: 2.72, endAngle: -2.45, clockwise: true)
+                c.strokePath()
+                stroke([CGPoint(x: -8.5, y: -12), CGPoint(x: -8.5, y: -6), CGPoint(x: -2.5, y: -6)])
+                c.restoreGState()
+                // The rising and falling stroke echoes slow replay.
+                c.move(to: CGPoint(x: -5.5, y: 1))
+                c.addCurve(to: CGPoint(x: 5.5, y: 1),
+                           control1: CGPoint(x: -1, y: -6 - 3 * lift),
+                           control2: CGPoint(x: 1, y: 8 + 3 * lift))
+                c.strokePath()
+            }
+        }.withRenderingMode(.alwaysTemplate)
+    }
+}

@@ -368,6 +368,7 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
 
 ### Brand Marks
 
+- **Main navigation.** Keep the native tab bar and its Irish labels. An tOileán closes the ring around Ireland. An Scéal turns one page. An Cnuasach fans out bookmarked cards. Ar Ais turns a return arrow around the listening wave. Keep each drawing centred above its label as it moves. Animate once on selection, never while waiting. Reduce Motion shows the settled drawing immediately.
 - **App icon — Éire sa bhfáinne.** The island in salt inside a weathered-gold ring on Atlantic ground. It carries no letters. `tools/render_app_icon.swift` draws it from the same outline as `IrelandShape.swift` and writes the default, dark, and tinted appearances.
 - **Wordmark — ogham underline.** "An Turas" is set in the story serif. TURAS is cut in ogham on a stemline beneath the second word, following the same stroke grammar as `Ogham.swift`. It appears once, at the first-run opening, where it replaces the name in the screen's context label. It carves in left to right on first appearance; Reduce Motion shows it already carved. Its accessible name is "An Turas", and the ogham is not read out separately.
 - **Fada tick.** A correct verdict uses a tick whose long stroke is a síneadh fada: thin at the foot, flared toward a rounded head. It draws once, short stroke first. It replaces `checkmark` and `checkmark.circle.fill` in exercise verdicts, completion capabilities, conversation learner rows and review results. It is decorative, so the verdict text carries the meaning.

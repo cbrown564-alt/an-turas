@@ -441,6 +441,31 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["story-Offaly"].isHittable)
     }
 
+    func testAtlasTabSelection() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        for appearance in ["light", "dark"] {
+            app.launchArguments = ["--atlas-open", "--transient-test-state", "--appearance", appearance]
+            if appearance == "dark" {
+                app.launchArguments += ["-UIPreferredContentSizeCategoryName",
+                                        UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue]
+            }
+            app.launch()
+            let tabs = app.tabBars.buttons
+            XCTAssertTrue(tabs["An tOileán"].waitForExistence(timeout: 6))
+            XCTAssertTrue(tabs["An tOileán"].isSelected)
+            for title in ["An Scéal", "An Cnuasach", "Ar Ais", "An tOileán"] {
+                let button = tabs[title]
+                XCTAssertTrue(button.isHittable)
+                XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+                XCTAssertGreaterThanOrEqual(button.frame.width, 44)
+                button.tap()
+                XCTAssertTrue(button.isSelected)
+                keepScreenshot(named: "\(title) — \(appearance)", from: app)
+            }
+        }
+    }
+
     func testAtlasMapAndFilters() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--atlas-open", "--transient-test-state", "--appearance", "light"]

@@ -197,7 +197,28 @@ struct AtlasPrototypeView: View {
         }
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
+    private func tabLabel(_ tab: AtlasTab, progress: CGFloat) -> some View {
+        Label {
+            Text(tab.title)
+        } icon: {
+            Image(uiImage: tab.glyph(selected: atlas.tab == tab,
+                                     progress: atlas.tab == tab ? progress : 1,
+                                     scale: displayScale))
+        }
+    }
+
     private var atlasTabs: some View {
+        KeyframeAnimator(initialValue: CGFloat(1), trigger: atlas.tab) { phase in
+            atlasTabs(progress: reduceMotion ? 1 : phase)
+        } keyframes: { _ in
+            MoveKeyframe(CGFloat(0))
+            CubicKeyframe(CGFloat(1), duration: reduceMotion ? 0 : 0.46, endVelocity: 0)
+        }
+    }
+
+    private func atlasTabs(progress: CGFloat) -> some View {
         TabView(selection: $atlas.tab) {
             IslandAtlasView(
                 onOpenMayo: { path.append(.mayoDossier) },
@@ -205,7 +226,7 @@ struct AtlasPrototypeView: View {
                 onOpenPersonalSearch: { path.append(.personalSearch(.either)) }
             )
             .tag(AtlasTab.island)
-            .tabItem { Label("An tOileán", systemImage: "map") }
+            .tabItem { tabLabel(.island, progress: progress) }
 
             CurrentStoryView(
                 onOpenMayoStory: beginStory,
@@ -214,7 +235,7 @@ struct AtlasPrototypeView: View {
                 onOpenCountyDossier: { path.append(.launchCountyDossier($0)) }
             )
             .tag(AtlasTab.story)
-            .tabItem { Label("An Scéal", systemImage: "book.pages") }
+            .tabItem { tabLabel(.story, progress: progress) }
 
             AtlasCollectionView(
                 onOpenEvidence: { path.append(.evidence) },
@@ -224,11 +245,11 @@ struct AtlasPrototypeView: View {
                 onOpenPersonalSearch: { path.append(.personalSearch(.either)) }
             )
             .tag(AtlasTab.collection)
-            .tabItem { Label("An Cnuasach", systemImage: "square.grid.2x2") }
+            .tabItem { tabLabel(.collection, progress: progress) }
 
             AtlasReturnView(onOpenEvidence: { path.append(.evidence) })
                 .tag(AtlasTab.returning)
-                .tabItem { Label("Ar Ais", systemImage: "arrow.uturn.backward") }
+                .tabItem { tabLabel(.returning, progress: progress) }
         }
         .tint(Theme.moss)
         .toolbarBackground(Theme.bg, for: .tabBar)

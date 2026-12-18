@@ -9,6 +9,21 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Main navigation — 2026-12-18
+
+The four tab drawings in `BrandMarks.swift` replace `map`, `book.pages`,
+`square.grid.2x2` and `arrow.uturn.backward`. The fanned cards distinguish
+saved material from an inbox. The wave inside Ar Ais echoes replay and
+keeps the return action distinct from the back button.
+
+On the iPhone 17 simulator, `testAtlasTabSelection` passed in light mode
+and in dark mode at maximum text size. It checks tab names, selection
+and 44 pt targets. The focused test bundle omitted unrelated media.
+The test build also ran with the glyphs’ Reduce Motion branch forced on.
+The recordings and test results moved from `tmp/navigation-check/` to
+`tmp/brand-marks/navigation/` under the same names.
+Spoken VoiceOver and recognition by learners remain unchecked.
+
 ### Phase 16 · Complete experience checks — 2026-12-18
 
 Audio session changes and player startup run on a serial queue. Listening
