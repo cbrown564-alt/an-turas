@@ -72,8 +72,7 @@ struct AtlasCollectionView: View {
     private var shelf: CollectionShelf {
         if let selection { return selection }
         if !appState.savedPersonalSubjects.isEmpty { return .saved }
-        if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
-           let memory = RockfleetMemory(atlas: atlas, pack: pack), !memory.words.isEmpty {
+        if let memory = rockfleetMemory, !memory.words.isEmpty {
             return .words
         }
         if !atlas.carriedWordsByCounty().isEmpty { return .words }
@@ -87,13 +86,17 @@ struct AtlasCollectionView: View {
     @State private var showingMemory = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private var rockfleetMemory: RockfleetMemory? {
+        CountyStoryPackCatalog.pack(id: RockfleetMemory.packID)
+            .flatMap { RockfleetMemory(atlas: atlas, pack: $0) }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text("An Cnuasach").font(.tideDisplay)
                     .foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-                if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
-                   let memory = RockfleetMemory(atlas: atlas, pack: pack) {
+                if let memory = rockfleetMemory {
                     Button { showingMemory = true } label: {
                         VStack(alignment: .leading, spacing: 12) {
                             RockfleetCover(image: memory.coverImage)
@@ -113,20 +116,6 @@ struct AtlasCollectionView: View {
                     .accessibilityLabel("Revisit Rockfleet")
                     .accessibilityValue(memory.summary)
                     .accessibilityHint("Opens your chapter preview with Gráinne Ní Mháille. Generated illustration.")
-                    .sheet(isPresented: $showingMemory) {
-                        NavigationStack {
-                            ScrollView {
-                                RockfleetMemoryView(memory: memory, completing: false)
-                                    .padding(.horizontal, EditorialLayout.pageInset)
-                                    .padding(.bottom, 32)
-                                    .frame(maxWidth: EditorialLayout.readingWidth)
-                            }
-                            .background(Theme.bg.ignoresSafeArea())
-                            .navigationTitle("An Cnuasach")
-                            .navigationBarTitleDisplayMode(.inline)
-                            .toolbar { Button("Done") { showingMemory = false } }
-                        }
-                    }
                 }
 
                 if typeSize > .xLarge {
@@ -152,6 +141,24 @@ struct AtlasCollectionView: View {
             .padding(.bottom, 34)
             .frame(maxWidth: 700)
             .frame(maxWidth: .infinity)
+        }
+        // The same replay controls can appear on the Words shelf and in the sheet.
+        .accessibilityHidden(showingMemory)
+        .sheet(isPresented: $showingMemory) {
+            if let memory = rockfleetMemory {
+                NavigationStack {
+                    ScrollView {
+                        RockfleetMemoryView(memory: memory, completing: false)
+                            .padding(.horizontal, EditorialLayout.pageInset)
+                            .padding(.bottom, 32)
+                            .frame(maxWidth: EditorialLayout.readingWidth)
+                    }
+                    .background(Theme.bg.ignoresSafeArea())
+                    .navigationTitle("An Cnuasach")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { Button("Done") { showingMemory = false } }
+                }
+            }
         }
         // Keep the scrolling shelf clear of the status and tab bars.
         .padding(.vertical, 8)
@@ -386,8 +393,7 @@ struct AtlasCollectionView: View {
         VStack(alignment: .leading, spacing: 14) {
             let countyWords = atlas.carriedWordsByCounty()
             let wordCount = countyWords.reduce(0) { $0 + $1.words.count }
-            if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
-               let memory = RockfleetMemory(atlas: atlas, pack: pack), !memory.words.isEmpty {
+            if let memory = rockfleetMemory, !memory.words.isEmpty {
                 HStack(spacing: 12) {
                     StoryGlyph(sign: .tower)
                     Text("From the Rockfleet preview")
