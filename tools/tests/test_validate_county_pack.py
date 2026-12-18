@@ -54,6 +54,9 @@ class BundledPacksValidate(unittest.TestCase):
         self.assertGreater(report.learning_minutes, 0)
         # The representative chapter fully stages its two proven lexemes.
         self.assertEqual(report.lifecycle_covered, 2)
+        self.assertEqual(report.contract_authored, 13)
+        self.assertEqual(report.contract_adapted, 0)
+        self.assertEqual(report.distractors_mapped, report.distractor_count)
         self.assertIn("Native-speaker audio QA", report.open_review_gates)
 
 
@@ -231,6 +234,16 @@ class LexemeConvention(unittest.TestCase):
 class AddedRules(unittest.TestCase):
     def setUp(self):
         self.pack = load(MAYO_PACK)
+        # Strip authored contracts on the copy so each mutation test isolates
+        # one injected contract rule cleanly.
+        for chapter in self.pack["pack"]["chapters"]:
+            for page in chapter["pages"]:
+                exercise = page.get("exercise")
+                if not exercise:
+                    continue
+                exercise.pop("learningContract", None)
+                for option in exercise.get("options", []):
+                    option.pop("misconceptionID", None)
 
     def _expect(self, code):
         with self.assertRaises(v.PackValidationError) as ctx:
@@ -347,6 +360,16 @@ class AddedRules(unittest.TestCase):
 class MirroredSwiftRules(unittest.TestCase):
     def setUp(self):
         self.pack = load(MAYO_PACK)
+        # Strip authored contracts on the copy so each mutation test isolates
+        # one injected contract rule cleanly.
+        for chapter in self.pack["pack"]["chapters"]:
+            for page in chapter["pages"]:
+                exercise = page.get("exercise")
+                if not exercise:
+                    continue
+                exercise.pop("learningContract", None)
+                for option in exercise.get("options", []):
+                    option.pop("misconceptionID", None)
 
     def _expect(self, code):
         with self.assertRaises(v.PackValidationError) as ctx:
@@ -419,6 +442,16 @@ class ContainerPayloadRules(unittest.TestCase):
 
     def setUp(self):
         self.pack = load(MAYO_PACK)
+        # Strip authored contracts on the copy so each mutation test isolates
+        # one injected contract rule cleanly.
+        for chapter in self.pack["pack"]["chapters"]:
+            for page in chapter["pages"]:
+                exercise = page.get("exercise")
+                if not exercise:
+                    continue
+                exercise.pop("learningContract", None)
+                for option in exercise.get("options", []):
+                    option.pop("misconceptionID", None)
 
     def _expect(self, code):
         with self.assertRaises(v.PackValidationError) as ctx:
@@ -483,6 +516,7 @@ class ContainerPayloadRules(unittest.TestCase):
     def test_valid_conversation_graph_passes(self):
         _, exercise = self._dialogue_exercise()
         exercise["options"] = []
+        exercise["phraseFamilyMemberIDs"] = []
         exercise["conversation"] = self._graph()
         self.assertEqual(v.validate(self.pack).pack_id, "mayo.grainne-1593")
 
@@ -508,17 +542,35 @@ class ContainerPayloadRules(unittest.TestCase):
         exercise["conversation"] = graph
         self._expect("invalidConversationGraph")
 
-    def test_completion_requires_capabilities(self):
-        _, exercise = self._dialogue_exercise()
-        exercise["family"] = "completion"
-        exercise["options"] = []
-        self._expect("invalidCompletionPayload")
-
     def test_contextual_review_requires_candidates(self):
         _, exercise = self._dialogue_exercise()
         exercise["family"] = "contextualReview"
         exercise["options"] = []
+        exercise.pop("learningContract", None)
         self._expect("invalidReviewPayload")
+
+    def test_completion_requires_capabilities(self):
+        _, exercise = self._dialogue_exercise()
+        exercise["family"] = "completion"
+        exercise["options"] = []
+        exercise.pop("learningContract", None)
+        self._expect("invalidCompletionPayload")
+
+    def test_grammar_discovery_rejects_missing_rule_or_tokens(self):
+        for page in self.pack["pack"]["chapters"][0]["pages"]:
+            exercise = page.get("exercise") or {}
+            if exercise.get("family") == "grammarDiscovery":
+                exercise["discovery"]["produceTokens"] = ["Tá"]
+                break
+        self._expect("invalidGrammarDiscovery")
+
+    def test_d40_english_only_ordering_rejects_lexeme_targets(self):
+        for page in self.pack["pack"]["chapters"][0]["pages"]:
+            exercise = page.get("exercise") or {}
+            if exercise.get("authoredUse") == "ordering":
+                exercise["lexemeIDs"] = ["lex.caislean"]
+                break
+        self._expect("offTargetMemoryCredit")
 
 
 class D27LayerRules(unittest.TestCase):
@@ -578,6 +630,16 @@ class MirroredRuleGaps(unittest.TestCase):
 
     def setUp(self):
         self.pack = load(MAYO_PACK)
+        # Strip authored contracts on the copy so each mutation test isolates
+        # one injected contract rule cleanly.
+        for chapter in self.pack["pack"]["chapters"]:
+            for page in chapter["pages"]:
+                exercise = page.get("exercise")
+                if not exercise:
+                    continue
+                exercise.pop("learningContract", None)
+                for option in exercise.get("options", []):
+                    option.pop("misconceptionID", None)
 
     def _expect(self, code):
         with self.assertRaises(v.PackValidationError) as ctx:
@@ -648,6 +710,16 @@ class ContractRules(unittest.TestCase):
 
     def setUp(self):
         self.pack = load(MAYO_PACK)
+        # Strip authored contracts on the copy so each mutation test isolates
+        # one injected contract rule cleanly.
+        for chapter in self.pack["pack"]["chapters"]:
+            for page in chapter["pages"]:
+                exercise = page.get("exercise")
+                if not exercise:
+                    continue
+                exercise.pop("learningContract", None)
+                for option in exercise.get("options", []):
+                    option.pop("misconceptionID", None)
 
     def _expect(self, code):
         with self.assertRaises(v.PackValidationError) as ctx:
