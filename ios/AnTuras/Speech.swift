@@ -1,3 +1,4 @@
+import UIKit
 import AVFoundation
 
 private struct SpeechRuntimeManifest: Decodable {
@@ -93,6 +94,95 @@ enum SpeechRuntimeCatalog {
 // Missing or personalized lines remain visibly usable without pretending a
 // different voice belongs to the same recording set.
 
+// Session activation may wait on the audio server. Serialize those calls off
+// the UI thread, then start only the request that still owns the session.
+@MainActor
+final class LessonAudioSession: NSObject {
+    static let shared = LessonAudioSession()
+    private let queue = DispatchQueue(label: "ie.anturas.audio-session", qos: .userInitiated)
+    private weak var owner: AnyObject?
+    private var cancel: (() -> Void)?
+    private var generation = 0
+
+    private override init() {
+        super.init()
+        let session = AVAudioSession.sharedInstance()
+        for name in [AVAudioSession.interruptionNotification, AVAudioSession.mediaServicesWereResetNotification,
+                     AVAudioSession.routeChangeNotification, UIApplication.didEnterBackgroundNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(event(_:)), name: name,
+                object: name == UIApplication.didEnterBackgroundNotification ? nil : session)
+        }
+    }
+
+    func activate(for owner: AnyObject, recording: Bool = false, cancel: @escaping () -> Void,
+                  ready: @escaping (Bool) -> Void) {
+        self.cancel?()
+        generation += 1
+        let request = generation
+        self.owner = owner
+        self.cancel = cancel
+        queue.async {
+            let session = AVAudioSession.sharedInstance()
+            let success: Bool
+            do {
+                if recording {
+                    try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+                } else {
+                    try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+                }
+                try session.setActive(true)
+                success = true
+            } catch {
+                success = false
+            }
+            DispatchQueue.main.async {
+                guard request == self.generation else { return }
+                ready(success)
+            }
+        }
+    }
+
+    // AVAudioPlayer.play can itself synchronously activate the session.
+    // Keep playback and teardown ordered even if a second tap arrives during startup.
+    func play(_ player: AVAudioPlayer, completion: @escaping (Bool) -> Void) {
+        let request = generation
+        queue.async {
+            let started = player.play()
+            DispatchQueue.main.async {
+                if self.generation == request { completion(started) }
+            }
+        }
+    }
+
+    func stop(_ player: AVAudioPlayer?) {
+        guard let player else { return }
+        queue.async { player.stop() }
+    }
+
+    func release(_ owner: AnyObject) {
+        guard self.owner === owner else { return }
+        generation += 1
+        self.owner = nil
+        cancel = nil
+        queue.async {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    }
+
+    @objc nonisolated private func event(_ notification: Notification) {
+        switch notification.name {
+        case AVAudioSession.interruptionNotification:
+            guard notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                    == AVAudioSession.InterruptionType.began.rawValue else { return }
+        case AVAudioSession.routeChangeNotification:
+            guard notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+                    == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
+        default: break
+        }
+        Task { @MainActor in self.cancel?() }
+    }
+}
+
 @MainActor
 final class SpeechService: NSObject, ObservableObject {
     static let shared = SpeechService()
@@ -104,23 +194,7 @@ final class SpeechService: NSObject, ObservableObject {
 
     private var player: AVAudioPlayer?
 
-    override private init() {
-        super.init()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleAudioInterruption(_:)),
-            name: AVAudioSession.interruptionNotification,
-            object: AVAudioSession.sharedInstance()
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleMediaServicesReset(_:)),
-            name: AVAudioSession.mediaServicesWereResetNotification,
-            object: AVAudioSession.sharedInstance()
-        )
-    }
-
-    deinit { NotificationCenter.default.removeObserver(self) }
+    private override init() { super.init() }
 
     /// Whether this exact line can be heard on this device.
     /// Pass `requiresApprovedQA: true` for release-cleared packs so unreviewed
@@ -131,19 +205,22 @@ final class SpeechService: NSObject, ObservableObject {
 
     /// Plays the bundled clip for `text`. Pass `rate` below 1 for a slower
     /// teaching listen (AVAudioPlayer rate; 1 is normal, ~0.7 is the Slow control).
-    func speak(_ text: String, rate: Float = 1, requiresApprovedQA: Bool = false) {
+    func speak(_ text: String, rate: Float = 1, requiresApprovedQA: Bool = false,
+               onStart: ((Bool) -> Void)? = nil) {
         stop()
         if let url = Self.bundledURL(for: text, requiresApprovedQA: requiresApprovedQA) {
-            playClip(url: url, text: text, rate: rate)
+            playClip(url: url, text: text, rate: rate, onStart: onStart)
+        } else {
+            onStart?(false)
         }
     }
 
     func stop() {
-        player?.stop()
+        LessonAudioSession.shared.stop(player)
         player = nil
         speaking = false
         currentText = nil
-        deactivateSession()
+        LessonAudioSession.shared.release(self)
     }
 
     func isSpeaking(_ text: String) -> Bool {
@@ -164,49 +241,23 @@ final class SpeechService: NSObject, ObservableObject {
 
     // MARK: Sources
 
-    private func playClip(url: URL, text: String, rate: Float = 1) {
-        guard let p = try? AVAudioPlayer(contentsOf: url) else { return }
-        activateSession()
-        player = p
-        p.delegate = self
-        p.enableRate = true
-        p.rate = min(max(rate, 0.5), 2)
-        p.prepareToPlay()
-        speaking = true
+    private func playClip(url: URL, text: String, rate: Float = 1, onStart: ((Bool) -> Void)? = nil) {
         currentText = text
-        if !p.play() { finishPlayback() }
-    }
-
-    private func activateSession() {
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-        try? session.setActive(true)
-    }
-
-    private func deactivateSession() {
-        try? AVAudioSession.sharedInstance().setActive(
-            false,
-            options: .notifyOthersOnDeactivation
-        )
-    }
-
-    private func finishPlayback() {
-        player = nil
-        speaking = false
-        currentText = nil
-        deactivateSession()
-    }
-
-    @objc private func handleAudioInterruption(_ notification: Notification) {
-        guard
-            let rawValue = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
-            AVAudioSession.InterruptionType(rawValue: rawValue) == .began
-        else { return }
-        stop()
-    }
-
-    @objc private func handleMediaServicesReset(_ notification: Notification) {
-        stop()
+        LessonAudioSession.shared.activate(for: self, cancel: { self.stop() }) { active in
+            guard active, let player = try? AVAudioPlayer(contentsOf: url) else {
+                self.stop()
+                onStart?(false)
+                return
+            }
+            self.player = player
+            player.delegate = self
+            player.enableRate = true
+            player.rate = min(max(rate, 0.5), 2)
+            LessonAudioSession.shared.play(player) { started in
+                if started { self.speaking = true } else { self.stop() }
+                onStart?(started)
+            }
+        }
     }
 
     // MARK: Clip naming
@@ -278,6 +329,16 @@ final class SpeechService: NSObject, ObservableObject {
 extension SpeechService: AVAudioPlayerDelegate {
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer,
                                                  successfully flag: Bool) {
-        Task { @MainActor in finishPlayback() }
+        finish(player)
+    }
+
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        finish(player)
+    }
+
+    private nonisolated func finish(_ player: AVAudioPlayer) {
+        Task { @MainActor in
+            if self.player === player { stop() }
+        }
     }
 }

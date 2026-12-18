@@ -993,8 +993,7 @@ struct SpokenWordRow: View {
     var body: some View {
         if speech.canSpeak(irish) {
             Button {
-                speech.speak(irish)
-                played = speech.isSpeaking(irish)
+                speech.speak(irish) { played = $0 }
             } label: {
                 HStack(spacing: 12) {
                     definition
@@ -1007,7 +1006,7 @@ struct SpokenWordRow: View {
             .buttonStyle(CarvePress())
             .accessibilityLabel(meaning.map { "Hear \(irish), \($0)" } ?? "Hear \(irish)")
             .accessibilityValue(played ? "Played" : "Ready")
-            .onDisappear { if speech.isSpeaking(irish) { speech.stop() } }
+            .onDisappear { if speech.currentText == irish { speech.stop() } }
         } else {
             definition.accessibilityElement(children: .combine)
         }
@@ -1142,7 +1141,7 @@ private struct CountyAudioPromptControl: View {
             }
             .disabled(disabled)
             .opacity(disabled ? 0.55 : 1)
-            .onDisappear { if isPlaying { speech.stop() } }
+            .onDisappear { if speech.currentText == text { speech.stop() } }
         }
     }
 
@@ -1198,14 +1197,15 @@ private struct CountyAudioPromptControl: View {
     private func play(rate: Float) {
         guard !disabled else { return }
         Haptics.tap()
-        speech.speak(text, rate: rate)
-        guard speech.isSpeaking(text) else {
-            onFailure?()
-            return
+        speech.speak(text, rate: rate) { started in
+            guard started else {
+                onFailure?()
+                return
+            }
+            slowPlayback = rate == Self.slowRate
+            hasPlayed = true
+            onPlayed?()
         }
-        slowPlayback = rate == Self.slowRate
-        hasPlayed = true
-        onPlayed?()
     }
 }
 
@@ -2914,8 +2914,7 @@ private struct CountySpeakingSurface: View {
                             guard !locked else { return }
                             recorder.stopPlayback()
                             Haptics.tap()
-                            speech.speak(model)
-                            hasPlayedModel = true
+                            speech.speak(model) { hasPlayedModel = $0 }
                         } label: {
                             HStack(spacing: 8) {
                                 TurasGlyph(mark: hasPlayedModel ? .replay : .listen, size: 22, playing: speech.isSpeaking(model))

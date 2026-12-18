@@ -250,7 +250,7 @@ struct OpeningSound: View {
             VStack(spacing: 4) { controls }
         }
         .disabled(!speech.canSpeak(irish))
-        .onDisappear { if speech.isSpeaking(irish) { speech.stop() } }
+        .onDisappear { if speech.currentText == irish { speech.stop() } }
     }
 
     @ViewBuilder private var controls: some View {
@@ -267,10 +267,11 @@ struct OpeningSound: View {
         let label = slow ? "Play \(irish) slowly" : "Listen to \(irish)" + (english.map { ", \($0)" } ?? "")
         return Button {
             slowPlayback = slow
-            speech.speak(irish, rate: slow ? 0.75 : 1)
-            guard speech.isSpeaking(irish) else { return }
-            played = true
-            if slow { playedSlowly = true }
+            speech.speak(irish, rate: slow ? 0.75 : 1) { started in
+                guard started else { return }
+                played = true
+                if slow { playedSlowly = true }
+            }
         } label: {
             HStack(spacing: 8) {
                 TurasGlyph(mark: slow ? .slow : (played ? .replay : .listen), size: 26, playing: active)

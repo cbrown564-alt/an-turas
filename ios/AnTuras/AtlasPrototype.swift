@@ -1114,8 +1114,7 @@ struct AtlasAudioLine: View {
         Button {
             guard canPlay else { return }
             Haptics.tap()
-            speech.speak(ga)
-            heard = speech.isSpeaking(ga)
+            speech.speak(ga) { heard = $0 }
         } label: {
             VStack(alignment: .leading, spacing: 7) {
                 HStack(alignment: .firstTextBaseline) {

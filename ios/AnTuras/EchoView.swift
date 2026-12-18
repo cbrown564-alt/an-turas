@@ -11,6 +11,7 @@ final class EchoRecorder: NSObject, ObservableObject {
     @Published var playing = false
     @Published var denied = false
 
+    private var permissionRequest: UUID?
     private var recorder: AVAudioRecorder?
     private var player: AVAudioPlayer?
     private let url = FileManager.default.temporaryDirectory
@@ -21,9 +22,12 @@ final class EchoRecorder: NSObject, ObservableObject {
         case .recording:
             stop()
         case .idle, .recorded:
+            let request = UUID()
+            permissionRequest = request
             AVAudioApplication.requestRecordPermission { [weak self] granted in
                 Task { @MainActor in
-                    guard let self else { return }
+                    guard let self, self.permissionRequest == request else { return }
+                    self.permissionRequest = nil
                     if granted { self.startRecording() } else { self.denied = true }
                 }
             }
@@ -35,31 +39,38 @@ final class EchoRecorder: NSObject, ObservableObject {
         recorder?.stop()
         recorder = nil
         state = .recorded
+        LessonAudioSession.shared.release(self)
     }
 
     func playBack() {
         stopPlayback()
-        guard let p = try? AVAudioPlayer(contentsOf: url) else { return }
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
-        try? session.setActive(true)
-        player = p
-        p.delegate = self
-        playing = true
-        p.play()
+        LessonAudioSession.shared.activate(for: self, cancel: { self.stopPlayback() }) { active in
+            guard active, let player = try? AVAudioPlayer(contentsOf: self.url) else {
+                self.stopPlayback()
+                return
+            }
+            self.player = player
+            player.delegate = self
+            LessonAudioSession.shared.play(player) { started in
+                if started { self.playing = true } else { self.stopPlayback() }
+            }
+        }
     }
 
     func stopPlayback() {
-        player?.stop()
+        LessonAudioSession.shared.stop(player)
         player = nil
         playing = false
+        if state != .recording { LessonAudioSession.shared.release(self) }
     }
 
     /// Speaking practice is intentionally ephemeral. Leaving or completing a
     /// task removes the temporary recording rather than building a voice log.
     func discard() {
+        permissionRequest = nil
         stopPlayback()
         recorder?.stop()
+        LessonAudioSession.shared.release(self)
         recorder = nil
         state = .idle
         try? FileManager.default.removeItem(at: url)
@@ -68,9 +79,14 @@ final class EchoRecorder: NSObject, ObservableObject {
     private func startRecording() {
         stopPlayback()
         try? FileManager.default.removeItem(at: url)
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
-        try? session.setActive(true)
+        state = .idle
+        LessonAudioSession.shared.activate(for: self, recording: true, cancel: { self.discard() }) { active in
+            guard active else { self.discard(); return }
+            self.beginCapture()
+        }
+    }
+
+    private func beginCapture() {
         let settings: [String: Any] = [
             AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
             AVSampleRateKey: 44_100,
@@ -78,7 +94,7 @@ final class EchoRecorder: NSObject, ObservableObject {
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue,
         ]
         guard let r = try? AVAudioRecorder(url: url, settings: settings), r.record() else {
-            state = .idle
+            discard()
             return
         }
         recorder = r
@@ -89,6 +105,8 @@ final class EchoRecorder: NSObject, ObservableObject {
 extension EchoRecorder: AVAudioPlayerDelegate {
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer,
                                                  successfully flag: Bool) {
-        Task { @MainActor in playing = false }
+        Task { @MainActor in
+            if self.player === player { stopPlayback() }
+        }
     }
 }

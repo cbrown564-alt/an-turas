@@ -1,8 +1,53 @@
+import AVFoundation
 import XCTest
 @testable import AnTuras
 
 @MainActor
 final class SpeechCatalogTests: XCTestCase {
+    func testPlaybackReplacementCancellationAndRecovery() async throws {
+        let speech = SpeechService.shared
+        defer { speech.stop() }
+        var cancelledStarted = false
+        speech.speak("farraige") { _ in cancelledStarted = true }
+        speech.stop()
+        speech.speak("farraige") { _ in cancelledStarted = true }
+        speech.speak("caisleán", rate: 0.7)
+        try await waitForAudio { speech.isSpeaking("caisleán") }
+        XCTAssertFalse(cancelledStarted)
+        let stale = try AVAudioPlayer(contentsOf: XCTUnwrap(SpeechService.bundledURL(for: "farraige")))
+        speech.audioPlayerDidFinishPlaying(stale, successfully: true)
+        await Task.yield()
+        XCTAssertTrue(speech.isSpeaking("caisleán"))
+
+        let interruptions: [(Notification.Name, [AnyHashable: Any])] = [
+            (AVAudioSession.interruptionNotification,
+             [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue]),
+            (AVAudioSession.routeChangeNotification,
+             [AVAudioSessionRouteChangeReasonKey: AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue]),
+            (AVAudioSession.mediaServicesWereResetNotification, [:])
+        ]
+        for (name, info) in interruptions {
+            NotificationCenter.default.post(name: name, object: AVAudioSession.sharedInstance(), userInfo: info)
+            try await waitForAudio { speech.currentText == nil }
+            XCTAssertFalse(speech.speaking)
+            speech.speak("Gráinne Ní Mháille")
+            try await waitForAudio { speech.isSpeaking("Gráinne Ní Mháille") }
+        }
+        try await waitForAudio { speech.currentText == nil }
+        var result: Bool?
+        speech.speak("missing audio test fixture") { result = $0 }
+        XCTAssertEqual(result, false)
+        XCTAssertFalse(speech.speaking)
+    }
+
+    private func waitForAudio(_ condition: () -> Bool) async throws {
+        for _ in 0..<500 {
+            if condition() { return }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTFail("Audio did not reach the expected state")
+    }
+
     func testProductionCatalogUsesSelectedHouseVoiceAndEveryClipIsBundled() throws {
         let manifestURL = try XCTUnwrap(
             Bundle.main.url(forResource: "manifest", withExtension: "json")
