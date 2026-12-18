@@ -29,6 +29,29 @@ final class AtlasProgressTests: XCTestCase {
     }
 
     @MainActor
+    func testRockfleetRecallUsesFinishedSentencesOnceAndPreservesPreviewStatus() throws {
+        let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: RockfleetMemory.packID))
+        let atlas = AtlasPrototypeModel()
+        let coast = "mayo.rockfleet.listen-build-together"
+        atlas.markPageComplete(coast, in: pack)
+        atlas.recordMemoryEvent(.init(kind: .success, exerciseID: coast, targetIDs: ["lex.teaghlach"]), in: pack)
+        XCTAssertTrue(try XCTUnwrap(RockfleetMemory(atlas: atlas, pack: pack)).sentences.isEmpty)
+        atlas.clearRunRecords(for: pack)
+        for name in ["listen-build-together", "build-household", "delayed-retrieval", "type-castle"] {
+            let id = "mayo.rockfleet." + name
+            let exercise = try XCTUnwrap(pack.page(id: id)?.exercise)
+            atlas.recordMemoryEvent(.init(kind: .success, exerciseID: id, targetIDs: exercise.lexemeIDs), in: pack)
+            if name != "type-castle" { atlas.markPageComplete(id, in: pack) }
+        }
+        let restored = AtlasPrototypeModel()
+        restored.restore(atlas.progressSnapshot)
+        let memory = try XCTUnwrap(RockfleetMemory(atlas: restored, pack: pack))
+        XCTAssertEqual(memory.sentences.map(\.irish), ["Tá an caisleán ar an gcósta.", "Tá an teaghlach anseo."])
+        XCTAssertFalse(restored.isCountyComplete(pack.id))
+        XCTAssertTrue(restored.progressSnapshot.atlasReviews.isEmpty)
+    }
+
+    @MainActor
     func testRecapOnlyListsWordsFromPractisedPages() throws {
         let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "mayo.grainne-1593"))
         let model = AtlasPrototypeModel()

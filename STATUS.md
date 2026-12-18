@@ -9,6 +9,19 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Returning to Rockfleet — 2026-12-17
+
+The Words shelf offers direct replay under “From the Rockfleet preview”.
+These words stay separate from county totals. The saved memory includes
+distinct sentences the learner built or typed successfully. It checks the
+recorded target as well as the page because the coast recording replaced
+an earlier exercise.
+
+Ar Ais offers a short round of recall. The learner can reveal each
+word or sentence and replay it when the exact recording is available.
+After the last answer, the round ends and the learner can choose to start
+again. This activity leaves county completion and scheduled reviews alone.
+
 ### Rockfleet sentence practice — 2026-12-17
 
 In the representative Learning chapter, the learner hears *Tá an caisleán

@@ -795,6 +795,50 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Household recalled", from: app)
     }
 
+    func testRockfleetSentenceReturn() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--mode", "learning",
+            "--page", "mayo.rockfleet.listen-build-together", "--fresh-county-pack",
+            "--transient-test-state", "--appearance", "light"
+        ]
+        app.launch()
+        buildRockfleetSentences(in: app)
+        tapButton("Chapter menu", in: app)
+        tapButton("Return to the island", in: app)
+        tapButton("An Cnuasach", in: app)
+        tapButton("Words", in: app)
+        XCTAssertTrue(app.staticTexts["From the Rockfleet preview"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Hear mac, son"].exists)
+        tapButton("Hear caisleán, castle", in: app)
+        keepScreenshot(named: "Preview words", from: app)
+        let coast = "Hear Tá an caisleán ar an gcósta., The castle is on the coast."
+        tapButton("Revisit Rockfleet", in: app)
+        tapButton(coast, in: app)
+        XCTAssertEqual(app.buttons[coast].value as? String, "Played")
+        keepScreenshot(named: "Saved lines", from: app)
+        tapButton("Done", in: app)
+        tapButton("Ar Ais", in: app)
+        tapButton("Show the word", in: app)
+        tapButton("Next word", in: app)
+        tapButton("Show the word", in: app)
+        tapButton("Try a sentence", in: app)
+        XCTAssertFalse(app.buttons[coast].exists)
+        keepScreenshot(named: "Recall prompt", from: app)
+        tapButton("Show the sentence", in: app)
+        tapButton(coast, in: app)
+        XCTAssertEqual(app.buttons[coast].value as? String, "Played")
+        keepScreenshot(named: "Recall answer", from: app)
+        tapButton("Next sentence", in: app)
+        tapButton("Show the sentence", in: app)
+        tapButton("Finish", in: app)
+        XCTAssertTrue(app.staticTexts["Back at Rockfleet"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Round ending", from: app)
+        tapButton("Try again", in: app)
+        XCTAssertTrue(app.buttons["Show the word"].waitForExistence(timeout: 5))
+    }
+
     func testRockfleetCoastToHousehold() {
         continueAfterFailure = false
         let app = XCUIApplication()
