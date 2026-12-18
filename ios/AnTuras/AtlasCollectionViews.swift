@@ -43,9 +43,19 @@ struct FirstEncounterTakeawayView: View {
 
 private enum CollectionShelf: String, CaseIterable, Identifiable {
     case saved = "Saved"
-    case sources = "Sources"
-    case made = "Made"
     case words = "Words"
+    case sources = "Sources"
+    case projects = "Projects"
+
+    var heading: String {
+        switch self {
+        case .saved: return "Names and places you saved"
+        case .words: return "Irish from your stories"
+        case .sources: return "Evidence from your journey"
+        case .projects: return "Your charts, tracings and objects"
+        }
+    }
+
     var id: String { rawValue }
 }
 
@@ -57,7 +67,23 @@ struct AtlasCollectionView: View {
     let onOpenFieldNote: () -> Void
     var onOpenPersonalSubject: (String) -> Void = { _ in }
     var onOpenPersonalSearch: () -> Void = {}
-    @State private var shelf: CollectionShelf = .sources
+    @State private var selection: CollectionShelf?
+
+    private var shelf: CollectionShelf {
+        if let selection { return selection }
+        if !appState.savedPersonalSubjects.isEmpty { return .saved }
+        if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
+           let memory = RockfleetMemory(atlas: atlas, pack: pack), !memory.words.isEmpty {
+            return .words
+        }
+        if !atlas.carriedWordsByCounty().isEmpty { return .words }
+        if hasInspectedMayoQuestions || atlas.progress.fieldNoteVisited || !atlas.evidenceStories().isEmpty {
+            return .sources
+        }
+        if hasMayoChartProgress || !atlas.progress.madeArtifactIDs.isEmpty { return .projects }
+        return .saved
+    }
+
     @State private var showingMemory = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -103,17 +129,21 @@ struct AtlasCollectionView: View {
                     }
                 }
 
-                if typeSize.isAccessibilitySize {
-                    shelfPicker.pickerStyle(.menu)
+                if typeSize > .xLarge {
+                    shelfPicker.pickerStyle(.menu).frame(minHeight: 44)
                 } else {
                     shelfPicker.pickerStyle(.segmented)
                 }
 
+                Text(shelf.heading)
+                    .font(.tideSection)
+                    .foregroundStyle(Theme.ink)
+                    .accessibilityAddTraits(.isHeader)
                 Group {
                     switch shelf {
                     case .saved: savedShelf
                     case .sources: sourcesShelf
-                    case .made: madeShelf
+                    case .projects: projectsShelf
                     case .words: wordsShelf
                     }
                 }
@@ -129,7 +159,7 @@ struct AtlasCollectionView: View {
     }
 
     private var shelfPicker: some View {
-        Picker("Collection shelf", selection: $shelf) {
+        Picker("Collection category", selection: Binding(get: { shelf }, set: { selection = $0 })) {
             ForEach(CollectionShelf.allCases) { Text($0.rawValue).tag($0) }
         }
         .tint(Theme.moss)
@@ -312,7 +342,7 @@ struct AtlasCollectionView: View {
         return max(count, 1)
     }
 
-    private var madeShelf: some View {
+    private var projectsShelf: some View {
         let mayoComplete = atlas.progress.madeArtifactIDs.contains("mayo.grainne-1593") || atlas.progress.storyCompleted
 
         return VStack(alignment: .leading, spacing: 14) {
@@ -329,7 +359,7 @@ struct AtlasCollectionView: View {
                 sourceLink("Ogham tracing study", detail: "Revisit the Breastagh reconstruction",
                            sign: .stone, action: onOpenFieldNote)
             } else if !hasMayoChartProgress && atlas.progress.madeArtifactIDs.isEmpty {
-                Text("You haven’t made anything yet.").foregroundStyle(Theme.inkSoft)
+                Text("Start a tracing here, or follow Gráinne’s journey to build your voyage chart.").foregroundStyle(Theme.inkSoft)
                 sourceLink("Explore the Breastagh stone", detail: "Follow the surviving marks in the inscription.",
                            sign: .stone, action: onOpenFieldNote)
             }
@@ -366,7 +396,7 @@ struct AtlasCollectionView: View {
                 }
                 RockfleetWords(memory: memory)
             } else if wordCount == 0 {
-                Text("Words from completed counties will appear here.")
+                Text("Words you meet at Rockfleet and words from completed chapters will appear here.")
                     .foregroundStyle(Theme.inkSoft)
             }
             if wordCount > 0 {

@@ -54,7 +54,9 @@ struct GrainneOpening: View {
     }
 
     private var header: some View {
-        HStack {
+        let stacked = step == .portrait && typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout())
+        return layout {
             if step == .portrait {
                 AnTurasWordmark(color: Theme.salt, oghamColor: brass)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -65,14 +67,22 @@ struct GrainneOpening: View {
                 }
                 .accessibilityLabel(step == .bay ? "Back to Ireland" : "Back to Gráinne")
             }
-            Spacer()
+            if !stacked { Spacer() }
             Menu {
                 Button("A name you carry", action: onOpenName)
                 Button("A place you know", action: onOpenPlace)
             } label: {
-                Image(systemName: "magnifyingglass").font(.title3).frame(width: 44, height: 44)
+                if step == .portrait {
+                    Label("Find a name or place", systemImage: "magnifyingglass")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(brass)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: 44)
+                } else {
+                    Image(systemName: "magnifyingglass").font(.title3).frame(width: 44, height: 44)
+                }
             }
-            .accessibilityLabel("Explore a name or place")
+            .accessibilityLabel("Find a name or place")
         }
         .overlay {
             if step != .portrait && !typeSize.isAccessibilitySize {

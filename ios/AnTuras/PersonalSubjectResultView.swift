@@ -14,8 +14,6 @@ struct PersonalSubjectResultView: View {
     @State private var revealedFormIndex = 0
     @State private var showSources = false
     @State private var focusedAssertionId: String?
-    @State private var showsDeeperRecord = false
-    @State private var showsUtilities = false
 
     private var subject: OriginSubject? { PersonalAtlasLoader.subject(id: subjectId) }
     private var pack: PersonalAtlasPack { PersonalAtlasLoader.pack() }
@@ -65,24 +63,41 @@ struct PersonalSubjectResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 openingFolio(subject)
-
-                learningChapter(subject)
-
-                if hasHistoricalForms(subject) || hasEtymologyBranches(subject) || subject.placeProfile != nil {
-                    DisclosureGroup("History and records") {
-                        VStack(alignment: .leading, spacing: 16) {
-                            historicalForms(subject)
-                            etymologyChapter(subject)
-                            if let place = subject.placeProfile {
-                                placeGround(place, subject: subject)
+                VStack(alignment: .leading, spacing: 18) {
+                    deeperOrHandoff(subject)
+                    if hasHistoricalForms(subject) || hasEtymologyBranches(subject) || subject.placeProfile != nil
+                        || hasDeeperRecord(subject) || !subject.variants.isEmpty
+                        || !(subject.variantRelationships ?? []).isEmpty || !(subject.nameProfile?.peopleLinks ?? []).isEmpty {
+                        DisclosureGroup("History and records") {
+                            VStack(alignment: .leading, spacing: 20) {
+                                variants(subject)
+                                historicalForms(subject)
+                                etymologyChapter(subject)
+                                if let place = subject.placeProfile {
+                                    placeGround(place, subject: subject)
+                                    historicMapLayers(place, subject: subject)
+                                }
+                                people(subject)
+                                historicalDistribution(subject)
+                                nameTravelling(subject)
+                                communityEdition(subject)
                             }
+                            .padding(.top, 16)
                         }
                     }
-                    .font(.headline).tint(Theme.moss).foregroundStyle(Theme.ink)
-                    .padding(20)
+                    DisclosureGroup("Activities and sharing") {
+                        VStack(alignment: .leading, spacing: 18) {
+                            languageMoment(subject)
+                            advancedActions(subject)
+                            footer(subject)
+                        }
+                        .padding(.top, 16)
+                    }
                 }
-
-                closingChapter(subject)
+                .tint(Theme.moss)
+                .foregroundStyle(Theme.ink)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 36)
             }
             .frame(maxWidth: 680)
             .frame(maxWidth: .infinity)
@@ -93,25 +108,13 @@ struct PersonalSubjectResultView: View {
         VStack(alignment: .leading, spacing: 24) {
             header(subject)
             shortAnswer(subject)
+            pronunciations(subject)
             familyBoundary(subject)
         }
         .padding(.horizontal, 20)
         .padding(.top, 18)
         .padding(.bottom, 34)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private func learningChapter(_ subject: OriginSubject) -> some View {
-        if hasPronunciationGuides(subject) {
-            VStack(alignment: .leading, spacing: 28) {
-                pronunciations(subject)
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 28)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.mossTint)
-        }
     }
 
     @ViewBuilder
@@ -125,26 +128,27 @@ struct PersonalSubjectResultView: View {
         }
     }
 
-    private func closingChapter(_ subject: OriginSubject) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            languageMoment(subject)
-                .padding(.bottom, 30)
-            deeperOrHandoff(subject)
-                .padding(.bottom, 26)
-            people(subject)
-                .padding(.bottom, 32)
-
-            deeperRecord(subject)
-
-            AtlasRule()
-                .padding(.top, 28)
-
-            utilities(subject)
+    @ViewBuilder
+    private func variants(_ subject: OriginSubject) -> some View {
+        if !hasHistoricalForms(subject),
+           let typedVariants = subject.variantRelationships,
+           !typedVariants.isEmpty {
+            ForEach(Array(typedVariants.prefix(4).enumerated()), id: \.offset) { _, variant in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(variant.display)
+                        .font(.system(.callout, design: .serif))
+                        .foregroundStyle(Theme.lichen)
+                    Text(variant.relationship.label)
+                        .font(.caption)
+                        .foregroundStyle(Theme.inkFaint)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        } else if !hasHistoricalForms(subject), !subject.variants.isEmpty {
+            Text(subject.variants.filter { $0 != subject.canonicalDisplay }.prefix(4).joined(separator: " · "))
+                .font(.system(.callout, design: .serif))
+                .foregroundStyle(Theme.lichen)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 34)
-        .padding(.bottom, 48)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func header(_ subject: OriginSubject) -> some View {
@@ -156,25 +160,6 @@ struct PersonalSubjectResultView: View {
             Text(subject.subtitle)
                 .font(.callout)
                 .foregroundStyle(Theme.inkSoft)
-            if !hasHistoricalForms(subject),
-               let typedVariants = subject.variantRelationships,
-               !typedVariants.isEmpty {
-                ForEach(Array(typedVariants.prefix(4).enumerated()), id: \.offset) { _, variant in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(variant.display)
-                            .font(.system(.callout, design: .serif))
-                            .foregroundStyle(Theme.lichen)
-                        Text(variant.relationship.label)
-                            .font(.caption)
-                            .foregroundStyle(Theme.inkFaint)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            } else if !hasHistoricalForms(subject), !subject.variants.isEmpty {
-                Text(subject.variants.filter { $0 != subject.canonicalDisplay }.prefix(4).joined(separator: " · "))
-                    .font(.system(.callout, design: .serif))
-                    .foregroundStyle(Theme.lichen)
-            }
         }
     }
 
@@ -207,6 +192,8 @@ struct PersonalSubjectResultView: View {
                     pronunciationRow(item)
                 }
             }
+            .padding(16)
+            .background(Theme.mossTint, in: RoundedRectangle(cornerRadius: 10))
         }
     }
 
@@ -653,34 +640,6 @@ struct PersonalSubjectResultView: View {
         }
     }
 
-    @ViewBuilder
-    private func deeperRecord(_ subject: OriginSubject) -> some View {
-        if hasDeeperRecord(subject) {
-            DisclosureGroup(isExpanded: $showsDeeperRecord) {
-                VStack(alignment: .leading, spacing: 34) {
-                    historicalDistribution(subject)
-                    nameTravelling(subject)
-                    if let place = subject.placeProfile {
-                        historicMapLayers(place, subject: subject)
-                    }
-                    communityEdition(subject)
-                }
-                .padding(.top, 24)
-            } label: {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Explore the record")
-                        .font(.system(.headline, design: .serif))
-                        .foregroundStyle(Theme.ink)
-                    Text(subject.kind == .name ? "Records, journeys, and editorial context" : "Older maps and editorial context")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.inkSoft)
-                }
-            }
-            .tint(Theme.moss)
-            .animation(reduceMotion ? nil : Motion.settle, value: showsDeeperRecord)
-        }
-    }
-
     private func advancedActions(_ subject: OriginSubject) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             NavigationLink {
@@ -776,23 +735,6 @@ struct PersonalSubjectResultView: View {
         }
     }
 
-    private func utilities(_ subject: OriginSubject) -> some View {
-        DisclosureGroup(isExpanded: $showsUtilities) {
-            VStack(alignment: .leading, spacing: 18) {
-                advancedActions(subject)
-                footer(subject)
-            }
-            .padding(.top, 18)
-        } label: {
-            Text("More")
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(Theme.inkSoft)
-                .frame(minHeight: 44, alignment: .leading)
-        }
-        .tint(Theme.moss)
-        .animation(reduceMotion ? nil : Motion.settle, value: showsUtilities)
-    }
-
     private func actionRow(_ title: String, systemImage: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: systemImage)
@@ -829,15 +771,6 @@ struct PersonalSubjectResultView: View {
 
     private func shouldShowFormDetail(_ form: HistoricalForm, subject: OriginSubject) -> Bool {
         form.display != subject.canonicalDisplay || form.year != nil
-    }
-
-    private func hasPronunciationGuides(_ subject: OriginSubject) -> Bool {
-        let items = subject.nameProfile?.pronunciations ?? subject.placeProfile?.pronunciations ?? []
-        return items.contains { item in
-            if item.audioState == .verified, item.audio != nil { return true }
-            guard let phonetic = item.phonetic else { return false }
-            return !phonetic.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        }
     }
 
     private func hasEtymologyBranches(_ subject: OriginSubject) -> Bool {

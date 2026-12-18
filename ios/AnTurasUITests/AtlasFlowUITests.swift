@@ -421,11 +421,11 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertFalse(app.buttons["story-Mayo"].exists)
         XCTAssertTrue(app.buttons["story-Dublin"].exists)
         XCTAssertFalse(app.buttons["county-Mayo"].exists)
-         XCTAssertTrue(app.buttons["story-Offaly"].exists)
-         XCTAssertFalse(app.buttons["story-Meath"].exists)
-         keepScreenshot(named: "Tenth century", from: app)
-         tapButton("Show all stories", in: app)
-         XCTAssertTrue(app.buttons["story-Mayo"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["story-Offaly"].exists)
+        XCTAssertFalse(app.buttons["story-Meath"].exists)
+        keepScreenshot(named: "Tenth century", from: app)
+        tapButton("Show all stories", in: app)
+        XCTAssertTrue(app.buttons["story-Mayo"].waitForExistence(timeout: 4))
         tapButton("atlas-filter", in: app)
         tapButton("Sea routes", in: app)
         XCTAssertTrue(app.buttons["story-Mayo"].exists)
@@ -474,6 +474,28 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Choose the honest inscription claim"].exists)
     }
 
+    func testOpeningFindsNamesAndPlaces() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--first-run", "--transient-test-state", "--appearance", "dark"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Find a name or place"].waitForExistence(timeout: 6))
+        keepScreenshot(named: "Search invitation", from: app)
+        tapButton("Find a name or place", in: app)
+        tapButton("A name you carry", in: app)
+        XCTAssertTrue(app.navigationBars["A name"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["Ó Briain"].exists)
+        app.navigationBars.buttons.firstMatch.tap()
+        tapButton("Find a name or place", in: app)
+        tapButton("A place you know", in: app)
+        XCTAssertTrue(app.navigationBars["A place"].waitForExistence(timeout: 4))
+        tapButton("Trim", in: app)
+        let trim = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Baile Átha Troim'")).firstMatch
+        XCTAssertTrue(trim.waitForExistence(timeout: 6))
+        trim.tap()
+        XCTAssertTrue(app.buttons["Save to Collection"].waitForExistence(timeout: 4))
+        keepScreenshot(named: "Trim place", from: app)
+    }
+
     func testAtlasSearchAndRecovery() {
         let app = XCUIApplication()
         app.launchArguments = ["--atlas-open", "--transient-test-state", "--appearance", "dark"]
@@ -517,7 +539,7 @@ final class AtlasFlowUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         app.navigationBars.buttons.firstMatch.tap()
         tapButton("An Cnuasach", in: app)
-        tapButton("Saved", in: app)
+        XCTAssertTrue(app.staticTexts["Names and places you saved"].waitForExistence(timeout: 4))
         XCTAssertTrue(surname.waitForExistence(timeout: 5))
         keepScreenshot(named: "Saved surname", from: app)
         surname.tap()
@@ -721,6 +743,9 @@ final class AtlasFlowUITests: XCTestCase {
         for _ in 0..<3 where !disclaimer.exists { app.swipeUp() }
         XCTAssertTrue(disclaimer.exists)
         keepScreenshot(named: "County word rings", from: app)
+        app.segmentedControls.buttons["Projects"].tap()
+        XCTAssertTrue(app.staticTexts["Your charts, tracings and objects"].waitForExistence(timeout: 4))
+        keepScreenshot(named: "Projects", from: app)
     }
 
     func testCalendarHasARealRitualWithoutMissedDayDebt() throws {
@@ -1902,7 +1927,7 @@ extension AtlasFlowUITests {
             audit("Year")
             launch(["--atlas-open", "--launch-road-complete"])
             app.tabBars.buttons["An Cnuasach"].tap()
-            for section in ["Sources", "Made", "Words"] {
+            for section in ["Sources", "Projects", "Words"] {
                 app.segmentedControls.buttons[section].tap()
                 audit(section)
             }
