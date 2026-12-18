@@ -492,6 +492,9 @@ struct CountyStoryExperienceView: View {
         if pack.isReviewDraft {
             return "This draft does not yet add a completed county or words to your collection."
         }
+        if pack.id == RockfleetMemory.packID {
+            return "Revisit your words in An Cnuasach. This preview doesn’t complete Mayo or schedule reviews."
+        }
         return "This sample does not complete the county or add words to your collection."
     }
 
@@ -656,7 +659,7 @@ private struct CountyModeOpeningView: View {
             return "Draft story · Your place is saved. County completion and collected words are not yet available."
         }
         if pack.scope == .representativeChapter {
-            return "Sample chapter · This chapter does not complete Mayo or add words to your collection."
+            return "Sample chapter · Revisit your words in An Cnuasach. This preview doesn’t complete Mayo or schedule reviews."
         }
         if pack.isReleaseCleared {
             return "Your place is saved, so you can come back whenever you like."

@@ -274,15 +274,17 @@ struct AtlasCollectionView: View {
         VStack(alignment: .leading, spacing: 14) {
             let countyWords = atlas.carriedWordsByCounty()
             let wordCount = countyWords.reduce(0) { $0 + $1.words.count }
-            if wordCount == 0 {
+            if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
+               let memory = RockfleetMemory(atlas: atlas, pack: pack), !memory.words.isEmpty {
+                Text("From the Rockfleet preview")
+                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                RockfleetWords(memory: memory)
+            } else if wordCount == 0 {
                 Text("Words from completed counties will appear here.")
                     .foregroundStyle(Theme.inkSoft)
-                if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
-                   let memory = RockfleetMemory(atlas: atlas, pack: pack), !memory.words.isEmpty {
-                    Button("Replay the Rockfleet words") { showingMemory = true }
-                        .font(.headline).foregroundStyle(Theme.moss).frame(minHeight: 44)
-                }
-            } else {
+            }
+            if wordCount > 0 {
                 Text("\(wordCount) WORDS · \(countyWords.count) COUNTIES")
                     .font(.subheadline).foregroundStyle(Theme.inkSoft)
                 tegProgress(countyCount: countyWords.count)
@@ -353,8 +355,6 @@ struct AtlasReturnView: View {
     let onOpenEvidence: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var answer = ""
-    @State private var revealed = false
-    @State private var wordIndex = 0
     @State private var reviewCandidate: AtlasReviewCandidate?
     @State private var reviewComplete = false
     @State private var reviewStruggled = false
@@ -369,25 +369,9 @@ struct AtlasReturnView: View {
                 if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
                    let memory = RockfleetMemory(atlas: atlas, pack: pack) {
                     RockfleetCover()
-                    if !memory.words.isEmpty {
-                        let word = memory.words[wordIndex % memory.words.count]
-                        Text("What’s the Irish for “\(word.detail)”?")
-                            .font(.system(.title2, design: .serif, weight: .semibold))
-                            .foregroundStyle(Theme.ink)
-                        if revealed {
-                            SpokenWordRow(irish: word.title, meaning: word.detail).id(word.id)
-                        }
-                        Button {
-                            if revealed { wordIndex = (wordIndex + 1) % memory.words.count }
-                            revealed.toggle()
-                        } label: {
-                            Text(revealed ? (memory.words.count > 1 ? "Next word" : "Try again") : "Show the word")
-                                .font(.headline).foregroundStyle(Theme.moss)
-                                .frame(maxWidth: .infinity, minHeight: 48)
-                                .background(Theme.mossTint, in: RoundedRectangle(cornerRadius: 9))
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                    if !memory.words.isEmpty || !memory.sentences.isEmpty {
+                        RockfleetRecall(memory: memory)
+                            .id(memory.words.map(\.id) + memory.sentences.map(\.id))
                     } else {
                         Button("Open your story") { atlas.tab = .story }
                             .frame(minHeight: 44).foregroundStyle(Theme.moss)
@@ -580,6 +564,12 @@ struct RockfleetMemory {
     static let packID = "mayo.grainne-1593"
     let words: [CountyNarrativeDisplayItem]
     let sources: [MayoEvidence]
+    struct Sentence: Identifiable {
+        let id: String
+        let irish: String
+        let meaning: String
+    }
+    let sentences: [Sentence]
 
     @MainActor
     init?(atlas: AtlasPrototypeModel, pack: CountyStoryPack) {
@@ -588,8 +578,95 @@ struct RockfleetMemory {
         let readHousehold = atlas.isPageComplete("mayo.rockfleet.household", in: pack.id)
         let practised = Set(atlas.practisedWords(in: pack, pages: pack.pages(for: .learning)).map(\.ga))
         words = (household?.displayItems ?? []).filter { readHousehold || practised.contains($0.title) }
+        // The coast page used to teach a different line. Match the recorded
+        // target as well as the page so an old completion cannot add it.
+        let successes = atlas.memoryEvents(for: pack).filter { $0.kind == .success }
+        var seen = Set<String>()
+        sentences = pack.pages(for: .learning).compactMap { page -> Sentence? in
+            guard atlas.isPageComplete(page.id, in: pack.id),
+                  let task = page.exercise, let meaning = task.translation,
+                  task.family == .freeTyping || task.family == .sentenceConstruction,
+                  task.operatesOnSentence, task.authoredUse != "ordering",
+                  successes.contains(where: { $0.exerciseID == page.id && $0.targetIDs == task.lexemeIDs }),
+                  seen.insert(task.answer).inserted else { return nil }
+            return Sentence(id: page.id, irish: task.answer, meaning: meaning)
+        }
         sources = MayoEvidence.allCases.filter { atlas.hasInspectedEvidence($0.id) }
-        guard !words.isEmpty || !sources.isEmpty || atlas.isPageComplete("mayo.rockfleet.arrival", in: pack.id) else { return nil }
+        guard !words.isEmpty || !sentences.isEmpty || !sources.isEmpty || atlas.isPageComplete("mayo.rockfleet.arrival", in: pack.id) else { return nil }
+    }
+}
+
+private struct RockfleetWords: View {
+    let memory: RockfleetMemory
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(memory.words) { item in
+                EditorialRule()
+                SpokenWordRow(irish: item.title, meaning: item.detail)
+            }
+        }
+    }
+}
+
+private struct RockfleetRecall: View {
+    let memory: RockfleetMemory
+    @State private var index = 0
+    @State private var revealed = false
+    @AccessibilityFocusState private var promptFocused: Bool
+
+    private var count: Int { memory.words.count + memory.sentences.count }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if index < count {
+                let isWord = index < memory.words.count
+                let irish = isWord ? memory.words[index].title : memory.sentences[index - memory.words.count].irish
+                let meaning = isWord ? memory.words[index].detail : memory.sentences[index - memory.words.count].meaning
+                if count > 1 {
+                    Text("\(index + 1) of \(count)")
+                        .font(.subheadline).foregroundStyle(Theme.inkSoft)
+                }
+                if revealed {
+                    SpokenWordRow(irish: irish, meaning: meaning)
+                        .accessibilityFocused($promptFocused)
+                } else {
+                    Text(isWord ? "What’s the Irish for “\(meaning)”?" : "How would you say this in Irish?")
+                        .font(.system(.title2, design: .serif, weight: .semibold))
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityFocused($promptFocused)
+                    if !isWord { Text(meaning).font(.body) }
+                }
+                PrimaryButton(title: buttonTitle, fullWidth: true) {
+                    if revealed {
+                        index = count == 1 ? 0 : index + 1
+                    }
+                    revealed.toggle()
+                    promptFocused = true
+                }
+            } else {
+                Text("Back at Rockfleet")
+                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($promptFocused)
+                Text("Your words are in An Cnuasach whenever you want to hear them again.")
+                    .foregroundStyle(Theme.inkSoft)
+                Button("Try again") {
+                    index = 0
+                    promptFocused = true
+                }
+                .font(.headline).foregroundStyle(Theme.moss).frame(minHeight: 44)
+            }
+        }
+        .foregroundStyle(Theme.ink)
+    }
+
+    private var buttonTitle: String {
+        if !revealed { return index < memory.words.count ? "Show the word" : "Show the sentence" }
+        if count == 1 { return "Try again" }
+        if index + 1 == count { return "Finish" }
+        if index + 1 < memory.words.count { return "Next word" }
+        return index + 1 == memory.words.count ? "Try a sentence" : "Next sentence"
     }
 }
 
@@ -650,14 +727,13 @@ struct RockfleetMemoryView: View {
                     .foregroundStyle(Theme.inkSoft)
             }
 
-            if !memory.words.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(memory.words) { item in
-                        EditorialRule()
-                        SpokenWordRow(irish: item.title, meaning: item.detail)
-                    }
+            if !memory.sentences.isEmpty {
+                Text("Sentences you practised").font(.headline).accessibilityAddTraits(.isHeader)
+                ForEach(memory.sentences) { line in
+                    SpokenWordRow(irish: line.irish, meaning: line.meaning)
                 }
             }
+            if !memory.words.isEmpty { RockfleetWords(memory: memory) }
             if !memory.sources.isEmpty {
                 Text("Sources you opened").font(.headline).accessibilityAddTraits(.isHeader)
                 ForEach(memory.sources) { record in

@@ -264,7 +264,7 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
 - On reading pages, let a person, a place or a question lead. Give a diagram a scale only when the source supports it. Clear the previous page before fading in new text. With Reduce Motion, replace the page immediately.
 - Keep Rockfleet in view when the learner first hears *caisleán*. Keep corrections beside the choice and bring the meaning into view after success, including at accessibility text sizes.
 - Let the learner replay the household words after matching them. Then ask for the Irish for “castle” without showing the spelling or offering tiles. Make the sound available as a hint. If only the fada is missing, point to the vowel and leave the answer editable. Bring back the coast and the spoken word after recall.
-- Show the same Rockfleet memory at the chapter ending and in An Cnuasach. Lead with the labelled coastal illustration, offer each encountered word as a replay button and let readers reopen the source notes they saw. Keep the chapter preview separate from the Words shelf.
+- Show the same Rockfleet memory at the chapter ending and in An Cnuasach. Lead with the labelled coastal illustration, offer each encountered word as a replay button and let readers reopen the source notes they saw. On the Words shelf, label preview words separately and exclude them from county totals.
 - Offer “Try the Irish” after Story mode and “Return to the island” after Learning mode. The Story tab offers the saved page or a clearly labelled revisit.
 - Choose Story or Learning mode at the county opening. Allow changes from the chapter menu rather than adding a persistent segmented control to every page. Switching mode preserves shared progress and continues at the next incomplete visible page.
 
@@ -357,7 +357,7 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
 - Give the island room. Keep one search entry, a story filter and a county list beside the map. Put story labels clear of the coast and connect them to their sites. A learner can select a story directly or explore a county by its boundary or name.
 - Offer only periods and themes represented by the available stories. Keep the county geography visible when filtering.
 - Lead a name or place result with the short answer and any limits on family claims. Let the reader open the history and records when ready.
-- Carry the chapter illustration and its preview label into the saved memory and return visit. At accessibility sizes, put the caption below the image. Let the learner recall the word before revealing it and offer replay without grading the preview.
+- Carry the chapter illustration and its preview label into the saved memory and return visit. At accessibility sizes, put the caption below the image. Let the learner recall a word or completed sentence before revealing it. Offer replay when the exact clip exists. End the round after the last item and let the learner choose whether to repeat it.
 - Evidence views lead with the surviving object or source, then expose provenance, interpretation, and language earned from it. The full evidence taxonomy belongs in the opened detail, not repeated through the story surface. Reconstruction and consequential dispute still require visibly different entry and exit treatment.
 
 ### Brand Marks
