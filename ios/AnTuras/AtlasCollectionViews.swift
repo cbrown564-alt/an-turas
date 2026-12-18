@@ -70,7 +70,8 @@ struct AtlasCollectionView: View {
                    let memory = RockfleetMemory(atlas: atlas, pack: pack) {
                     Button { showingMemory = true } label: {
                         VStack(alignment: .leading, spacing: 12) {
-                            RockfleetCover()
+                            RockfleetCover(image: memory.coverImage)
+                            Text(memory.summary).foregroundStyle(Theme.ink)
                             HStack {
                                 Text("Revisit Rockfleet").font(.headline)
                                 Spacer()
@@ -84,6 +85,7 @@ struct AtlasCollectionView: View {
                     }
                     .buttonStyle(CarvePress())
                     .accessibilityLabel("Revisit Rockfleet")
+                    .accessibilityValue(memory.summary)
                     .accessibilityHint("Opens your chapter preview with Gráinne Ní Mháille. Generated illustration.")
                     .sheet(isPresented: $showingMemory) {
                         NavigationStack {
@@ -382,10 +384,9 @@ struct AtlasReturnView: View {
                 reviewReturn
                 if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
                    let memory = RockfleetMemory(atlas: atlas, pack: pack) {
-                    RockfleetCover()
-                    if !memory.words.isEmpty || !memory.sentences.isEmpty {
+                    if !memory.words.isEmpty || !memory.sentences.isEmpty || memory.foundName {
                         RockfleetRecall(memory: memory)
-                            .id(memory.words.map(\.id) + memory.sentences.map(\.id))
+                            .id(memory.prompts(after: nil).map(\.id))
                     } else {
                         Button("Open your story") { atlas.tab = .story }
                             .frame(minHeight: 44).foregroundStyle(Theme.moss)
@@ -921,76 +922,235 @@ private struct RockfleetWords: View {
     }
 }
 
+extension RockfleetMemory {
+    struct Prompt: Identifiable {
+        enum Kind { case word, name, sentence }
+        let kind: Kind
+        let irish: String
+        let meaning: String
+        let question: String
+        let image: String
+        var id: String { "\(kind):\(irish)" }
+    }
+
+    var summary: String {
+        if sentences.contains(where: { $0.id == "sea-here" }) {
+            return "You answered a question about the sea below Rockfleet. Listen again for farraige in an fharraige."
+        }
+        if sentences.contains(where: { $0.id == "it-is-here" }) {
+            return "You pointed out the castle on the coast, then referred to it with sé."
+        }
+        if foundName { return "You found Gráinne’s name in the questions from July 1593." }
+        if let line = sentences.first { return "You put Rockfleet into words. \(line.irish)" }
+        if words.contains(where: { $0.title == "teaghlach" }) {
+            return "Tibbott was Gráinne’s son. Donal was her brother. You met them through teaghlach."
+        }
+        if words.contains(where: { $0.title == "farraige" }) {
+            return "At Clew Bay you met farraige, the sea that connected Rockfleet to the world beyond the inlet."
+        }
+        if let word = words.first { return "Your first word at Rockfleet was \(word.title)." }
+        return "Return to the sources you opened at Rockfleet."
+    }
+
+    var coverImage: String {
+        if foundName { return "grainne-crossing" }
+        if words.contains(where: { $0.title == "farraige" }) { return "mayo-clew-bay-coastal" }
+        return "mayo-rockfleet-tide"
+    }
+
+    // Give a difficult word another appearance, then vary the task before
+    // returning to the remaining vocabulary. Reopening resumes after the last reveal.
+    func prompts(after lastID: String?) -> [Prompt] {
+        var vocabulary = words.map { word -> Prompt in
+            let cue: (String, String)
+            switch word.title {
+            case "farraige": cue = ("What’s the Irish for the sea beyond the inlet?", "mayo-clew-bay-coastal")
+            case "caisleán": cue = ("What’s the Irish for the castle beside the water?", "mayo-rockfleet-sea-surge")
+            case "teaghlach": cue = ("What word did you use for Gráinne’s household?", "grainne-crossing")
+            case "mac": cue = ("Tibbott was Gráinne’s son. What’s the Irish for son?", "grainne-crossing")
+            case "cósta": cue = ("What’s the Irish for the coast below Rockfleet?", "mayo-rockfleet-tide")
+            default: cue = ("What’s the Irish for “\(word.detail)”?", "grainne-crossing")
+            }
+            return Prompt(kind: .word, irish: word.title, meaning: word.detail, question: cue.0, image: cue.1)
+        }
+        var result: [Prompt] = []
+        if let first = vocabulary.firstIndex(where: { $0.irish == (priorityWord ?? "farraige") }) {
+            result.append(vocabulary.remove(at: first))
+        }
+        if foundName || sawBay {
+            result.append(Prompt(kind: .name, irish: "Gráinne Ní Mháille",
+                                 meaning: foundName ? "Grany Nimaly · July 1593" : "The sea captain from Mayo",
+                                 question: foundName ? "The clerk wrote “Grany Nimaly”. Can you say her name in Irish?" : "Can you name the sea captain who left Mayo?",
+                                 image: "grainne-crossing"))
+        }
+        var lines = sentences.map { line in
+            Prompt(kind: .sentence, irish: line.irish, meaning: line.meaning,
+                   question: "How would you say this again?",
+                   image: line.id == "sea-here" ? "mayo-galley-sea-passage" : "mayo-rockfleet-tide")
+        }
+        if !result.isEmpty, !lines.isEmpty {
+            let reply = sentences.lastIndex { ["sea-here", "it-is-here"].contains($0.id) }
+            result.append(lines.remove(at: reply ?? 0))
+        }
+        result += vocabulary + lines
+        if let lastID, let index = result.firstIndex(where: { $0.id == lastID }) {
+            return Array(result.dropFirst(index + 1) + result.prefix(index + 1))
+        }
+        return result
+    }
+}
+
 private struct RockfleetRecall: View {
     let memory: RockfleetMemory
+    @EnvironmentObject private var atlas: AtlasPrototypeModel
+    @State private var round: [RockfleetMemory.Prompt] = []
     @State private var index = 0
     @State private var revealed = false
     @AccessibilityFocusState private var promptFocused: Bool
 
-    private var count: Int { memory.words.count + memory.sentences.count }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if index < count {
-                let isWord = index < memory.words.count
-                let irish = isWord ? memory.words[index].title : memory.sentences[index - memory.words.count].irish
-                let meaning = isWord ? memory.words[index].detail : memory.sentences[index - memory.words.count].meaning
-                if count > 1 {
-                    Text("\(index + 1) of \(count)")
-                        .font(.subheadline).foregroundStyle(Theme.inkSoft)
+        VStack(alignment: .leading, spacing: 14) {
+            if round.indices.contains(index) {
+                let prompt = round[index]
+                Color.clear.frame(height: 160)
+                    .overlay { StoryArtImage(name: prompt.image).scaledToFill() }
+                    .clipped()
+                    .accessibilityHidden(true)
+                Text("Rockfleet · Generated illustration")
+                    .font(.footnote).foregroundStyle(Theme.inkSoft)
+                if round.count > 1 {
+                    Text("\(index + 1) of \(round.count)").font(.subheadline).foregroundStyle(Theme.inkSoft)
                 }
                 if revealed {
-                    SpokenWordRow(irish: irish, meaning: meaning)
+                    SpokenWordRow(irish: prompt.irish, meaning: prompt.meaning)
                         .accessibilityFocused($promptFocused)
                 } else {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(isWord ? "What’s the Irish for “\(meaning)”?" : "How would you say this in Irish?")
-                            .font(.system(.title2, design: .serif, weight: .semibold))
-                        if !isWord { Text(meaning).font(.body) }
+                    Text(prompt.question)
+                        .font(.system(.title2, design: .serif, weight: .semibold))
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityFocused($promptFocused)
+                    if prompt.kind == .sentence {
+                        Text(prompt.meaning).font(.body)
+                        RecallSentence(irish: prompt.irish) { reveal(prompt) }.id(prompt.id)
                     }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused($promptFocused)
                 }
-                PrimaryButton(title: buttonTitle, fullWidth: true) {
-                    // A press animation can otherwise blend two different action titles.
+                PrimaryButton(title: buttonTitle(prompt), fullWidth: true) {
                     var change = Transaction(animation: nil)
                     change.disablesAnimations = true
                     withTransaction(change) {
-                        if revealed { index = count == 1 ? 0 : index + 1 }
-                        revealed.toggle()
-                        promptFocused = true
+                        if revealed {
+                            index = round.count == 1 ? 0 : index + 1
+                            revealed = false
+                            promptFocused = true
+                        } else { reveal(prompt) }
                     }
                 }
-            } else {
-                Text("Back at Rockfleet")
-                    .font(.tideSection)
-                    .accessibilityAddTraits(.isHeader)
+            } else if !round.isEmpty {
+                Text("Back at Rockfleet").font(.tideSection).accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($promptFocused)
                 Text("Your words are in An Cnuasach whenever you want to hear them again.")
                     .foregroundStyle(Theme.inkSoft)
-                Button {
+                Button("Try again") {
+                    if round.count > 1 { round.append(round.removeFirst()) }
                     index = 0
                     promptFocused = true
-                } label: {
-                    Text("Try again").font(.headline).frame(minHeight: 44).contentShape(Rectangle())
                 }
-                .foregroundStyle(Theme.moss)
+                .font(.headline).frame(minHeight: 44).foregroundStyle(Theme.moss)
             }
         }
         .foregroundStyle(Theme.ink)
+        .onAppear {
+            round = memory.prompts(after: atlas.progress.lastRockfleetPrompt)
+            index = 0
+            revealed = false
+        }
     }
 
-    private var buttonTitle: String {
-        if !revealed { return index < memory.words.count ? "Show the word" : "Show the sentence" }
-        if count == 1 { return "Try again" }
-        if index + 1 == count { return "Finish" }
-        if index + 1 < memory.words.count { return "Next word" }
-        return index + 1 == memory.words.count ? "Try a sentence" : "Next sentence"
+    private func reveal(_ prompt: RockfleetMemory.Prompt) {
+        atlas.progress.lastRockfleetPrompt = prompt.id
+        revealed = true
+        promptFocused = true
+    }
+
+    private func buttonTitle(_ prompt: RockfleetMemory.Prompt) -> String {
+        if !revealed {
+            switch prompt.kind {
+            case .word: return "Show the word"
+            case .name: return "Show her name"
+            case .sentence: return "Show the sentence"
+            }
+        }
+        if round.count == 1 { return "Try again" }
+        guard index + 1 < round.count else { return "Finish" }
+        switch round[index + 1].kind {
+        case .word: return "Next word"
+        case .name: return "Remember Gráinne"
+        case .sentence: return prompt.kind == .sentence ? "Next sentence" : "Try a sentence"
+        }
+    }
+}
+
+/// Optional reconstruction. Only authored text is played, and revealing a
+/// sentence never records mastery or changes a scheduled review.
+private struct RecallSentence: View {
+    let words: [String]
+    let onBuilt: () -> Void
+    @State private var chosen: [Int] = []
+    @State private var bank: [Int]
+
+    init(irish: String, onBuilt: @escaping () -> Void) {
+        let tokens = irish.split(separator: " ").map(String.init)
+        words = tokens
+        self.onBuilt = onBuilt
+        // Shuffle once per prompt. Moving a word must leave the other choices in order.
+        var slots = tokens.indices.shuffled()
+        if slots.map({ tokens[$0] }) == tokens { slots.reverse() }
+        _bank = State(initialValue: slots)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !chosen.isEmpty {
+                Button {
+                    chosen.removeLast()
+                } label: {
+                    HStack {
+                        Text(chosen.map { words[$0] }.joined(separator: " "))
+                            .font(.system(.title3, design: .serif))
+                        Spacer()
+                        Image(systemName: "arrow.uturn.backward")
+                    }
+                    .frame(minHeight: 44)
+                }
+                .accessibilityHint("Undo the last word")
+            }
+            if chosen.count == words.count {
+                Text("That order doesn’t match the line you used. Undo a word or start again.")
+                    .foregroundStyle(Theme.inkSoft)
+                Button("Start again") { chosen.removeAll() }.frame(minHeight: 44)
+            }
+            FlowLayout(spacing: 8) {
+                ForEach(bank, id: \.self) { slot in
+                    if !chosen.contains(slot) {
+                        Button {
+                            chosen.append(slot)
+                            if chosen.map({ words[$0] }) == words { onBuilt() }
+                        } label: {
+                            Text(words[slot]).font(.system(.title3, design: .serif))
+                                .padding(.horizontal, 12).frame(minWidth: 44, minHeight: 48)
+                                .background(Theme.raised, in: RoundedRectangle(cornerRadius: 8))
+                        }
+                        .accessibilityHint("Add to your sentence")
+                    }
+                }
+            }
+        }
+        .foregroundStyle(Theme.moss)
     }
 }
 
 struct RockfleetCover: View {
+    var image = "mayo-rockfleet-sea-surge"
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -1013,7 +1173,7 @@ struct RockfleetCover: View {
 
     private var coast: some View {
         GeometryReader { proxy in
-            StoryArtImage(name: "mayo-rockfleet-sea-surge")
+            StoryArtImage(name: image)
                 .scaledToFill()
                 .frame(width: proxy.size.width, height: proxy.size.height)
                 .clipped()
@@ -1038,12 +1198,12 @@ struct RockfleetMemoryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            RockfleetCover().padding(.horizontal, -EditorialLayout.pageInset)
+            RockfleetCover(image: memory.coverImage).padding(.horizontal, -EditorialLayout.pageInset)
             VStack(alignment: .leading, spacing: 6) {
                 Text(completing ? "Saved in An Cnuasach" : "Your Rockfleet memory")
                     .font(.tideSection)
                     .accessibilityAddTraits(.isHeader)
-                Text("At Rockfleet, a boat could come close to the castle walls. Gráinne’s household had a way out to sea.")
+                Text(memory.summary)
                     .foregroundStyle(Theme.inkSoft)
             }
 
@@ -1052,6 +1212,16 @@ struct RockfleetMemoryView: View {
                 ForEach(memory.sentences) { line in
                     SpokenWordRow(irish: line.irish, meaning: line.meaning)
                 }
+            }
+            if !memory.conversation.isEmpty {
+                DisclosureGroup("What you heard at Rockfleet") {
+                    ForEach(memory.conversation) { line in
+                        SpokenWordRow(irish: line.irish, meaning: line.meaning)
+                    }
+                }.frame(minHeight: 44).tint(Theme.moss)
+            }
+            if memory.foundName || memory.sawBay {
+                SpokenWordRow(irish: "Gráinne Ní Mháille", meaning: memory.foundName ? "Grany Nimaly · July 1593" : "Sea captain from Mayo")
             }
             if !memory.words.isEmpty { RockfleetWords(memory: memory) }
             if !memory.sources.isEmpty {

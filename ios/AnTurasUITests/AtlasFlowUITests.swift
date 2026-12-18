@@ -912,6 +912,25 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Household recalled", from: app)
     }
 
+    func testRockfleetOpeningReturnContinuesAfterLastReveal() {
+        let app = startRockfleet(learning: false)
+        tapButton("Chapter menu", in: app)
+        tapButton("Return to the island", in: app)
+        tapButton("An Cnuasach", in: app)
+        tapButton("Words", in: app)
+        XCTAssertTrue(app.buttons["Hear farraige, sea"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.buttons["Hear mac, son"].exists)
+        keepScreenshot(named: "First words in Collection", from: app)
+        tapButton("Ar Ais", in: app)
+        tapButton("Show the word", in: app)
+        XCTAssertTrue(app.buttons["Hear farraige, sea"].waitForExistence(timeout: 3))
+        app.tabBars.buttons["An Cnuasach"].tap()
+        app.tabBars.buttons["Ar Ais"].tap()
+        XCTAssertTrue(app.buttons["Show her name"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Grany Nimaly'")).firstMatch.exists)
+        keepScreenshot(named: "A different invitation on return", from: app)
+    }
+
     func testRockfleetSentenceReturn() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -937,6 +956,8 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Saved lines", from: app)
         tapButton("Done", in: app)
         tapButton("Ar Ais", in: app)
+        tapButton("Show the word", in: app)
+        tapButton("Next word", in: app)
         tapButton("Show the word", in: app)
         tapButton("Next word", in: app)
         tapButton("Show the word", in: app)
@@ -1139,8 +1160,13 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Revisit Rockfleet"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Memory in Collection", from: app)
         tapButton("Revisit Rockfleet", in: app)
+        XCTAssertTrue(app.buttons["Hear Tá an fharraige anseo., The sea is here."].waitForExistence(timeout: 3))
+        tapButton("What you heard at Rockfleet", in: app)
+        tapButton("Hear Cá bhfuil an fharraige?, Where is the sea?", in: app)
+        keepScreenshot(named: "My conversation", from: app)
         tapButton("Hear caisleán, castle", in: app)
         XCTAssertEqual(app.buttons["Hear caisleán, castle"].value as? String, "Played")
+        tapButton("Hear farraige, sea", in: app)
         keepScreenshot(named: "Memory replay", from: app)
         XCTAssertFalse(app.buttons["What Gráinne asked for"].exists)
         tapButton("The questions and answers", in: app)
@@ -1156,12 +1182,20 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Show the word"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Return", from: app)
         tapButton("Show the word", in: app)
-        tapButton("Hear caisleán, castle", in: app)
+        tapButton("Hear farraige, sea", in: app)
+        XCTAssertEqual(app.buttons["Hear farraige, sea"].value as? String, "Played")
         keepScreenshot(named: "Return replay", from: app)
-        tapButton("Next word", in: app)
-        XCTAssertFalse(app.buttons["Hear caisleán, castle"].exists)
-        tapButton("Show the word", in: app)
-        XCTAssertTrue(app.buttons["Hear teaghlach, family / household"].exists)
+        tapButton("Remember Gráinne", in: app)
+        keepScreenshot(named: "Remember the name", from: app)
+        tapButton("Show her name", in: app)
+        XCTAssertTrue(app.buttons["Hear Gráinne Ní Mháille, Grany Nimaly · July 1593"].waitForExistence(timeout: 3))
+        tapButton("Try a sentence", in: app)
+        keepScreenshot(named: "Rebuild the sea reply", from: app)
+        for token in ["an", "Tá", "fharraige", "anseo."] { tapButton(token, in: app) }
+        tapButton("Start again", in: app)
+        for token in ["Tá", "an", "fharraige", "anseo."] { tapButton(token, in: app) }
+        tapButton("Hear Tá an fharraige anseo., The sea is here.", in: app)
+        keepScreenshot(named: "Restored reply", from: app)
     }
 
     func testCastleRecallFadaRepair() {

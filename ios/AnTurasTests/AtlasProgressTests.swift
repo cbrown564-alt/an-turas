@@ -85,6 +85,39 @@ final class AtlasProgressTests: XCTestCase {
     }
 
     @MainActor
+    func testRockfleetPromptsResumeWithoutAwardingReviews() throws {
+        let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: RockfleetMemory.packID))
+        let atlas = AtlasPrototypeModel()
+        atlas.progress.sawRockfleetBay = true
+        let opening = try XCTUnwrap(RockfleetMemory(atlas: atlas, pack: pack))
+        XCTAssertEqual(opening.words.map(\.title), ["farraige"])
+        XCTAssertFalse(opening.foundName)
+        atlas.progress.storyFoundName = true
+        atlas.markPageComplete("mayo.rockfleet.arrival", in: pack)
+        atlas.markPageComplete("mayo.rockfleet.household", in: pack)
+        let memory = try XCTUnwrap(RockfleetMemory(atlas: atlas, pack: pack))
+        let prompts = memory.prompts(after: nil)
+        XCTAssertEqual(prompts.first?.irish, "farraige")
+        XCTAssertEqual(prompts.filter { $0.irish == "farraige" }.count, 1)
+        atlas.progress.lastRockfleetPrompt = prompts.first?.id
+        let restored = AtlasPrototypeModel()
+        let data = try JSONEncoder().encode(atlas.progressSnapshot)
+        restored.restore(try JSONDecoder().decode(AppState.AtlasProgress.self, from: data))
+        let resumed = try XCTUnwrap(RockfleetMemory(atlas: restored, pack: pack))
+        let next = resumed.prompts(after: restored.progress.lastRockfleetPrompt)
+        XCTAssertTrue(next.first?.question.contains("Grany Nimaly") == true)
+        XCTAssertEqual(Set(next.map(\.id)), Set(prompts.map(\.id)))
+        restored.recordMemoryEvent(.init(kind: .struggle, exerciseID: "mayo.rockfleet.listen-caislean", targetIDs: ["lex.caislean"]), in: pack)
+        XCTAssertEqual(RockfleetMemory(atlas: restored, pack: pack)?.prompts(after: nil).first?.irish, "caisleán")
+        XCTAssertTrue(restored.progress.atlasReviews.isEmpty)
+        XCTAssertFalse(restored.isCountyComplete(pack.id))
+        restored.clearRunRecords(for: pack)
+        XCTAssertNil(restored.progress.lastRockfleetPrompt)
+        XCTAssertFalse(restored.progress.storyFoundName)
+        XCTAssertFalse(restored.progress.sawRockfleetBay)
+    }
+
+    @MainActor
     func testRecapOnlyListsWordsFromPractisedPages() throws {
         let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: "mayo.grainne-1593"))
         let model = AtlasPrototypeModel()
