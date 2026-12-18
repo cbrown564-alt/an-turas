@@ -2,6 +2,36 @@ import XCTest
 import UIKit
 
 final class AtlasFlowUITests: XCTestCase {
+    func testOpeningLaunchPerformance() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--first-run", "--transient-test-state"]
+        let options = XCTMeasureOptions()
+        options.iterationCount = 3
+        measure(metrics: [XCTApplicationLaunchMetric(waitUntilResponsive: true)], options: options) {
+            app.launch()
+        }
+        XCTAssertTrue(app.buttons["Follow Gráinne"].waitForExistence(timeout: 6))
+    }
+
+    func testAudioBackgroundAndReplay() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--first-run", "--transient-test-state"]
+        app.launch()
+        let listen = app.buttons["opening-sound"]
+        XCTAssertTrue(listen.waitForExistence(timeout: 6))
+        listen.tap()
+        XCTAssertTrue(app.buttons["opening-slow"].waitForExistence(timeout: 5))
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 6))
+        app.activate()
+        let slow = app.buttons["opening-slow"]
+        XCTAssertTrue(slow.waitForExistence(timeout: 5))
+        slow.tap()
+        assertPlayed(slow)
+        keepScreenshot(named: "Replay after background", from: app)
+    }
+
     func testCountyListeningRequiresPlayback() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -47,7 +77,7 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Dossier", from: app)
         app.swipeUp()
         tapButton("Hear teaghlach, family / household", in: app)
-        XCTAssertEqual(app.buttons["Hear teaghlach, family / household"].value as? String, "Played")
+        assertPlayed(app.buttons["Hear teaghlach, family / household"])
         keepScreenshot(named: "Dossier Irish", from: app)
         let petition = app.buttons.matching(NSPredicate(format: "label CONTAINS 'f. 204'")).firstMatch
         XCTAssertTrue(petition.waitForExistence(timeout: 5))
@@ -116,10 +146,10 @@ final class AtlasFlowUITests: XCTestCase {
             XCTAssertFalse(app.buttons["opening-slow"].exists)
             keepScreenshot(named: "Portrait " + appearance, from: app)
             tapButton("opening-sound", in: app)
-            XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
+            assertPlayed(app.buttons["opening-sound"])
             XCTAssertEqual(app.buttons["opening-slow"].label, "Play Gráinne Ní Mháille slowly")
             tapButton("opening-slow", in: app)
-            XCTAssertEqual(app.buttons["opening-slow"].value as? String, "Played")
+            assertPlayed(app.buttons["opening-slow"])
             try app.performAccessibilityAudit(for: [.hitRegion, .textClipped])
             keepScreenshot(named: "Portrait replay " + appearance, from: app)
             tapButton("Follow Gráinne", in: app)
@@ -132,10 +162,10 @@ final class AtlasFlowUITests: XCTestCase {
             XCTAssertFalse(app.buttons["opening-slow"].exists)
             keepScreenshot(named: "Bay " + appearance, from: app)
             tapButton("opening-sound", in: app)
-            XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
+            assertPlayed(app.buttons["opening-sound"])
             XCTAssertEqual(app.buttons["opening-slow"].label, "Play farraige slowly")
             tapButton("opening-slow", in: app)
-            XCTAssertEqual(app.buttons["opening-slow"].value as? String, "Played")
+            assertPlayed(app.buttons["opening-slow"])
             keepScreenshot(named: "Bay replay " + appearance, from: app)
             tapButton("Back to Ireland", in: app)
             tapButton("Back to Gráinne", in: app)
@@ -248,7 +278,7 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(image.label.contains("highlighted"))
         keepScreenshot(named: "Manuscript largest text", from: app)
         tapButton("opening-sound", in: app)
-        XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
+        assertPlayed(app.buttons["opening-sound"])
         let source = app.buttons["About the July questions"]
         for _ in 0..<4 where source.frame.maxY > app.frame.maxY - 136 { app.swipeUp() }
         keepScreenshot(named: "Source link largest text", from: app)
@@ -308,6 +338,7 @@ final class AtlasFlowUITests: XCTestCase {
         }
         listen.tap()
         let castle = app.buttons["castle"]
+        XCTAssertTrue(app.buttons["Listen again"].waitForExistence(timeout: 5))
         XCTAssertTrue(castle.isEnabled)
         for _ in 0..<5 where !castle.isHittable || castle.frame.maxY > bar.frame.minY {
             app.swipeUp(velocity: .slow)
@@ -320,8 +351,18 @@ final class AtlasFlowUITests: XCTestCase {
         tapButton("Revisit Rockfleet", in: app)
         XCTAssertTrue(app.staticTexts["Your Rockfleet memory"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Partial memory largest text", from: app)
-        tapButton("Hear caisleán, castle", in: app)
-        XCTAssertEqual(app.buttons["Hear caisleán, castle"].value as? String, "Played")
+        let replay = app.buttons["Hear caisleán, castle"]
+        XCTAssertTrue(replay.waitForExistence(timeout: 5))
+        for _ in 0..<10 where !replay.isHittable {
+            if replay.frame.midY < app.frame.midY {
+                app.swipeDown(velocity: .slow)
+            } else {
+                app.swipeUp(velocity: .slow)
+            }
+        }
+        XCTAssertTrue(replay.isHittable)
+        replay.tap()
+        assertPlayed(app.buttons["Hear caisleán, castle"])
         XCTAssertFalse(app.buttons["Hear mac, son"].exists)
         XCTAssertFalse(app.staticTexts["Sources you opened"].exists)
         keepScreenshot(named: "Partial replay largest text", from: app)
@@ -331,7 +372,7 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Hear caisleán, castle"].exists)
         tapButton("Show the word", in: app)
         tapButton("Hear caisleán, castle", in: app)
-        XCTAssertEqual(app.buttons["Hear caisleán, castle"].value as? String, "Played")
+        assertPlayed(app.buttons["Hear caisleán, castle"])
         keepScreenshot(named: "Return largest text", from: app)
         tapButton("Try again", in: app)
         XCTAssertFalse(app.buttons["Hear caisleán, castle"].exists)
@@ -1070,7 +1111,7 @@ final class AtlasFlowUITests: XCTestCase {
         let coast = "Hear Tá an caisleán ar an gcósta., The castle is on the coast."
         tapButton("Revisit Rockfleet", in: app)
         tapButton(coast, in: app)
-        XCTAssertEqual(app.buttons[coast].value as? String, "Played")
+        assertPlayed(app.buttons[coast])
         keepScreenshot(named: "Saved lines", from: app)
         tapButton("Done", in: app)
         tapButton("Ar Ais", in: app)
@@ -1084,7 +1125,7 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Recall prompt", from: app)
         tapButton("Show the sentence", in: app)
         tapButton(coast, in: app)
-        XCTAssertEqual(app.buttons[coast].value as? String, "Played")
+        assertPlayed(app.buttons[coast])
         keepScreenshot(named: "Recall answer", from: app)
         tapButton("Next sentence", in: app)
         tapButton("Show the sentence", in: app)
@@ -1146,7 +1187,7 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Gráinne’s household"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Household", from: app)
         tapReadingButton("Hear teaghlach, family / household", above: "Enter the household", in: app)
-        XCTAssertEqual(app.buttons["Hear teaghlach, family / household"].value as? String, "Played")
+        assertPlayed(app.buttons["Hear teaghlach, family / household"])
         tapButton("Enter the household", in: app)
 
         XCTAssertTrue(app.staticTexts["Tap the matching pairs"].waitForExistence(timeout: 5))
@@ -1160,7 +1201,7 @@ final class AtlasFlowUITests: XCTestCase {
             tapButton(pair.1, in: app)
         }
         tapButton("Hear caisleán, castle", in: app)
-        XCTAssertEqual(app.buttons["Hear caisleán, castle"].value as? String, "Played")
+        assertPlayed(app.buttons["Hear caisleán, castle"])
         keepScreenshot(named: "Matched words", from: app)
         finishExercise(in: app)
 
@@ -1283,7 +1324,7 @@ final class AtlasFlowUITests: XCTestCase {
         tapButton("Hear Cá bhfuil an fharraige?, Where is the sea?", in: app)
         keepScreenshot(named: "My conversation", from: app)
         tapButton("Hear caisleán, castle", in: app)
-        XCTAssertEqual(app.buttons["Hear caisleán, castle"].value as? String, "Played")
+        assertPlayed(app.buttons["Hear caisleán, castle"])
         tapButton("Hear farraige, sea", in: app)
         keepScreenshot(named: "Memory replay", from: app)
         XCTAssertFalse(app.buttons["What Gráinne asked for"].exists)
@@ -1301,7 +1342,7 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Return", from: app)
         tapButton("Show the word", in: app)
         tapButton("Hear farraige, sea", in: app)
-        XCTAssertEqual(app.buttons["Hear farraige, sea"].value as? String, "Played")
+        assertPlayed(app.buttons["Hear farraige, sea"])
         keepScreenshot(named: "Return replay", from: app)
         tapButton("Remember Gráinne", in: app)
         keepScreenshot(named: "Remember the name", from: app)
@@ -1363,7 +1404,7 @@ final class AtlasFlowUITests: XCTestCase {
         tapButton("Hide meanings", in: app)
         XCTAssertFalse(app.buttons["Hear caisleán, castle"].exists)
         tapButton("Hear caisleán", in: app)
-        XCTAssertEqual(app.buttons["Hear caisleán"].value as? String, "Played")
+        assertPlayed(app.buttons["Hear caisleán"])
         keepScreenshot(named: "Covered translation", from: app)
         tapButton("Show meaning of caisleán", in: app)
         XCTAssertTrue(app.buttons["Hear caisleán, castle"].waitForExistence(timeout: 3))
@@ -1622,7 +1663,7 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["opening-sound"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Name " + appearance, from: app)
         tapButton("opening-sound", in: app)
-        XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
+        assertPlayed(app.buttons["opening-sound"])
         let source = app.buttons["About the July questions"]
         for _ in 0..<4 where source.frame.maxY > app.frame.maxY - 120 { app.swipeUp() }
         tapButton("About the July questions", in: app)
@@ -1686,6 +1727,11 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(button.frame.height, 44)
         XCTAssertLessThan(button.frame.midY, bar.frame.minY)
         button.tap()
+    }
+
+    private func assertPlayed(_ button: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        let started = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == 'Played'"), object: button)
+        XCTAssertEqual(XCTWaiter.wait(for: [started], timeout: 5), .completed, file: file, line: line)
     }
 
     private func tapButton(
