@@ -606,6 +606,7 @@ private struct GrainneManuscript: View {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.32)) { revealed.toggle() }
         // At larger text sizes the reader may have scrolled past the image.
         if revealed {
+            atlas.progress.storyFoundName = true
             atlas.markEvidenceInspected(MayoEvidence.questions.id)
             onReveal()
         }

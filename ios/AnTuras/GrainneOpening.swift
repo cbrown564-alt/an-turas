@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GrainneOpening: View {
+    @EnvironmentObject private var atlas: AtlasPrototypeModel
     private enum Step { case portrait, island, bay }
     let begin: (CountyStoryMode) -> Void
     let onOpenName: () -> Void
@@ -107,6 +108,7 @@ struct GrainneOpening: View {
             Spacer(minLength: 0)
             if revealed {
                 OpeningSound(irish: "farraige", english: "sea", tint: brass, offersSlowReplay: true)
+                    .onAppear { atlas.progress.sawRockfleetBay = true }
                 heading("Clew Bay")
                 prose("Gráinne asked the queen for enough to live on. Here at Rockfleet, her livelihood depended on land and sea.")
                     .padding(.horizontal, 26)

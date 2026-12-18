@@ -856,6 +856,9 @@ final class AtlasPrototypeModel: ObservableObject {
     func clearRunRecords(for pack: CountyStoryPack) {
         if pack.id == RockfleetMemory.packID {
             progress.inspectedEvidenceIDs.removeAll { MayoEvidence(rawValue: $0) != nil }
+            progress.sawRockfleetBay = false
+            progress.storyFoundName = false
+            progress.lastRockfleetPrompt = nil
         }
         progress.countyExerciseStruggles.removeValue(forKey: pack.id)
         progress.fixtureCollections.removeValue(forKey: pack.id)

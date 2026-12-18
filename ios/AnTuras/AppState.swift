@@ -78,6 +78,8 @@ final class AppState: ObservableObject {
         var storyInProgress = false
         var storyStep = 0
         var storyFoundName = false
+        var sawRockfleetBay = false
+        var lastRockfleetPrompt: String?
         /// Version 1 was the four-step first encounter. Version 2 is the
         /// six-episode / three-beat arc. The model migrates an interrupted v1
         /// encounter into Episode 4, where the approved first encounter lives.
@@ -295,6 +297,8 @@ extension AppState.AtlasProgress {
         try values.restore(.storyInProgress, into: &storyInProgress)
         try values.restore(.storyStep, into: &storyStep)
         try values.restore(.storyFoundName, into: &storyFoundName)
+        try values.restore(.sawRockfleetBay, into: &sawRockfleetBay)
+        lastRockfleetPrompt = try values.decodeIfPresent(String.self, forKey: .lastRockfleetPrompt)
         storyArcVersion = try values.decodeIfPresent(Int.self, forKey: .storyArcVersion) ?? 1
         try values.restore(.completedStoryBeats, into: &completedStoryBeats)
         activeCountyStoryID = try values.decodeIfPresent(String.self, forKey: .activeCountyStoryID)

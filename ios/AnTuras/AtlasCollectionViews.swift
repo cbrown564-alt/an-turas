@@ -785,29 +785,87 @@ struct RockfleetMemory {
         let meaning: String
     }
     let sentences: [Sentence]
+    let conversation: [Sentence]
+    let foundName: Bool
+    let sawBay: Bool
+    let priorityWord: String?
 
     @MainActor
     init?(atlas: AtlasPrototypeModel, pack: CountyStoryPack) {
         guard pack.id == Self.packID, !pack.isReleaseCleared, !atlas.demoMode else { return nil }
-        let household = pack.page(id: "mayo.rockfleet.household")
-        let readHousehold = atlas.isPageComplete("mayo.rockfleet.household", in: pack.id)
-        let practised = Set(atlas.practisedWords(in: pack, pages: pack.pages(for: .learning)).map(\.ga))
-        words = (household?.displayItems ?? []).filter { readHousehold || practised.contains($0.title) }
-        // The coast page used to teach a different line. Match the recorded
-        // target as well as the page so an old completion cannot add it.
-        let successes = atlas.memoryEvents(for: pack).filter { $0.kind == .success }
-        var seen = Set<String>()
-        sentences = pack.pages(for: .learning).compactMap { page -> Sentence? in
-            guard atlas.isPageComplete(page.id, in: pack.id),
-                  let task = page.exercise, let meaning = task.translation,
-                  task.family == .freeTyping || task.family == .sentenceConstruction,
-                  task.operatesOnSentence, task.authoredUse != "ordering",
-                  successes.contains(where: { $0.exerciseID == page.id && $0.targetIDs == task.lexemeIDs }),
-                  seen.insert(task.answer).inserted else { return nil }
-            return Sentence(id: page.id, irish: task.answer, meaning: meaning)
+        let pages = pack.pages(for: .learning)
+        let completed = Set(atlas.progress.completedCountyPageIDs[pack.id] ?? [])
+        let events = atlas.memoryEvents(for: pack)
+        let successes = events.filter { $0.kind == .success }
+        foundName = atlas.progress.storyFoundName
+        sawBay = atlas.progress.sawRockfleetBay
+
+        // A conversation lists targets from both branches. Only the saved path
+        // tells us which questions appeared and which replies the learner chose.
+        let dialogueID = "mayo.rockfleet.dialogue"
+        var heard: [Sentence] = []
+        var replies: [Sentence] = []
+        if let graph = pack.page(id: dialogueID)?.exercise?.conversation,
+           let state = atlas.conversationState(for: dialogueID) {
+            var next: String? = graph.start
+            for turn in state.turns {
+                guard turn.nodeID == next, let node = graph.node(id: turn.nodeID),
+                      let reply = node.replies.first(where: { $0.id == turn.replyID && $0.isFitting }) else { break }
+                if let gloss = node.partnerGloss {
+                    heard.append(Sentence(id: node.id, irish: node.partner, meaning: gloss))
+                }
+                if let gloss = reply.gloss {
+                    replies.append(Sentence(id: reply.id, irish: reply.text, meaning: gloss))
+                }
+                next = reply.next
+            }
+            if let next, next == state.currentNodeID, let node = graph.node(id: next), let gloss = node.partnerGloss {
+                heard.append(Sentence(id: node.id, irish: node.partner, meaning: gloss))
+            }
         }
+        conversation = heard
+
+        // Match the recorded target as well as the page. A previous revision
+        // used a different sentence on the coast page.
+        var lines = replies
+        for page in pages where completed.contains(page.id) {
+            guard let task = page.exercise, task.operatesOnSentence,
+                  successes.contains(where: { $0.exerciseID == page.id && $0.targetIDs == task.lexemeIDs }) else { continue }
+            if let discovery = task.discovery, let meaning = discovery.produceTranslation {
+                lines.append(Sentence(id: page.id, irish: discovery.produceAnswer, meaning: meaning))
+            } else if let meaning = task.translation {
+                switch task.family {
+                case .sentenceConstruction where task.authoredUse != "ordering", .freeTyping:
+                    lines.append(Sentence(id: page.id, irish: task.answer, meaning: meaning))
+                case .fillGap, .recordCompare:
+                    if let model = task.modelText {
+                        lines.append(Sentence(id: page.id, irish: model, meaning: meaning))
+                    }
+                default: break
+                }
+            }
+        }
+        var seen = Set<String>()
+        sentences = lines.filter { seen.insert($0.irish).inserted }
+
+        let household = pack.page(id: "mayo.rockfleet.household")?.displayItems ?? []
+        var encountered = Set(atlas.practisedWords(in: pack, pages: pages.filter { $0.id != dialogueID }).map(\.ga))
+        if completed.contains("mayo.rockfleet.household") { encountered.formUnion(household.map(\.title)) }
+        if sawBay || completed.contains("mayo.rockfleet.arrival") || completed.contains("mayo.rockfleet.sequence-system")
+            || heard.contains(where: { $0.id == "here-followup" }) { encountered.insert("farraige") }
+        if !heard.isEmpty { encountered.insert("caisleán") }
+        if lines.contains(where: { $0.irish.contains("ar an gcósta") }) { encountered.insert("cósta") }
+        var savedWords = household.filter { encountered.remove($0.title) != nil }
+        for word in pack.targetWords where encountered.contains(word.ga) {
+            savedWords.append(.init(id: word.ga, title: word.ga, detail: word.en, symbol: "water.waves"))
+        }
+        words = savedWords
+        let struggled = events.last { $0.kind == .struggle }?.targetIDs ?? []
+        priorityWord = savedWords.first { word in
+            struggled.contains("lex." + word.title.folding(options: .diacriticInsensitive, locale: nil))
+        }?.title
         sources = MayoEvidence.allCases.filter { atlas.hasInspectedEvidence($0.id) }
-        guard !words.isEmpty || !sentences.isEmpty || !sources.isEmpty || atlas.isPageComplete("mayo.rockfleet.arrival", in: pack.id) else { return nil }
+        guard !words.isEmpty || !sentences.isEmpty || !sources.isEmpty || foundName else { return nil }
     }
 }
 

@@ -9,21 +9,21 @@ final class AtlasProgressTests: XCTestCase {
         let model = AtlasPrototypeModel()
         XCTAssertNil(RockfleetMemory(atlas: model, pack: pack))
         model.markPageComplete("mayo.rockfleet.arrival", in: pack)
-        XCTAssertEqual(RockfleetMemory(atlas: model, pack: pack)?.words.count, 0)
+        XCTAssertEqual(RockfleetMemory(atlas: model, pack: pack)?.words.map(\.title), ["farraige"])
         model.markPageComplete("mayo.rockfleet.listen-caislean", in: pack)
         model.markEvidenceInspected(MayoEvidence.place.id)
         let saved = try JSONEncoder().encode(model.progressSnapshot)
         let restored = AtlasPrototypeModel()
         restored.restore(try JSONDecoder().decode(AppState.AtlasProgress.self, from: saved))
         let memory = try XCTUnwrap(RockfleetMemory(atlas: restored, pack: pack))
-        XCTAssertEqual(memory.words.map(\.title), ["caisleán"])
+        XCTAssertEqual(memory.words.map(\.title), ["caisleán", "farraige"])
         XCTAssertEqual(memory.sources, [.place])
         XCTAssertFalse(restored.isCountyComplete(pack.id))
         XCTAssertFalse(restored.hasInspectedEvidence(pack.id))
         XCTAssertTrue(restored.progressSnapshot.atlasReviews.isEmpty)
         restored.markPageComplete("mayo.rockfleet.household", in: pack)
         XCTAssertEqual(RockfleetMemory(atlas: restored, pack: pack)?.words.map(\.title),
-                       ["caisleán", "teaghlach", "mac", "bean"])
+                       ["caisleán", "teaghlach", "mac", "bean", "farraige"])
         restored.clearRunRecords(for: pack)
         XCTAssertFalse(restored.hasInspectedEvidence(MayoEvidence.place.id))
     }
@@ -49,6 +49,39 @@ final class AtlasProgressTests: XCTestCase {
         XCTAssertEqual(memory.sentences.map(\.irish), ["Tá an caisleán ar an gcósta.", "Tá an teaghlach anseo."])
         XCTAssertFalse(restored.isCountyComplete(pack.id))
         XCTAssertTrue(restored.progressSnapshot.atlasReviews.isEmpty)
+    }
+
+    @MainActor
+    func testRockfleetDialogueOnlyKeepsTheChosenBranch() throws {
+        let pack = try XCTUnwrap(CountyStoryPackCatalog.pack(id: RockfleetMemory.packID))
+        let id = "mayo.rockfleet.dialogue"
+        let graph = try XCTUnwrap(pack.page(id: id)?.exercise?.conversation)
+        for sea in [true, false] {
+            let atlas = AtlasPrototypeModel()
+            let initial = CountyConversationEngine.initialState(for: graph)
+            guard case .advanced(let first) = CountyConversationEngine.choose(
+                replyID: sea ? "castle-here" : "castle-coast", in: initial, graph: graph
+            ) else { return XCTFail("Missing first reply") }
+            atlas.saveConversationState(first, for: id)
+            let partial = try XCTUnwrap(RockfleetMemory(atlas: atlas, pack: pack))
+            XCTAssertEqual(partial.sentences.count, 1)
+            XCTAssertEqual(partial.conversation.count, 2)
+            XCTAssertEqual(partial.words.contains { $0.title == "farraige" }, sea)
+            guard case .completed(let final) = CountyConversationEngine.choose(
+                replyID: sea ? "sea-here" : "it-is-here", in: first, graph: graph
+            ) else { return XCTFail("Missing second reply") }
+            atlas.saveConversationState(final, for: id)
+            atlas.markPageComplete(id, in: pack)
+            let restored = AtlasPrototypeModel()
+            let data = try JSONEncoder().encode(atlas.progressSnapshot)
+            restored.restore(try JSONDecoder().decode(AppState.AtlasProgress.self, from: data))
+            let memory = try XCTUnwrap(RockfleetMemory(atlas: restored, pack: pack))
+            XCTAssertEqual(memory.sentences.map(\.id), sea ? ["castle-here", "sea-here"] : ["castle-coast", "it-is-here"])
+            XCTAssertEqual(memory.words.map(\.title), sea ? ["caisleán", "farraige"] : ["caisleán", "cósta"])
+            XCTAssertFalse(memory.sentences.contains { $0.irish.contains("teaghlach") })
+            XCTAssertEqual(memory.conversation.last?.irish, sea ? "Cá bhfuil an fharraige?" : "Féach ar an gcaisleán.")
+            XCTAssertTrue(restored.progress.atlasReviews.isEmpty)
+        }
     }
 
     @MainActor
