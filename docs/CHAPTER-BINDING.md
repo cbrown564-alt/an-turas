@@ -3,14 +3,19 @@
 *2026-08-06. Scopes the binding work that `docs/SLICE-SELECTION.md` §8.4 identified as a
 prerequisite for `STATUS.md` §6 step 2. Read with D30, D31, and D35.*
 
-## Current runtime note — 2026-09-29
+## Current runtime note — 2026-12-18
 
 The September app verification restored three existing review packs by bundling
-their referenced v2 families: Offaly `cros`, Dublin `ainm`, and Meath `baile`.
-`PhraseFamilyCatalog` now decodes both schemas and checks each file’s county before
-loading it. This repairs existing pack references; it does not bundle the Mayo v2
-harvest or approve any material for learner release. The August analysis below
-records the earlier runtime and remains the source for the Mayo binding counts.
+their referenced v2 families in `ios/project.yml`: Offaly `cros`, Dublin `ainm`,
+and Meath `baile`. `PhraseFamilyCatalog` decodes both `.v1.json` and `.v2.json`
+schemas and checks each file’s county before loading it, and
+`tools/audit_chapter_binding.py` now mirrors that exact `v1` + `project.yml`-bundled
+`v2` resolution offline so all four launch county drafts (`mayo`, `offaly`,
+`dublin`, `meath`) are verified with zero blocking binding errors while keeping
+unreviewed `v2` members flagged `member_not_reviewed`. Unbundled `authoring-v2`
+files remain outside the app bundle, and nothing unreviewed is approved for
+learner release. The August analysis below records the earlier runtime and
+remains the source for the Mayo binding counts.
 
 ## 1. Correction to the slice-selection finding
 

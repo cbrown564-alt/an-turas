@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import unicodedata
 from collections import Counter, defaultdict
@@ -73,33 +74,93 @@ def load_json(path: Path) -> Any:
         return json.load(handle)
 
 
-def load_catalog(root: Path, county: str) -> tuple[dict[str, dict[str, Any]], list[str]]:
-    """Load the v1 phrase-family catalog the runtime would see for a county.
+def bundled_v2_paths(root: Path, county: str) -> list[Path]:
+    """Return `.v2.json` family files explicitly bundled for `county`.
 
-    `PhraseFamilyCatalog.familyURLs` filters bundle resources to `.v1.json`, so
-    v2 authoring members are deliberately not loaded here — the app cannot see
-    them either (docs/CHAPTER-BINDING.md §1).
+    `PhraseFamilyCatalog` decodes both `.v1.json` and `.v2.json` files present in
+    the app bundle (`PhraseFamilies/<county>/` or direct `ios/project.yml`
+    resource entries). Unbundled `authoring-v2/*.v2.json` files remain invisible
+    to the runtime and are excluded here.
     """
+    found: dict[Path, None] = {}
+    bundle_dir = root / "ios" / "AnTuras" / "Resources" / "PhraseFamilies" / county
+    if bundle_dir.is_dir():
+        for path in sorted(bundle_dir.glob("*.v2.json")):
+            found[path.resolve()] = None
+
+    project_yml = root / "ios" / "project.yml"
+    if project_yml.is_file():
+        text = project_yml.read_text(encoding="utf-8")
+        pattern = re.compile(r"-\s+path:\s+(\.\./content/[^\s]+\.v2\.json)")
+        for rel in pattern.findall(text):
+            candidate = (project_yml.parent / rel).resolve()
+            if candidate.is_file():
+                try:
+                    data = load_json(candidate)
+                except Exception:
+                    continue
+                if data.get("county") == county:
+                    found[candidate] = None
+    return list(found.keys())
+
+
+def _v2_effective_qa_state(member: dict[str, Any]) -> str:
+    states = member.get("states") or {}
+    reviews = states.get("reviews") or {}
+    reviews_approved = bool(reviews) and all(
+        (rec or {}).get("status") == "approved" for rec in reviews.values()
+    )
+    audio_status = ((states.get("audio_qa") or {}).get("status")) or ""
+    release_status = ((states.get("learner_release") or {}).get("status")) or ""
+    if reviews_approved and audio_status in ("approved", "qa_passed") and release_status == "cleared":
+        return "qa_passed"
+    return "generated_unreviewed"
+
+
+def load_catalog(root: Path, county: str) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Load the phrase-family catalog the runtime sees for a county (`.v1` + bundled `.v2`)."""
     catalog: dict[str, dict[str, Any]] = {}
     sources: list[str] = []
     family_dir = root / "content" / county / "phrase-families"
-    for path in sorted(family_dir.glob("*.v1.json")):
+    if family_dir.is_dir():
+        for path in sorted(family_dir.glob("*.v1.json")):
+            family = load_json(path)
+            sources.append(str(path.relative_to(root)))
+            review = family.get("review") or {}
+            for member in family.get("members", []):
+                member_id = member.get("id")
+                if not isinstance(member_id, str):
+                    continue
+                catalog[member_id] = {
+                    "id": member_id,
+                    "text": normalize(member.get("text")),
+                    "qa_state": member.get("qa_state"),
+                    "family_id": family.get("id"),
+                    "family_status": family.get("status"),
+                    "lexeme_id": family.get("lexeme_id"),
+                    "teaching_claims_allowed": bool(review.get("teaching_claims_allowed")),
+                    "source": str(path.relative_to(root)),
+                }
+
+    for path in bundled_v2_paths(root, county):
         family = load_json(path)
-        sources.append(str(path.relative_to(root)))
-        review = family.get("review") or {}
+        rel = str(path.relative_to(root.resolve()))
+        sources.append(rel)
+        lexeme_id = (family.get("target") or {}).get("lexeme_id") or family.get("lexeme_id")
         for member in family.get("members", []):
             member_id = member.get("id")
             if not isinstance(member_id, str):
                 continue
+            irish_text = (member.get("irish") or {}).get("text") or member.get("text")
             catalog[member_id] = {
                 "id": member_id,
-                "text": normalize(member.get("text")),
-                "qa_state": member.get("qa_state"),
+                "text": normalize(irish_text),
+                "qa_state": _v2_effective_qa_state(member),
                 "family_id": family.get("id"),
-                "family_status": family.get("status"),
-                "lexeme_id": family.get("lexeme_id"),
-                "teaching_claims_allowed": bool(review.get("teaching_claims_allowed")),
-                "source": str(path.relative_to(root)),
+                "family_status": ((family.get("states") or {}).get("family_status")) or "authoring_v2_bundled",
+                "lexeme_id": lexeme_id,
+                "teaching_claims_allowed": False,
+                "source": rel,
             }
     return catalog, sources
 
@@ -109,16 +170,22 @@ def bundle_findings(root: Path, county: str) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     source_dir = root / "content" / county / "phrase-families"
     bundle_dir = root / "ios" / "AnTuras" / "Resources" / "PhraseFamilies" / county
+    v1_sources = sorted(source_dir.glob("*.v1.json")) if source_dir.is_dir() else []
+    v2_bundled = bundled_v2_paths(root, county)
+
     if not bundle_dir.is_dir():
-        return [
-            {
-                "code": "bundle_missing",
-                "detail": f"no bundled phrase-family directory at {bundle_dir}",
-                "chapter": None,
-                "page": None,
-            }
-        ]
-    for path in sorted(source_dir.glob("*.v1.json")):
+        if v1_sources or not v2_bundled:
+            return [
+                {
+                    "code": "bundle_missing",
+                    "detail": f"no bundled phrase-family directory at {bundle_dir}",
+                    "chapter": None,
+                    "page": None,
+                }
+            ]
+        return []
+
+    for path in v1_sources:
         mirror = bundle_dir / path.name
         if not mirror.is_file():
             findings.append(

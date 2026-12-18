@@ -315,7 +315,7 @@ class BindingAuditTest(unittest.TestCase):
 
 
 class RealRepositoryTest(unittest.TestCase):
-    """The shipped Mayo pack must keep loading in the app."""
+    """All shipped and launch-draft county packs must keep loading cleanly in the app."""
 
     def test_mayo_pack_has_no_blocking_binding_findings(self):
         report = binding.audit(
@@ -325,6 +325,20 @@ class RealRepositoryTest(unittest.TestCase):
             item for item in report["findings"] if item["code"] in binding.BLOCKING
         ]
         self.assertEqual(blocking, [], f"blocking binding findings: {blocking}")
+
+    def test_peer_launch_county_packs_have_no_blocking_binding_findings(self):
+        cases = [
+            ("offaly", "content/offaly/cross-of-the-scriptures.pack.draft.json"),
+            ("dublin", "content/dublin/sihtric-penny.pack.draft.json"),
+            ("meath", "content/meath/trim-de-lacy.pack.draft.json"),
+        ]
+        for county, rel_pack in cases:
+            with self.subTest(county=county):
+                report = binding.audit(ROOT, county=county, pack_path=ROOT / rel_pack)
+                blocking = [
+                    item for item in report["findings"] if item["code"] in binding.BLOCKING
+                ]
+                self.assertEqual(blocking, [], f"{county} blocking binding findings: {blocking}")
 
 
 if __name__ == "__main__":
