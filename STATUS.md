@@ -9,6 +9,22 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Island to Rockfleet — 2026-12-18
+
+On iOS 18 and later, the dossier opens from a map label or site.
+Back returns to that source. The county outline opens onto the landscape.
+The Rockfleet chapter opens along the waterline. iOS 17 uses the standard
+push with the illustration reveals. Reduce Motion skips the custom motion.
+
+The iPhone 17 simulator comparison used a focused build with the app’s
+artwork and story files. The island round trip through Gráinne’s portrait
+and the first Rockfleet page passed, along with map filters and the light
+and dark accessibility audit. A separate run forced the reduced-motion
+branch through the chooser and back at maximum text size. The direct
+zoom and county outline studies are
+in `tmp/brand-marks/journey/`, along with the test logs and reduced-motion
+recording copied from `tmp/atlas-journey/` under the same names.
+
 ### Main navigation — 2026-12-18
 
 The four tab drawings in `BrandMarks.swift` replace `map`, `book.pages`,

@@ -220,6 +220,7 @@ extension CountyStoryPack {
 }
 
 struct LaunchCountyDossierView: View {
+    @Environment(\.journeyNamespace) private var journey
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     let story: LaunchCountyStory
     let onBegin: () -> Void
@@ -278,6 +279,7 @@ struct LaunchCountyDossierView: View {
             fullWidth: true,
             action: onBegin
         )
+        .atlasSource(.chapter(story.id), in: journey)
     }
 
     private var introduction: some View {
@@ -291,6 +293,7 @@ struct LaunchCountyDossierView: View {
                             .resizable()
                             .scaledToFill()
                     }
+                    .modifier(AtlasReveal(opening: .county(story.countyEn)))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .accessibilityElement(children: .ignore)
                     .accessibilityAddTraits(.isImage)

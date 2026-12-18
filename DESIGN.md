@@ -385,6 +385,8 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
 
 ### Motion and Haptics
 
+- When a learner presses a story label, light up the county and pin together. Open the dossier from the tapped label or site. Let the landscape show through the surveyed county outline before it fills the picture. Keep the type and controls in place.
+- At Rockfleet, open the illustration along the waterline. Clear the mode choices before the first lines rise into view. Back returns to the control the learner used, preserving the reading position. Use the standard navigation transition when there is no visible source. Reduce Motion skips both the zoom and the picture reveals.
 - `settle` is the standard state transition; `rise` is reserved for story beats; `pop` is limited to small marks such as carving strokes and locks.
 - Choice and matching tiles move down by the depth of their lower edge on press. A matching word has a filled point, available meanings have open points, and a correct pair joins with a line. Keep the other tiles responsive as the line draws. Reduce Motion leaves the tile in place and shows the line immediately.
 - In the Rockfleet word list, hiding meanings keeps Irish playback available. Hide the English from VoiceOver too. The learner can uncover one meaning or all of them without changing progress.

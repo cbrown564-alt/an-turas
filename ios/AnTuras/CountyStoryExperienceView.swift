@@ -1,5 +1,15 @@
 import SwiftUI
 
+/// Start with ink on the page, even on the first frame after the choices clear.
+private struct StoryEntrance: ViewModifier {
+    let entering: Bool
+
+    func body(content: Content) -> some View {
+        content.opacity(entering ? 0.58 : 1)
+            .offset(y: entering ? 12 : 0)
+    }
+}
+
 struct CountyStoryExperienceView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -55,10 +65,12 @@ struct CountyStoryExperienceView: View {
                 pageExperience(page, mode: mode)
             } else {
                 CountyModeOpeningView(pack: pack, onOpenEvidence: { onOpenEvidence(nil) }) { selected in
-                    withAnimation(reduceMotion ? nil : Motion.settle) {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.32)) {
                         _ = atlas.begin(pack, mode: selected)
                     }
                 }
+                // Clear the choices before the first lines come into view.
+                .transition(.identity)
             }
         }
         .background(Theme.bg.ignoresSafeArea())
@@ -250,9 +262,9 @@ struct CountyStoryExperienceView: View {
             exerciseBar = CountyExerciseBarState(title: "Continue", isEnabled: false, isCheck: false)
             exerciseBarAction = nil
         }
-        .transition(reduceMotion ? .opacity : .asymmetric(
-            insertion: .move(edge: .trailing).combined(with: .opacity),
-            removal: .move(edge: .leading).combined(with: .opacity)
+        .transition(reduceMotion ? .identity : .asymmetric(
+            insertion: .modifier(active: StoryEntrance(entering: true), identity: StoryEntrance(entering: false)),
+            removal: .identity
         ))
     }
 
@@ -658,6 +670,7 @@ private struct CountyModeOpeningView: View {
                     .clipped()
             }
             .frame(height: 140)
+            .modifier(AtlasReveal(opening: .waterline))
             .accessibilityHidden(true)
             Text("Generated illustration of Clew Bay")
                 .font(.caption)

@@ -3,6 +3,7 @@ import SwiftUI
 // MARK: - Mayo editorial dossier
 
 struct MayoDossierView: View {
+    @Environment(\.journeyNamespace) private var journey
     let onMeetGrainne: () -> Void
     let onBegin: () -> Void
     let onFieldNote: () -> Void
@@ -38,6 +39,7 @@ struct MayoDossierView: View {
                         .overlay(alignment: .bottom) { EditorialRule() }
                     }
                     .buttonStyle(CarvePress())
+                    .atlasSource(.person, in: journey)
 
                     EditorialSectionHeader(
                         context: "July 1593",
@@ -61,6 +63,7 @@ struct MayoDossierView: View {
                     }
 
                     PrimaryButton(title: "Open the Rockfleet chapter", fullWidth: true, action: onBegin)
+                        .atlasSource(.chapter(RockfleetMemory.packID), in: journey)
                     routeSection
 
                     AtlasRule()
@@ -94,10 +97,11 @@ struct MayoDossierView: View {
             }
             .frame(maxWidth: 700)
             .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
         }
-        .padding(.vertical, 4)
         .background(Theme.bg.ignoresSafeArea())
         .navigationTitle("Mayo dossier")
+        .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(Theme.bg, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
@@ -181,6 +185,7 @@ private struct MayoDossierHero: View {
                 .clipped()
         }
         .frame(height: height)
+        .modifier(AtlasReveal(opening: .county("Mayo")))
     }
 
     private var copy: some View {
@@ -220,6 +225,7 @@ private struct RouteLine: View {
 // MARK: - Person layer
 
 struct GrainnePersonView: View {
+    @Environment(\.journeyNamespace) private var journey
     let onBegin: () -> Void
     let onOpenEvidence: () -> Void
 
@@ -243,6 +249,7 @@ struct GrainnePersonView: View {
 
                     SourceFooter(source: "The National Archives · SP 63/170 · July 1593", onOpen: onOpenEvidence)
                     PrimaryButton(title: "Enter the 1593 story", fullWidth: true, action: onBegin)
+                        .atlasSource(.biography, in: journey)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 24)

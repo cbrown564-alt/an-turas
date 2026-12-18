@@ -466,6 +466,36 @@ final class AtlasFlowUITests: XCTestCase {
         }
     }
 
+    func testIslandToRockfleetAndBack() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--atlas-open", "--transient-test-state", "--appearance", "light"]
+        app.launch()
+        tapButton("story-Mayo", in: app)
+        let dossier = app.navigationBars["Mayo dossier"]
+        XCTAssertTrue(dossier.waitForExistence(timeout: 5))
+        let person = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Gráinne Ní Mháille'")).firstMatch
+        XCTAssertTrue(person.waitForExistence(timeout: 5))
+        for _ in 0..<4 where !person.isHittable { app.swipeUp() }
+        person.tap()
+        XCTAssertTrue(app.navigationBars["Gráinne Ní Mháille"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(dossier.waitForExistence(timeout: 5))
+        tapButton("Open the Rockfleet chapter", in: app)
+        XCTAssertTrue(app.navigationBars["Your journey"].waitForExistence(timeout: 5))
+        let read = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Read the story'")).firstMatch
+        for _ in 0..<5 where !read.isHittable { app.swipeUp() }
+        read.tap()
+        XCTAssertTrue(app.staticTexts["A castle where the road is water"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Follow the tide"].isEnabled)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(dossier.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Open the Rockfleet chapter"].isHittable)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["story-Mayo"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["An tOileán"].isSelected)
+    }
+
     func testAtlasMapAndFilters() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--atlas-open", "--transient-test-state", "--appearance", "light"]

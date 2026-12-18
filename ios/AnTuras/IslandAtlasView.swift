@@ -38,11 +38,20 @@ private struct IslandStory: Identifiable {
     ]
 }
 
+struct IslandHeading: View {
+    var body: some View {
+        Text("An tOileán")
+            .font(.tideDisplay)
+            .foregroundStyle(Theme.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
 struct IslandAtlasView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let onOpenMayo: () -> Void
-    let onOpenCounty: (String) -> Void
+    @Environment(\.journeyNamespace) private var journey
+    let onOpenCounty: (String, AtlasOrigin?) -> Void
     let onOpenPersonalSearch: () -> Void
 
     @State private var filter: AtlasFilter = .all
@@ -55,9 +64,9 @@ struct IslandAtlasView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("An tOileán")
-                    .font(.tideDisplay)
-                    .accessibilityAddTraits(.isHeader)
+                if dynamicTypeSize.isAccessibilitySize {
+                    IslandHeading()
+                }
 
                 Button(action: onOpenPersonalSearch) {
                     Label("Search a name or place", systemImage: "magnifyingglass")
@@ -88,7 +97,7 @@ struct IslandAtlasView: View {
                         EditorialRule()
                         let done = atlas.completedCountyNames.contains(story.id)
                         let current = atlas.currentCountyName == story.id
-                        Button { select(story.id) } label: {
+                        Button { select(story.id, .label(story.id)) } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(story.name).font(.tideSection)
                                 Text("\(story.id) · \(story.date)").font(.body).foregroundStyle(Theme.inkSoft)
@@ -103,6 +112,7 @@ struct IslandAtlasView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(CarvePress())
+                        .atlasSource(.label(story.id), in: journey)
                         .accessibilityLabel("\(story.name), \(story.id), \(story.date)")
                         .accessibilityValue(done ? "Completed" : current ? "Current county" : "")
                         .accessibilityIdentifier("story-\(story.id)")
@@ -117,7 +127,7 @@ struct IslandAtlasView: View {
         .sheet(isPresented: $showCountyList) {
             CountyListSheet { county in
                 showCountyList = false
-                select(county.en)
+                select(county.en, nil)
             }
         }
     }
@@ -162,9 +172,9 @@ struct IslandAtlasView: View {
         }
     }
 
-    private func select(_ county: String) {
+    private func select(_ county: String, _ origin: AtlasOrigin?) {
         Haptics.tap()
-        if county == "Mayo" { onOpenMayo() } else { onOpenCounty(county) }
+        onOpenCounty(county, origin)
     }
 }
 
@@ -173,7 +183,8 @@ private struct IslandMapSurface: View {
     let filtered: Bool
     let completed: Set<String>
     let current: String
-    let onSelect: (String) -> Void
+    @Environment(\.journeyNamespace) private var journey
+    let onSelect: (String, AtlasOrigin?) -> Void
     private static let counties = ContentLoader.counties()
     private static let outlines = counties.compactMap { county in
         let unit = CGRect(x: 0, y: 0, width: Ireland.aspect, height: 1)
@@ -237,16 +248,16 @@ private struct IslandMapSurface: View {
                         return hypot(p.x - location.x, p.y - location.y)
                     }
                     if let nearest = stories.min(by: { distance($0) < distance($1) }), distance(nearest) <= 22 {
-                        onSelect(nearest.id)
+                        onSelect(nearest.id, .site(nearest.id))
                     } else if let hit = paths.first(where: { (!filtered || matches.contains($0.0)) && $0.1.contains(location) }) {
-                        onSelect(hit.0)
+                        onSelect(hit.0, matches.contains(hit.0) ? .site(hit.0) : nil)
                     }
                 }
                 .accessibilityChildren {
                     ZStack {
                         ForEach(selectable) { county in
                             let center = Ireland.point(lat: county.lat, lon: county.lon)
-                            Button { onSelect(county.en) } label: {
+                            Button { onSelect(county.en, matches.contains(county.en) ? .site(county.en) : nil) } label: {
                                 Color.clear.frame(width: 44, height: 44)
                             }
                             .accessibilityLabel("\(county.ga), \(county.en)")
@@ -289,11 +300,12 @@ private struct IslandMapSurface: View {
                     }
                     .frame(width: 16, height: 16)
                     .scaleEffect(active && !reduceMotion ? 1.35 : 1)
+                    .atlasSource(.site(story.id), in: journey)
                     .position(point)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                     if !largeLabels {
-                        Button { onSelect(story.id) } label: {
+                        Button { onSelect(story.id, .label(story.id)) } label: {
                             HStack(spacing: 6) {
                                 storyMark(story.id)
                                     .accessibilityHidden(true)
@@ -324,7 +336,11 @@ private struct IslandMapSurface: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(StoryPress { down in
+                            if down { pressed = story.id }
+                            else if pressed == story.id { pressed = nil }
+                        })
+                        .atlasSource(.label(story.id), in: journey)
                         .accessibilityLabel("\(story.name), \(story.id), \(story.date)")
                         .accessibilityValue(completed.contains(story.id) ? "Completed" : story.id == current ? "Current county" : "")
                         .accessibilityIdentifier("story-\(story.id)")
@@ -696,5 +712,79 @@ struct AtlasCountyPreviewView: View {
         .background(Theme.bg.ignoresSafeArea())
         .navigationTitle(countyName)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// Open the illustration through the same survey used by the map. At the
+// chapter, the opening instead follows the waterline across Clew Bay.
+struct AtlasReveal: ViewModifier {
+    enum Opening {
+        case county(String)
+        case waterline
+    }
+
+    let opening: Opening
+    @Environment(\.atlasOrigin) private var origin
+    @State private var opened = false
+    @State private var finished = false
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if origin != nil && !finished {
+                ZStack {
+                    Theme.bg.opacity(0.96)
+                    switch opening {
+                    case .county(let name):
+                        let outline = CountySilhouette(name: name)
+                        outline.fill(.black)
+                            .padding(24)
+                            .scaleEffect(opened ? 2.3 : 0.76)
+                            .offset(y: opened ? 0 : 28)
+                            .blendMode(.destinationOut)
+                    case .waterline:
+                        BayOpening(progress: opened ? 1 : 0)
+                            .fill(.black)
+                            .blendMode(.destinationOut)
+                    }
+                }
+                .compositingGroup()
+                .opacity(opened ? 0 : 1)
+                .clipped()
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+                .onAppear {
+                    withAnimation(.timingCurve(0.42, 0, 0.15, 1, duration: 0.55).delay(0.18)) {
+                        opened = true
+                    } completion: {
+                        finished = true
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct BayOpening: Shape {
+    var progress: CGFloat
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let middle = rect.midY + 10 * (1 - progress)
+        let spread = 7 + rect.height * 0.5 * progress
+        let swell = 20 * (1 - progress)
+        var p = Path()
+        p.move(to: CGPoint(x: 0, y: middle - spread))
+        p.addCurve(to: CGPoint(x: rect.width, y: middle - spread),
+                   control1: CGPoint(x: rect.width * 0.33, y: middle - spread - swell),
+                   control2: CGPoint(x: rect.width * 0.67, y: middle - spread + swell))
+        p.addLine(to: CGPoint(x: rect.width, y: middle + spread))
+        p.addCurve(to: CGPoint(x: 0, y: middle + spread),
+                   control1: CGPoint(x: rect.width * 0.67, y: middle + spread + swell),
+                   control2: CGPoint(x: rect.width * 0.33, y: middle + spread - swell))
+        p.closeSubpath()
+        return p
     }
 }

@@ -6,6 +6,8 @@ import SwiftUI
 struct AtlasPrototypeView: View {
     @EnvironmentObject private var appState: AppState
     @StateObject private var atlas = AtlasPrototypeModel()
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Namespace private var journey
     @State private var path: [AtlasRoute] = []
     @State private var restoredProgress = false
 
@@ -28,8 +30,10 @@ struct AtlasPrototypeView: View {
             }
             .navigationDestination(for: AtlasRoute.self) { route in
                 destination(route)
+                    .atlasArrival(from: reduceMotion ? nil : route.origin, in: journey)
             }
         }
+        .environment(\.journeyNamespace, journey)
         .environmentObject(atlas)
         .background(Theme.bg.ignoresSafeArea())
         .onChange(of: atlas.tab) { _, _ in
@@ -149,10 +153,10 @@ struct AtlasPrototypeView: View {
                 path = [.countyPack(pack.id)]
             } else if args.contains("--mayo-dossier") {
                 atlas.progress.hasOpenedAtlas = true
-                path = [.mayoDossier]
+                path = [.county("Mayo")]
             } else if args.contains("--grainne-person") {
                 atlas.progress.hasOpenedAtlas = true
-                path = [.grainnePerson]
+                path = [.grainnePerson()]
             } else if args.contains("--first-takeaway") {
                 atlas.progress.storyCompleted = true
                 path = [.firstTakeaway]
@@ -221,8 +225,7 @@ struct AtlasPrototypeView: View {
     private func atlasTabs(progress: CGFloat) -> some View {
         TabView(selection: $atlas.tab) {
             IslandAtlasView(
-                onOpenMayo: { path.append(.mayoDossier) },
-                onOpenCounty: { path.append(.county($0)) },
+                onOpenCounty: { path.append(.county($0, origin: $1)) },
                 onOpenPersonalSearch: { path.append(.personalSearch(.either)) }
             )
             .tag(AtlasTab.island)
@@ -230,7 +233,7 @@ struct AtlasPrototypeView: View {
 
             CurrentStoryView(
                 onOpenMayoStory: beginStory,
-                onOpenMayoDossier: { path.append(.mayoDossier) },
+                onOpenMayoDossier: { path.append(.county("Mayo")) },
                 onOpenCountyStory: { path.append(.countyPack($0)) },
                 onOpenCountyDossier: { path.append(.launchCountyDossier($0)) }
             )
@@ -253,26 +256,28 @@ struct AtlasPrototypeView: View {
         }
         .tint(Theme.moss)
         .toolbarBackground(Theme.bg, for: .tabBar)
+        // Keep the inline bar at the same height through the zoom into a
+        // dossier. Accessibility headings need the full scrolling column.
+        .navigationTitle(atlas.tab == .island && !typeSize.isAccessibilitySize ? AtlasTab.island.title : "")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if atlas.tab == .island && !typeSize.isAccessibilitySize {
+                ToolbarItem(placement: .principal) {
+                    IslandHeading().frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
     }
 
     @ViewBuilder
     private func destination(_ route: AtlasRoute) -> some View {
         switch route {
-        case .mayoDossier:
-            MayoDossierView(
-                onMeetGrainne: { path.append(.grainnePerson) },
-                onBegin: beginStory,
-                onFieldNote: { path.append(.fieldNote) },
-                onOpenEvidence: {
-                    path.append(.pageEvidence(packID: RockfleetMemory.packID, pageID: "mayo.rockfleet.pressure"))
-                }
-            )
         case .grainnePerson:
             GrainnePersonView(
-                onBegin: beginStory,
+                onBegin: { beginStory(from: .biography) },
                 onOpenEvidence: { path.append(.evidence) }
             )
-        case .countyPack(let id):
+        case .countyPack(let id, _):
             if let pack = CountyStoryPackCatalog.pack(id: id) {
                 CountyStoryExperienceView(
                     pack: pack,
@@ -313,8 +318,10 @@ struct AtlasPrototypeView: View {
             }
         case .fieldNote:
             BreastaghFieldNoteView()
-        case .county(let name):
-            if let story = LaunchCountyCatalog.story(county: name) {
+        case .county(let name, _):
+            if name == "Mayo" {
+                mayoDossier
+            } else if let story = LaunchCountyCatalog.story(county: name) {
                 dossier(for: story)
             } else {
                 AtlasCountyPreviewView(countyName: name) {
@@ -340,10 +347,21 @@ struct AtlasPrototypeView: View {
         }
     }
 
+    private var mayoDossier: some View {
+        MayoDossierView(
+            onMeetGrainne: { path.append(.grainnePerson(origin: .person)) },
+            onBegin: { beginStory(from: .chapter(RockfleetMemory.packID)) },
+            onFieldNote: { path.append(.fieldNote) },
+            onOpenEvidence: {
+                path.append(.pageEvidence(packID: RockfleetMemory.packID, pageID: "mayo.rockfleet.pressure"))
+            }
+        )
+    }
+
     private func dossier(for story: LaunchCountyStory) -> some View {
         LaunchCountyDossierView(
             story: story,
-            onBegin: { path.append(.countyPack(story.id)) },
+            onBegin: { path.append(.countyPack(story.id, origin: .chapter(story.id))) },
             onEvidence: { path.append(.launchEvidence(story.id)) }
         )
     }
@@ -354,7 +372,7 @@ struct AtlasPrototypeView: View {
         if atlas.mode(for: id) != nil {
             path = [.countyPack(id)]
         } else {
-            path = [id == RockfleetMemory.packID ? .mayoDossier : .launchCountyDossier(id)]
+            path = [id == RockfleetMemory.packID ? .county("Mayo") : .launchCountyDossier(id)]
         }
     }
 
@@ -394,9 +412,9 @@ struct AtlasPrototypeView: View {
     private func appendHandoff(_ routeName: String) {
         switch routeName {
         case "mayoDossier":
-            path.append(.mayoDossier)
+            path.append(.county("Mayo"))
         case "grainnePerson":
-            path.append(.grainnePerson)
+            path.append(.grainnePerson())
         case "grainneStory":
             beginStory()
         default:
@@ -412,9 +430,11 @@ struct AtlasPrototypeView: View {
         }
     }
 
-    private func beginStory() {
+    private func beginStory() { beginStory(from: nil) }
+
+    private func beginStory(from origin: AtlasOrigin?) {
         atlas.progress.storyInProgress = true
-        path.append(.countyPack("mayo.grainne-1593"))
+        path.append(.countyPack(RockfleetMemory.packID, origin: origin))
     }
 }
 
@@ -431,21 +451,59 @@ enum AtlasTab: Hashable {
     case island, story, collection, returning
 }
 
+// Only a visible control can serve as the destination for a reverse zoom.
+// Search, restoration and the county sheet keep the standard stack transition.
+enum AtlasOrigin: Hashable {
+    case label(String), site(String), person, biography, chapter(String)
+}
+
+extension EnvironmentValues {
+    @Entry var atlasOrigin: AtlasOrigin? = nil
+    @Entry var journeyNamespace: Namespace.ID? = nil
+}
+
+extension View {
+    @ViewBuilder
+    func atlasSource(_ origin: AtlasOrigin, in namespace: Namespace.ID?) -> some View {
+        if #available(iOS 18, *), let namespace {
+            matchedTransitionSource(id: origin, in: namespace)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    fileprivate func atlasArrival(from origin: AtlasOrigin?, in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18, *), let origin {
+            environment(\.atlasOrigin, origin)
+                .navigationTransition(.zoom(sourceID: origin, in: namespace))
+        } else {
+            environment(\.atlasOrigin, origin)
+        }
+    }
+}
+
 enum AtlasRoute: Hashable {
-    case mayoDossier
-    case grainnePerson
-    case countyPack(String)
+    case grainnePerson(origin: AtlasOrigin? = nil)
+    case countyPack(String, origin: AtlasOrigin? = nil)
     case fixture(String)
     case exerciseGallery
     case firstTakeaway
     case evidence
     case pageEvidence(packID: String, pageID: String)
     case fieldNote
-    case county(String)
+    case county(String, origin: AtlasOrigin? = nil)
     case launchCountyDossier(String)
     case launchEvidence(String)
     case personalSearch(PersonalSearchFocus)
     case personalSubject(String)
+
+    var origin: AtlasOrigin? {
+        switch self {
+        case .county(_, let origin), .grainnePerson(let origin), .countyPack(_, let origin): origin
+        default: nil
+        }
+    }
 }
 
 @MainActor
