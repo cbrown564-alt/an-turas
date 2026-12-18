@@ -105,6 +105,7 @@ struct CountyStoryExperienceView: View {
         let isComplete = locallyCompletedPageIDs.contains(page.id)
             || atlas.isPageComplete(page.id, in: pack.id)
         let isExercise = page.kind == .exercise && page.exercise != nil
+        let finishTitle = pack.id == RockfleetMemory.packID ? "Finish at Rockfleet" : "Complete this chapter path"
 
         return VStack(spacing: 0) {
             CountyStoryChrome(
@@ -162,9 +163,12 @@ struct CountyStoryExperienceView: View {
                     .onChange(of: isComplete) { wasComplete, complete in
                         guard !wasComplete, complete, isExercise,
                               pack.id == "mayo.grainne-1593", pack.scope == .representativeChapter else { return }
-                        // These builders replace the tiles with a pair of examples.
-                        // Start reading at the first example even after scrolling to the bank.
-                        if page.id == "mayo.rockfleet.listen-build-together" || page.id == "mayo.rockfleet.build-household" {
+                        // When the answer replaces the controls, start at the result
+                        // even if the learner scrolled down to reach the last choice.
+                        if page.id == "mayo.rockfleet.listen-build-together"
+                            || page.id == "mayo.rockfleet.build-household"
+                            || page.exercise?.discovery != nil
+                            || page.exercise?.showsVisualAnchorOnlyOnComplete == true {
                             scrollToTaskStart(proxy, page: page)
                             return
                         }
@@ -196,7 +200,7 @@ struct CountyStoryExperienceView: View {
                     canGoBack: index > 0 && !isExercise,
                     canContinue: page.kind == .narrative ? true : (isComplete || exerciseBar.isEnabled),
                     continueTitle: page.kind == .exercise
-                        ? (index == visible.count - 1 && isComplete ? "Complete this chapter path" : exerciseBar.title)
+                        ? (index == visible.count - 1 && isComplete ? finishTitle : exerciseBar.title)
                         : (page.advanceLabel ?? (index == visible.count - 1 ? "Complete this chapter path" : "Continue")),
                     continueEnabled: page.kind == .narrative ? true : (isComplete || exerciseBar.isEnabled),
                     onBack: {

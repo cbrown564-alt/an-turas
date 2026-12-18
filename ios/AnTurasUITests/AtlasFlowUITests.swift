@@ -870,7 +870,7 @@ final class AtlasFlowUITests: XCTestCase {
         app.typeText(" an teaghlach anseo")
         XCTAssertEqual(field.value as? String, "Tá an teaghlach anseo")
         tapButton("Check answer from keyboard", in: app)
-        XCTAssertTrue(app.buttons["Complete this chapter path"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Finish at Rockfleet"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Household recalled", from: app)
     }
 
@@ -1017,13 +1017,14 @@ final class AtlasFlowUITests: XCTestCase {
         secondTurnReply.tap()
         finishExercise(in: app)
 
-        XCTAssertTrue(app.staticTexts["Put them in order"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["How did the supplies reach Rockfleet?"].waitForExistence(timeout: 5))
         for event in [
             "A boat comes in from the farraige into the inlet.",
             "It lands below the walls of the caisleán.",
             "Gráinne’s teaghlach brings the supplies ashore.",
         ] {
             tapButton(event, in: app)
+            keepScreenshot(named: event, from: app)
         }
         tapButton("Check the order", in: app)
         finishExercise(in: app)
@@ -1034,18 +1035,20 @@ final class AtlasFlowUITests: XCTestCase {
         tapButton("The castle gave boats shelter, and the papers name members of Gráinne’s family.", in: app)
         finishExercise(in: app)
 
-        XCTAssertTrue(app.staticTexts["Where is Rockfleet?"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Who else is here?"].waitForExistence(timeout: 5))
         keepScreenshot(named: "Compare locations", from: app)
         XCTAssertFalse(app.otherElements["discovery-rule-card"].exists)
         XCTAssertFalse(app.staticTexts["discovery-rule-card"].exists)
-        tapButton("Compare the next example", in: app)
+        XCTAssertFalse(app.buttons["Compare the next example"].exists)
         for token in ["Tá", "an teaghlach", "anseo."] {
             let bankBtn = app.buttons["builder-bank-\(token)"]
             XCTAssertTrue(bankBtn.waitForExistence(timeout: 5))
             for _ in 0..<5 where !bankBtn.isHittable { app.swipeUp() }
             bankBtn.tap()
         }
-        tapButton("Check the pattern", in: app)
+        tapButton("Check my sentence", in: app)
+        keepScreenshot(named: "Castle and household", from: app)
+        tapButton("How the sentence works", in: app)
         let ruleCard = app.descendants(matching: .any)["discovery-rule-card"]
         XCTAssertTrue(ruleCard.waitForExistence(timeout: 5))
         finishExercise(in: app)
@@ -1053,7 +1056,7 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Who lived at Rockfleet?"].waitForExistence(timeout: 5))
         tapButton("Return to Gráinne’s family", in: app)
 
-        XCTAssertTrue(app.staticTexts["Put the stronghold in your own voice"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Say it aloud"].waitForExistence(timeout: 5))
         waitForPrimaryBar("Continue", in: app).tap()
         finishExercise(in: app)
 
@@ -1062,6 +1065,12 @@ final class AtlasFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["The castle is here."].waitForExistence(timeout: 5))
         tapChoice("caisleán", in: app)
+        XCTAssertTrue(app.staticTexts["Tá an ___ anseo."].waitForNonExistence(timeout: 3))
+        let sentence = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@", "Tá an caisleán anseo.")
+        ).firstMatch
+        XCTAssertTrue(sentence.waitForExistence(timeout: 3))
+        keepScreenshot(named: "Completed castle sentence", from: app)
         finishExercise(in: app)
 
         XCTAssertTrue(app.buttons["Remember the household"].waitForExistence(timeout: 5))
@@ -1072,7 +1081,7 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Write from memory", from: app)
         typeHouseholdSentence(in: app)
         tapButton("Check answer from keyboard", in: app)
-        finishExercise(in: app, continueLabel: "Complete this chapter path")
+        finishExercise(in: app, continueLabel: "Finish at Rockfleet")
 
         XCTAssertTrue(app.staticTexts["Saved in An Cnuasach"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Hear caisleán, castle"].exists)
@@ -1229,7 +1238,13 @@ final class AtlasFlowUITests: XCTestCase {
             let sentence = "A boat comes in from the farraige into the inlet."
             let tile = app.buttons[sentence]
             XCTAssertTrue(tile.waitForExistence(timeout: 5))
-            for _ in 0..<5 where !tile.isHittable { app.swipeUp() }
+            // At AX5 the fixed action bar can cover the centre of a
+            // partially visible event even when XCTest reports it hittable.
+            let bar = app.buttons["Check the order"]
+            for _ in 0..<6 where !tile.isHittable || tile.frame.midY >= bar.frame.minY {
+                app.swipeUp()
+            }
+            XCTAssertLessThan(tile.frame.midY, bar.frame.minY)
             XCTAssertLessThanOrEqual(tile.frame.maxX, app.frame.maxX - 12)
             keepScreenshot(named: "Ordering bank large=\(large)", from: app)
             tile.tap()
@@ -1238,6 +1253,12 @@ final class AtlasFlowUITests: XCTestCase {
             XCTAssertLessThanOrEqual(tile.frame.maxX, app.frame.maxX - 24)
             app.swipeDown()
             keepScreenshot(named: "Ordering answer large=\(large)", from: app)
+            XCTAssertEqual(tile.value as? String, "Event 1 of 3")
+            for _ in 0..<6 where tile.frame.midY < 120 { app.swipeDown() }
+            for _ in 0..<6 where tile.frame.midY >= bar.frame.minY { app.swipeUp() }
+            tile.tap()
+            XCTAssertTrue(app.buttons["builder-bank-\(sentence)"].waitForExistence(timeout: 3))
+            XCTAssertFalse(bar.isEnabled)
         }
     }
 
@@ -1323,7 +1344,7 @@ final class AtlasFlowUITests: XCTestCase {
         ]
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Put the stronghold in your own voice"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Say it aloud"].waitForExistence(timeout: 5))
 
         // Cold open: the mic owns recording; Continue stays disabled until a take exists.
         tapButton("Record", in: app)
@@ -1352,7 +1373,7 @@ final class AtlasFlowUITests: XCTestCase {
         ]
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Put the stronghold in your own voice"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Say it aloud"].waitForExistence(timeout: 5))
         for _ in 0..<4 where !app.staticTexts["Microphone access is off."].exists { app.swipeUp() }
         XCTAssertTrue(app.staticTexts["Microphone access is off."].exists)
         let continueWithout = waitForPrimaryBar("Continue", in: app)
@@ -1581,19 +1602,14 @@ final class AtlasFlowUITests: XCTestCase {
             element.tap()
         }
 
-        XCTAssertTrue(discoveryApp.staticTexts["Where is Rockfleet?"].waitForExistence(timeout: 5))
+        XCTAssertTrue(discoveryApp.staticTexts["Who else is here?"].waitForExistence(timeout: 5))
         XCTAssertFalse(discoveryApp.descendants(matching: .any)["discovery-rule-card"].exists)
-        let revealNext = discoveryApp.buttons["discovery-reveal-next"]
-        XCTAssertTrue(revealNext.waitForExistence(timeout: 5))
-        XCTAssertGreaterThanOrEqual(revealNext.frame.height, 44)
-        tapClearOfBottomBar(revealNext, in: discoveryApp)
-
         for wrongToken in ["anseo.", "Tá", "an teaghlach"] {
             let btn = discoveryApp.buttons["builder-bank-\(wrongToken)"]
             XCTAssertTrue(btn.waitForExistence(timeout: 5))
             tapClearOfBottomBar(btn, in: discoveryApp)
         }
-        tapButton("Check the pattern", in: discoveryApp)
+        tapButton("Check my sentence", in: discoveryApp)
         XCTAssertTrue(
             discoveryApp.staticTexts.matching(
                 NSPredicate(format: "label CONTAINS %@", "start the sentence with Tá")
@@ -1612,7 +1628,8 @@ final class AtlasFlowUITests: XCTestCase {
             XCTAssertTrue(btn.waitForExistence(timeout: 5))
             tapClearOfBottomBar(btn, in: discoveryApp)
         }
-        tapButton("Check the pattern", in: discoveryApp)
+        tapButton("Check my sentence", in: discoveryApp)
+        tapButton("How the sentence works", in: discoveryApp)
         XCTAssertTrue(discoveryApp.descendants(matching: .any)["discovery-rule-card"].waitForExistence(timeout: 5))
         keepScreenshot(named: "F8 progressive discovery — AX5 dark", from: discoveryApp)
         discoveryApp.terminate()

@@ -474,6 +474,12 @@ struct CountyExerciseView: View {
                 }
                 feedbackPanel
                 Spacer(minLength: 0)
+            } else if locksResponse, showsVisualAnchorOnComplete,
+                      let image = exercise.visualAnchorImage,
+                      exercise.family == .fillGap || exercise.authoredUse == "delayedRecall" {
+                visualAnchorBanner(imageName: image)
+                SpokenWordRow(irish: exercise.modelText ?? exercise.answer, meaning: exercise.translation)
+                Spacer(minLength: 0)
             } else if isSingleWordTyping {
                 if locksResponse {
                     if showsVisualAnchorOnComplete, let imageName = exercise.visualAnchorImage {
@@ -513,8 +519,9 @@ struct CountyExerciseView: View {
                 }
                 feedbackPanel
             } else {
-                Spacer(minLength: ExerciseSurface.zoneGap)
-
+                if exercise.discovery == nil && exercise.conversation == nil && !showsVisualAnchorBeforeComplete {
+                    Spacer(minLength: ExerciseSurface.zoneGap)
+                }
                 responseSurface
 
                 if locksResponse,
@@ -608,7 +615,7 @@ struct CountyExerciseView: View {
     /// English target line for construction / typing when the title is the
     /// short imperative and the prompt would otherwise restate the sentence.
     private var showsEnglishTarget: Bool {
-        if isGatedAudioBuild || (hasComparisonScaffold && locksResponse) { return false }
+        if (locksResponse && showsVisualAnchorOnComplete) || isGatedAudioBuild || (hasComparisonScaffold && locksResponse) { return false }
         switch exercise.family {
         case .sentenceConstruction, .freeTyping:
             return exercise.translation != nil
@@ -627,6 +634,7 @@ struct CountyExerciseView: View {
                 exercise: exercise,
                 locked: locksResponse,
                 audioHandledByShell: isGatedAudioBuild,
+                rockfleetLanding: page.id == "mayo.rockfleet.sequence-system",
                 onCheck: { gradeText($0, for: exercise) },
                 onCheckReadyChange: updateCheck
             )
@@ -733,6 +741,8 @@ struct CountyExerciseView: View {
     @ViewBuilder
     private var feedbackPanel: some View {
         switch presentationPhase {
+        case .complete where exercise.discovery?.endsWithTarget == true:
+            EmptyView()
         case .unanswered:
             EmptyView()
         case .complete where (showsVisualAnchorBeforeComplete && exercise.family == .listenChoose) || hasComparisonScaffold || isGatedAudioBuild:
@@ -939,7 +949,7 @@ struct CountyExerciseView: View {
             )
         case .grammarDiscovery where exercise.discovery != nil:
             onBarUpdate(
-                CountyExerciseBarState(title: "Check the pattern", isEnabled: checkReady, isCheck: true),
+                CountyExerciseBarState(title: "Check my sentence", isEnabled: checkReady, isCheck: true),
                 checkReady ? checkAction : nil
             )
         case .contextualReview:
@@ -1863,6 +1873,11 @@ private struct CountyContextualReviewSurface: View {
     }
 }
 
+private extension CountyGrammarDiscoveryPayload {
+    var endsWithTarget: Bool { workedCases.last?.irish == produceAnswer }
+    var exampleCount: Int { workedCases.count - (endsWithTarget ? 1 : 0) }
+}
+
 private struct CountyGrammarDiscoverySurface: View {
     let exercise: CountyExercise
     let locked: Bool
@@ -1886,8 +1901,10 @@ private struct CountyGrammarDiscoverySurface: View {
 
     @ViewBuilder
     private func progressiveDiscoveryView(_ discovery: CountyGrammarDiscoveryPayload) -> some View {
-        let visibleCount = locked ? discovery.workedCases.count : min(max(revealedCount, 1), discovery.workedCases.count)
-        let allCasesRevealed = visibleCount >= discovery.workedCases.count
+        // When the last example is the target, let the learner supply it.
+        let exampleCount = discovery.exampleCount
+        let visibleCount = locked ? discovery.workedCases.count : min(revealedCount, exampleCount)
+        let allCasesRevealed = visibleCount >= exampleCount
 
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 12) {
@@ -1925,37 +1942,29 @@ private struct CountyGrammarDiscoverySurface: View {
                 .buttonStyle(CarvePress())
                 .accessibilityIdentifier("discovery-reveal-next")
             } else if locked {
-                SpokenWordRow(irish: discovery.produceAnswer, meaning: discovery.produceTranslation)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Pattern")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Theme.moss)
-                        .textCase(.uppercase)
-                        .kerning(0.6)
-                    Text(discovery.ruleSummary)
-                        .font(.body)
-                        .foregroundStyle(Theme.ink)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let scopeGuard = discovery.scopeGuard, !scopeGuard.isEmpty {
-                        Text(scopeGuard)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.inkSoft)
+                if !discovery.endsWithTarget {
+                    SpokenWordRow(irish: discovery.produceAnswer, meaning: discovery.produceTranslation)
+                }
+                DisclosureGroup("How the sentence works") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(discovery.ruleSummary)
+                            .font(.body)
+                            .foregroundStyle(Theme.ink)
                             .lineSpacing(2)
                             .fixedSize(horizontal: false, vertical: true)
+                        if let scopeGuard = discovery.scopeGuard, !scopeGuard.isEmpty {
+                            Text(scopeGuard)
+                                .font(.footnote)
+                                .foregroundStyle(Theme.inkSoft)
+                                .lineSpacing(2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("discovery-rule-card")
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.raised)
-                .clipShape(RoundedRectangle(cornerRadius: ExerciseSurface.tileRadius))
-                .overlay {
-                    RoundedRectangle(cornerRadius: ExerciseSurface.tileRadius)
-                        .stroke(Theme.moss, lineWidth: ExerciseSurface.borderHairline)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("discovery-rule-card")
+                .tint(Theme.moss)
+                .frame(minHeight: 44)
             } else {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(discovery.producePrompt)
@@ -2092,7 +2101,8 @@ private struct CountyGrammarDiscoverySurface: View {
     }
 
     private func publishDiscoveryCheck(tokens: [String]) {
-        let allRevealed = revealedCount >= (exercise.discovery?.workedCases.count ?? 0)
+        guard let discovery = exercise.discovery else { return }
+        let allRevealed = revealedCount >= discovery.exampleCount
         let ready = allRevealed && chosen.count == tokens.count && !locked
         onCheckReadyChange(ready) {
             onCheck(chosen.map { tokens[$0] }.joined(separator: " "))
@@ -2159,6 +2169,7 @@ private struct CountyBuilderSurface: View {
     let exercise: CountyExercise
     let locked: Bool
     let audioHandledByShell: Bool
+    let rockfleetLanding: Bool
     private var startsWithAudio: Bool { !audioHandledByShell && exercise.audioText != nil }
     let onCheck: (String) -> Void
     let onCheckReadyChange: (Bool, @escaping () -> Void) -> Void
@@ -2192,18 +2203,83 @@ private struct CountyBuilderSurface: View {
                 })
             }
 
-            answerTray
-                .padding(.top, startsWithAudio ? ExerciseSurface.choiceGap : 0)
+            if rockfleetLanding {
+                landingSequence
+            } else {
+                answerTray
+                    .padding(.top, startsWithAudio ? ExerciseSurface.choiceGap : 0)
 
-            tokenBank
-                .padding(.top, ExerciseSurface.zoneGap)
-                .opacity(bankDemoted ? 0.84 : 1)
-                .animation(reduceMotion ? nil : Motion.settle, value: bankDemoted)
+                tokenBank
+                    .padding(.top, ExerciseSurface.zoneGap)
+                    .opacity(bankDemoted ? 0.84 : 1)
+                    .animation(reduceMotion ? nil : Motion.settle, value: bankDemoted)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .top)
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { publishCheckState() }
         .onChange(of: locked) { _, _ in publishCheckState() }
+    }
+
+    private var landingSequence: some View {
+        let events = exercise.answer.components(separatedBy: " | ")
+        let selected = locked ? events : chosen.map { exercise.tokens[$0] }
+        let scene = selected.last.flatMap { events.firstIndex(of: $0) }
+        let image = switch scene {
+        case 0: "mayo-galley-sea-passage"
+        case 1: "mayo-rockfleet-sea-surge"
+        case 2: "mayo-rockfleet-tide"
+        default: "mayo-clew-bay-coastal"
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            Color.clear.frame(height: 152)
+                .overlay { StoryArtImage(name: image).scaledToFill().id(image) }
+                .clipped()
+                .overlay(alignment: .bottomLeading) {
+                    Text("Generated illustration").font(.footnote)
+                        .foregroundStyle(.white).padding(6).background(.black.opacity(0.72))
+                }
+                .clipShape(RoundedRectangle(cornerRadius: ExerciseSurface.tileRadius))
+                .animation(reduceMotion ? nil : Motion.settle, value: image)
+            if !locked {
+                Text(selected.isEmpty ? "Tap the events in order." : "Tap a numbered event to put it back.")
+                    .font(.subheadline).foregroundStyle(Theme.inkSoft)
+            }
+            ForEach(Array(selected.enumerated()), id: \.offset) { position, event in
+                Button {
+                    placed.remove(chosen.remove(at: position))
+                    publishCheckState()
+                } label: {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("\(position + 1)").bold().foregroundStyle(Theme.moss)
+                        Text(event).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        if !locked { Image(systemName: "arrow.uturn.backward") }
+                    }
+                    .padding(12).frame(minHeight: 44).background(Theme.sunk)
+                    .clipShape(RoundedRectangle(cornerRadius: ExerciseSurface.tileRadius))
+                }
+                .buttonStyle(.plain)
+                .disabled(locked)
+                .padding(.horizontal, 8)
+                .accessibilityLabel(event)
+                .accessibilityValue("Event \(position + 1) of \(events.count)")
+                .accessibilityHint(locked ? "" : "Return this event to the choices.")
+            }
+            if !locked {
+                ForEach(Array(exercise.tokens.enumerated()), id: \.offset) { slot, token in
+                    if !placed.contains(slot) {
+                        tile(token, inAnswer: false) {
+                            placed.insert(slot)
+                            chosen.append(slot)
+                            publishCheckState()
+                        }
+                        .accessibilityIdentifier("builder-bank-\(token)")
+                        .accessibilityLabel(token)
+                    }
+                }
+            }
+        }
     }
 
     private var answerTray: some View {

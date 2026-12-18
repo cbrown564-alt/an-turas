@@ -9,6 +9,20 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Phase 11 · Rockfleet Learning — 2026-12-18
+
+The landing activity illustrates each event as the learner places it.
+After building the household sentence, learners can compare it with the
+castle sentence and open the grammar explanation. The gap and final recall
+activities show the complete Irish sentence with the place.
+
+On iPhone 17e with Reduce Motion enabled, all 174 unit tests passed, as did
+the full light Learning and dark Story journeys. The Learning run included
+Collection, manuscript access and Return. The largest-text ordering test
+passed on rerun after scrolling the event clear of the action bar before
+tapping it. The full run with motion enabled stalled waiting for an XCTest
+animation notification. Physical-device audio and spoken VoiceOver remain open.
+
 ### Tide across the atlas — 2026-12-18
 
 Tide now carries screen and story headings, featured names, and short Irish
