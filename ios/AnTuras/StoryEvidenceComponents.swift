@@ -799,6 +799,7 @@ struct MayoVoyageChartView: View {
                                 .foregroundStyle(Theme.inkSoft)
                         }
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
 
@@ -837,10 +838,9 @@ struct MayoVoyageChartView: View {
             }
         }
         .padding(16)
-        .background(Theme.raised)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .background(Theme.raised, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.line, lineWidth: 1))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel("Mayo voyage chart. Learner work, not a historical replica. \(unlockedCount) of \(Self.stages.count) stages traced.")
     }
 

@@ -86,10 +86,12 @@ struct PersonalAtlasSearchView: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Theme.moss)
             TextField(focus.placeholder, text: $query,
-                      prompt: Text(focus.placeholder).foregroundColor(Theme.inkSoft))
+                      prompt: Text(focus.placeholder).foregroundColor(Theme.inkSoft), axis: .vertical)
+                .lineLimit(1...3)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
                 .focused($fieldFocused)
+                .font(.body)
                 .foregroundStyle(Theme.ink)
                 .frame(minHeight: 44)
                 .submitLabel(.search)

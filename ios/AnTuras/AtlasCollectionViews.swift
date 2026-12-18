@@ -153,8 +153,8 @@ struct AtlasCollectionView: View {
             .frame(maxWidth: 700)
             .frame(maxWidth: .infinity)
         }
-        // Keep the scrolling shelf inside the safe area, above the floating tab bar.
-        .padding(.bottom, 8)
+        // Keep the scrolling shelf clear of the status and tab bars.
+        .padding(.vertical, 8)
         .background(Theme.bg.ignoresSafeArea())
     }
 
@@ -450,12 +450,23 @@ struct AtlasCollectionView: View {
             Text(countyCount >= 4 ? "A1 foundations carried into an A2 bridge" : "Building the A1 foundation")
                 .font(.system(.title3, design: .serif, weight: .semibold))
                 .foregroundStyle(Theme.ink)
-            ProgressView(value: Double(countyCount), total: 4)
-                .tint(Theme.moss)
-                .frame(minHeight: 44)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Launch-path TEG progress")
-                .accessibilityValue("\(countyCount) of 4 county can-do groups carried")
+            HStack {
+                HStack(spacing: 3) {
+                    ForEach(0..<4, id: \.self) { index in
+                        Capsule().fill(index < countyCount ? Theme.moss : Theme.line)
+                    }
+                }
+                .frame(height: 5)
+                .accessibilityHidden(true)
+                Text("\(countyCount) of 4")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(Theme.ink)
+                    .fixedSize()
+            }
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Launch-path TEG progress")
+            .accessibilityValue("\(countyCount) of 4 county can-do groups carried")
             Text(tegDetail(countyCount))
                 .font(.subheadline)
                 .foregroundStyle(Theme.inkSoft)

@@ -88,6 +88,24 @@ passed on rerun after scrolling the event clear of the action bar before
 tapping it. The full run with motion enabled stalled waiting for an XCTest
 animation notification. Physical-device audio and spoken VoiceOver remain open.
 
+### Simulator accessibility checks beyond the island — 2026-12-18
+
+The iPhone 17 and 18 Pro simulators covered 43 screen and interaction states
+in both appearances, including search, evidence, practice, Collection and
+the calendar. Follow-up checks included an iPhone 17e. The
+[simulator comparison](art/exploration/type/native-contrast.jpg) shows
+the Clew Bay label, Trim phase dates, Gráinne’s profile and speaking task.
+
+The focused reruns cleared clipping in search and Trim, and the target-size
+findings for Skip and the county progress indicator. Search can wrap to
+three lines. The progress count is visible and has a spoken value. The iPhone
+18 Pro [scrolling checks](art/exploration/type/native-scroll-audit.jpg)
+still report contrast issues in Collection’s voyage chart and the Mayo
+dossier. The final run found six in dark mode and four in light mode,
+including one near miss. Several flagged lines were partly or wholly
+outside the visible area. Both tests still fail. Spoken VoiceOver and
+exhaustive page coverage remain open.
+
 ### Tide across the atlas — 2026-12-18
 
 Tide now carries screen and story headings, featured names, and short Irish

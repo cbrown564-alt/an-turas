@@ -1896,6 +1896,19 @@ extension AtlasFlowUITests {
         let audit: (String) -> Void = { screen in
             let name = "\(screen) \(appearance)"
             XCTContext.runActivity(named: name) { _ in
+                // A swipe can return while the scroll view is still bouncing.
+                // Sample the same text twice before taking a screenshot and auditing.
+                if ["Mayo Irish", "Projects", "Voyage", "Year"].contains(screen) {
+                    let anchor = app.scrollViews.firstMatch.staticTexts.firstMatch
+                    var previous = CGRect.null
+                    let settled = NSPredicate { _, _ in
+                        let current = anchor.frame
+                        defer { previous = current }
+                        return !current.isEmpty && previous == current
+                    }
+                    self.expectation(for: settled, evaluatedWith: anchor)
+                    self.waitForExpectations(timeout: 5)
+                }
                 self.keepScreenshot(named: name, from: app)
                 do {
                     try app.performAccessibilityAudit(for: [.contrast, .textClipped, .hitRegion]) { issue in
@@ -2058,37 +2071,22 @@ extension AtlasFlowUITests {
         }
     }
 
-    func testBarsLight() throws { try auditBars("light") }
-    func testBarsDark() throws { try auditBars("dark") }
-    private func auditBars(_ appearance: String) throws {
+    func testScrollAuditLight() throws { try auditScrolling("light") }
+    func testScrollAuditDark() throws { try auditScrolling("dark") }
+
+    private func auditScrolling(_ appearance: String) throws {
         try auditScreens(appearance) { app, audit, launch in
-            launch(["--mayo-dossier"])
-            XCTAssertTrue(app.staticTexts["Irish at Rockfleet"].waitForExistence(timeout: 5))
-            app.swipeUp()
-            audit("Mayo Irish")
-            launch(["--county-pack", "dublin.sihtric-penny", "--fresh-county-pack",
-                    "--mode", "story", "--page", "dublin.port-before-mint.opening"])
-            tapButton("Chapter menu", in: app)
-            XCTAssertTrue(app.navigationBars["Chapter menu"].waitForExistence(timeout: 5))
-            audit("Chapter menu")
-            tapButton("Return to the island", in: app)
-            tapButton("32 counties", in: app)
-            XCTAssertTrue(app.navigationBars["32 counties"].waitForExistence(timeout: 5))
-            audit("Counties")
-            app.navigationBars.buttons["Done"].tap()
             launch(["--atlas-open", "--launch-road-complete"])
             app.tabBars.buttons["An Cnuasach"].tap()
-            for section in ["Made", "Words"] {
-                app.segmentedControls.buttons[section].tap()
-                audit(section)
-            }
-            app.tabBars.buttons["An tOileán"].tap()
-            tapButton("Search a name or place", in: app)
-            XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5))
-            audit("Search field")
-            tapButton("Gráinne", in: app)
-            XCTAssertTrue(app.buttons["Clear search"].waitForExistence(timeout: 5))
-            audit("Suggestion")
+            app.segmentedControls.buttons["Projects"].tap()
+            audit("Projects")
+            app.swipeUp()
+            audit("Voyage")
+            launch(["--mayo-dossier"])
+            XCTAssertTrue(app.staticTexts["Irish at Rockfleet"].waitForExistence(timeout: 5))
+            audit("Mayo")
+            app.swipeUp(velocity: .fast)
+            audit("Mayo Irish")
         }
     }
 }
