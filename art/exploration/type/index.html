@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An Turas · Opening type studies</title>
+<style>
+@font-face{font-family:Tide;src:url(Tide.ttf)}
+@font-face{font-family:Quill;src:url(Quill.ttf)}
+@font-face{font-family:Haven;src:url(Haven.ttf)}
+@font-face{font-family:Gaelic;src:url(Gaelic.ttf)}
+@font-face{font-family:Manuscript;src:url(Manuscript.ttf)}
+*{box-sizing:border-box}
+body{font:17px -apple-system,BlinkMacSystemFont,sans-serif;background:#f6f2e8;color:#102e38;margin:0;padding:22px}
+header{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:0 auto 16px;max-width:1662px}
+b{margin-right:auto}button{font:inherit;border:1px solid #102e38;border-radius:24px;color:inherit;background:transparent;padding:10px 16px;cursor:pointer}
+button[aria-pressed=true]{background:#102e38;color:#fff}
+main{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+h2{font-size:21px;margin:10px 0 14px}
+article{width:min(402px,100%);container-type:inline-size}
+section{height:217.41cqw;background:#0b151d;color:#f2f3ec;position:relative;overflow:hidden}
+section:before{content:'';position:absolute;inset:0 0 auto 0;height:172.4cqw;background:linear-gradient(#0b151db3,transparent 22%,transparent 52%,#0b151deb 84%,#0b151d),url(../../../ios/AnTuras/Assets.xcassets/grainne-crossing.imageset/grainne-crossing.png) 23% center/cover no-repeat}
+.brand{position:absolute;left:6%;top:8.25%;font:7.46cqw/1.14 var(--mark);white-space:nowrap}
+.brand span{position:relative}
+.brand svg{position:absolute;top:110%;left:4%;width:18.3cqw}
+.search{position:absolute;right:6.8%;top:9.45%;width:5.4cqw}
+footer{position:absolute;bottom:5.6%;left:6.47%;right:6.47%;display:flex;flex-direction:column;gap:3.48cqw}
+small,.listen{color:#f6d396;font-weight:600}
+small{font-size:2.99cqw;letter-spacing:.498cqw;font-weight:700}
+.name{font:10.945cqw/1.14 var(--title);text-wrap:balance}
+.listen{display:flex;align-items:center;gap:2cqw;height:10.95cqw}
+.listen svg{width:6.47cqw}
+p{margin:0;line-height:6.1cqw;letter-spacing:-.06cqw}
+footer{font-size:4.23cqw}
+aside{font-size:3.23cqw;opacity:.78}
+.follow{margin:2cqw -.5cqw 0;background:#f2f3ec;color:#0b151d;text-align:center;line-height:13.43cqw;border-radius:1.5cqw;font-weight:600}
+@media(max-width:480px){body{padding:10px}button{font-size:15px}}
+</style>
+<header><b>An Turas · Opening studies</b><button aria-pressed="true">Both</button><button aria-pressed="false">Quill wordmark</button><button aria-pressed="false">Quill title</button><button aria-pressed="false">Two lines</button></header>
+<main></main>
+<script>
+const tide = location.hash === '#tide'
+const faces=tide?['Quill','Tide','Manuscript']:['Quill','Haven','Gaelic','Manuscript']
+const link=document.createElement('a')
+link.href=tide?'#original':'#tide'
+link.textContent=tide?'Earlier studies':'Try Tide'
+link.style.color='inherit'
+document.querySelector('header b').after(link)
+window.onhashchange=()=>location.reload()
+if(tide) document.querySelector('header').style.maxWidth='1238px'
+for (let [i,f] of faces.entries()){
+ document.querySelector('main').insertAdjacentHTML('beforeend',`<article style="--title:${f};--mark:${f}"><h2>${i+1}　/　${f}</h2>
+<section><div lang="ga" class="brand">An <span>Turas<svg viewBox="0 0 126 18" fill="none" stroke="#f6d396" stroke-width="2" stroke-linecap="round"><path d="M0 9H126 M10 1V9 M15 1V9 M20 1V9 M32 6V12 M37 6V12 M42 6V12 M52 17L57 1 M57 17L62 1 M62 17L67 1 M67 17L72 1 M72 17L77 1 M87 6V12 M99 9V17 M104 9V17 M109 9V17 M114 9V17"/></svg></span></div>
+<svg class="search" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7.5"/><path d="M16 16L22 22"/></svg>
+<footer><small>MAYO　·　1593</small><div class="name" lang="ga">Gráinne Ní Mháille</div>
+<div class="listen"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 6L13 12 3 18Z"/><path d="M14 8Q17.3 12 14 16M18 4Q24.56 12 18 20" stroke="currentColor" stroke-width="1.15" fill="none"/></svg>Hear her name in Irish</div>
+<p>What made an Irish sea captain cross the water to petition Elizabeth I?</p><aside>Imagined portrait · Generated illustration</aside><div class="follow">Follow Gráinne　→</div></footer></section></article>`)
+}
+const buttons=[...document.querySelectorAll('button')]
+buttons.forEach((b,k)=>b.onclick=()=>{
+ if(k===3)b.ariaPressed=String(b.ariaPressed!=='true')
+ else buttons.slice(0,3).forEach((e,i)=>e.ariaPressed=String(i===k))
+ document.querySelectorAll('article').forEach((a,i)=>{
+ a.style.setProperty('--mark',buttons[1].ariaPressed==='true'?'Quill':faces[i])
+ a.style.setProperty('--title',buttons[2].ariaPressed==='true'?'Quill':faces[i])
+ a.querySelector('.name').innerHTML=buttons[3].ariaPressed==='true'?'Gráinne<br>Ní Mháille':'Gráinne Ní Mháille'
+ })
+})
+</script></html>
