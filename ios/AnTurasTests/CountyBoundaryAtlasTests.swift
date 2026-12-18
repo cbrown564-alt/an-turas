@@ -73,5 +73,14 @@ final class CountyBoundaryAtlasTests: XCTestCase {
             XCTAssertFalse((source["licence"] as? String ?? "").isEmpty)
             XCTAssertFalse((source["attribution"] as? String ?? "").isEmpty)
         }
+
+        // Verify runtime CountyBoundaryAtlas.sources decodes both survey credits cleanly.
+        XCTAssertEqual(CountyBoundaryAtlas.sources.count, 2)
+        XCTAssertEqual(
+            Set(CountyBoundaryAtlas.sources.flatMap(\.counties)),
+            Set(CountyBoundaryAtlas.counties.map(\.en))
+        )
+        XCTAssertTrue(CountyBoundaryAtlas.sources.contains { $0.attribution.contains("Tailte Éireann") })
+        XCTAssertTrue(CountyBoundaryAtlas.sources.contains { $0.licence.contains("Open Government Licence") })
     }
 }

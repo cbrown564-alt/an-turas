@@ -178,6 +178,72 @@ class LogainmFoundationIndexTests(unittest.TestCase):
             ).fetchone()[0]
             self.assertIsNone(repairs)
 
+    def test_preserves_irish_acceptability_and_londonderry_aliases(self):
+        snapshot = {
+            "fetchedAt": "2026-07-13T00:00:00+00:00",
+            "attribution": "Required",
+            "records": [
+                {
+                    "id": 100011,
+                    "placenames": [
+                        {
+                            "language": "ga",
+                            "wording": "Doire",
+                            "main": True,
+                            "acceptability": {"id": 9, "textEN": "validated name"},
+                        },
+                        {"language": "en", "wording": "Derry", "main": True},
+                    ],
+                    "categories": [{"id": "CON", "nameEN": "county"}],
+                },
+                {
+                    "id": 90001,
+                    "placenames": [
+                        {
+                            "language": "ga",
+                            "wording": "Baile Samplach",
+                            "main": True,
+                            "acceptability": {"id": 8, "textEN": "non-validated name"},
+                        },
+                        {"language": "en", "wording": "Sampletown", "main": True},
+                    ],
+                    "categories": [{"id": "BF", "nameEN": "townland"}],
+                    "includedIn": [{"id": 100011, "nameGA": "Doire", "nameEN": "Derry", "category": {"id": "CON"}}],
+                },
+                {
+                    "id": 90002,
+                    "placenames": [{"language": "en", "wording": "Englishonly", "main": True}],
+                    "categories": [{"id": "BF", "nameEN": "townland"}],
+                    "includedIn": [{"id": 100011, "nameGA": "Doire", "nameEN": "Derry", "category": {"id": "CON"}}],
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "foundation.sqlite"
+            self.assertEqual(module.build_database(snapshot, path), 3)
+            database = sqlite3.connect(path)
+            self.assertEqual(
+                database.execute("SELECT irish_acceptability FROM places WHERE id = 100011").fetchone()[0],
+                "validated name",
+            )
+            self.assertEqual(
+                database.execute("SELECT irish_acceptability FROM places WHERE id = 90001").fetchone()[0],
+                "non-validated name",
+            )
+            self.assertIsNone(
+                database.execute("SELECT irish_acceptability FROM places WHERE id = 90002").fetchone()[0]
+            )
+            self.assertEqual(
+                database.execute("SELECT place_id FROM aliases WHERE search_key = 'londonderry'").fetchone()[0],
+                100011,
+            )
+            self.assertEqual(
+                database.execute(
+                    "SELECT place_id FROM aliases WHERE search_key = 'sampletown londonderry'"
+                ).fetchone()[0],
+                90001,
+            )
+
     def test_out_of_bounds_and_sentinel_coordinates_are_not_shipped(self):
         base = {
             "placenames": [{"language": "en", "wording": "Test", "main": True}],

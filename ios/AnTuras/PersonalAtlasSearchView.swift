@@ -85,12 +85,13 @@ struct PersonalAtlasSearchView: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Theme.moss)
-            TextField(focus.placeholder, text: $query)
+            TextField(focus.placeholder, text: $query,
+                      prompt: Text(focus.placeholder).foregroundColor(Theme.inkSoft))
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
                 .focused($fieldFocused)
-                .font(.body)
                 .foregroundStyle(Theme.ink)
+                .frame(minHeight: 44)
                 .submitLabel(.search)
                 .onSubmit { fieldFocused = false; recordSearchOutcome() }
             if !query.isEmpty {
@@ -107,8 +108,7 @@ struct PersonalAtlasSearchView: View {
         }
         .padding(.horizontal, 14)
         .frame(minHeight: 52)
-        .background(Theme.raised)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Theme.raised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .stroke(Theme.moss.opacity(0.35), lineWidth: 0.8)

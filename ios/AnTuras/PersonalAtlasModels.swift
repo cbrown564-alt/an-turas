@@ -126,6 +126,7 @@ struct PersonalFoundationPlace: Decodable, Hashable {
     let logainmId: Int
     let irishForm: String?
     let englishForm: String?
+    var irishAcceptability: String? = nil
     let placeKind: String
     let hierarchy: String
     let coordinates: PersonalCoordinates?
@@ -646,7 +647,38 @@ enum PersonalAtlasLoader {
         place: PersonalFoundationPlace
     ) -> OriginSubject {
         let forms = [place.irishForm, place.englishForm].compactMap { $0 }
-        let statement = "Logainm records \(forms.joined(separator: " / ")) as a \(place.placeKind) in \(place.hierarchy)."
+        let acceptability = place.irishAcceptability?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let statement: String
+        let certainty: PersonalCertainty
+        let deeperMessage: String
+
+        if place.irishForm == nil {
+            let englishLabel = place.englishForm ?? entry.canonicalDisplay
+            statement = "Logainm records \(englishLabel) as a \(place.placeKind) in \(place.hierarchy). Irish form not yet established in the available source."
+            certainty = .recorded
+            deeperMessage = "Irish form not yet established in the available source. The deeper story is still being researched."
+        } else if acceptability == "non-validated name" {
+            statement = "Logainm lists \(forms.joined(separator: " / ")) as a \(place.placeKind) in \(place.hierarchy) (Irish form marked non-validated in Logainm pending statutory or archival confirmation)."
+            certainty = .supportedInterpretation
+            deeperMessage = "The Irish form is recorded in Logainm as non-validated; the deeper local story is still being researched."
+        } else if acceptability == "local name" {
+            statement = "Logainm lists \(forms.joined(separator: " / ")) as a \(place.placeKind) in \(place.hierarchy) (marked as a local name in Logainm)."
+            certainty = .localTradition
+            deeperMessage = "The deeper story is still being researched."
+        } else if acceptability == "historical name" {
+            statement = "Logainm lists \(forms.joined(separator: " / ")) as a \(place.placeKind) in \(place.hierarchy) (marked as a historical name in Logainm)."
+            certainty = .supportedInterpretation
+            deeperMessage = "The deeper story is still being researched."
+        } else if acceptability == "unspecified" {
+            statement = "Logainm lists \(forms.joined(separator: " / ")) as a \(place.placeKind) in \(place.hierarchy) (Irish form recorded in Logainm without a statutory validation tag yet)."
+            certainty = .supportedInterpretation
+            deeperMessage = "The deeper story is still being researched."
+        } else {
+            statement = "Logainm records \(forms.joined(separator: " / ")) as a \(place.placeKind) in \(place.hierarchy)."
+            certainty = .recorded
+            deeperMessage = "The deeper story is still being researched."
+        }
+
         let assertionId = "assertion.\(entry.id).official-forms"
         let evidenceId = "evidence.\(entry.id).logainm"
         return OriginSubject(
@@ -680,7 +712,7 @@ enum PersonalAtlasLoader {
                 contentVersion: entry.id + "@" + (place.modifiedAt ?? "foundation"),
                 releaseState: "foundation",
                 storyHandoff: nil,
-                deeperStoryMessage: "The deeper story is still being researched.",
+                deeperStoryMessage: deeperMessage,
                 familyHistoryNote: nil,
                 shortAnswerAssertionId: assertionId,
                 communityEdition: nil
@@ -690,7 +722,7 @@ enum PersonalAtlasLoader {
                     assertionId: assertionId,
                     statement: statement,
                     scope: place.hierarchy,
-                    certainty: .recorded,
+                    certainty: certainty,
                     evidenceIds: [evidenceId],
                     competingAssertionIds: [],
                     reviewer: "Logainm foundation import",

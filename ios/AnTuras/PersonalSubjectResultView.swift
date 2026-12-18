@@ -218,7 +218,7 @@ struct PersonalSubjectResultView: View {
             if let phonetic = item.phonetic {
                 Text(phonetic)
                     .font(.callout.weight(.medium))
-                    .foregroundStyle(Theme.inkFaint)
+                    .foregroundStyle(Theme.ink)
             }
             if item.audioState == .verified,
                let audio = item.audio,
@@ -1022,12 +1022,33 @@ struct PersonalSourcesSheet: View {
 
     private func evidenceRow(_ item: Evidence) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(item.sourceType.replacingOccurrences(of: "-", with: " ").capitalized)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.lichen)
+            HStack(spacing: 6) {
+                Text(item.sourceType.replacingOccurrences(of: "-", with: " ").capitalized)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.lichen)
+                if let bounds = item.dateBounds, !bounds.isEmpty {
+                    Text("· \(bounds)")
+                        .font(.caption.monospaced())
+                        .foregroundStyle(Theme.inkFaint)
+                }
+            }
             Text(item.citation)
                 .font(.callout)
                 .foregroundStyle(Theme.ink)
+            if let transcription = item.transcription, !transcription.isEmpty {
+                Text(transcription)
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundStyle(Theme.ink)
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.sunk)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+            }
+            if let translation = item.translation, !translation.isEmpty {
+                Text("“\(translation)”")
+                    .font(.system(.caption, design: .serif))
+                    .foregroundStyle(Theme.inkSoft)
+            }
             Text(item.attribution)
                 .font(.caption)
                 .foregroundStyle(Theme.inkSoft)
@@ -1046,13 +1067,46 @@ struct PersonalEvidenceMark: View {
     let certainty: PersonalCertainty
     let action: () -> Void
 
+    private var requiresPersistentBoundary: Bool {
+        switch certainty {
+        case .localTradition, .disputed, .unknown: return true
+        case .recorded, .supportedInterpretation, .possible: return false
+        }
+    }
+
+    private var shortBoundaryTitle: String {
+        switch certainty {
+        case .localTradition: return "Tradition"
+        case .disputed: return "Disputed"
+        case .unknown: return "Open"
+        case .recorded, .supportedInterpretation, .possible: return certainty.label.capitalized
+        }
+    }
+
     var body: some View {
         Button(action: action) {
-            Image(systemName: certainty.symbolName)
-                .font(.callout.weight(.semibold))
+            if requiresPersistentBoundary {
+                HStack(spacing: 5) {
+                    Image(systemName: certainty.symbolName)
+                        .font(.caption.weight(.semibold))
+                    Text(shortBoundaryTitle)
+                        .font(.caption.weight(.semibold))
+                }
                 .foregroundStyle(certainty.color)
-                .frame(width: 44, height: 44)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(certainty.color.opacity(0.11))
+                .clipShape(RoundedRectangle(cornerRadius: 7))
+                .overlay(RoundedRectangle(cornerRadius: 7).stroke(certainty.color.opacity(0.38), lineWidth: 0.8))
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
+            } else {
+                Image(systemName: certainty.symbolName)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(certainty.color)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(certainty.label.capitalized). Open evidence details")

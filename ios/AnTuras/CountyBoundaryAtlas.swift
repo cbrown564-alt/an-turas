@@ -11,18 +11,36 @@ struct CountyBoundary: Decodable {
     let rings: [[[Double]]]
 }
 
-enum CountyBoundaryAtlas {
-    private struct Document: Decodable { let counties: [CountyBoundary] }
+struct CountyBoundarySource: Decodable, Identifiable, Equatable {
+    let counties: [String]
+    let dataset: String
+    let publisher: String
+    let licence: String
+    let attribution: String
+    let url: String
+    let processing: String
 
-    static let counties: [CountyBoundary] = {
+    var id: String { "\(publisher)|\(dataset)" }
+}
+
+enum CountyBoundaryAtlas {
+    private struct Document: Decodable {
+        let sources: [CountyBoundarySource]?
+        let counties: [CountyBoundary]
+    }
+
+    private static let loadedDocument: Document = {
         guard let url = Bundle.main.url(forResource: "county-boundaries", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let document = try? JSONDecoder().decode(Document.self, from: data)
         else {
             fatalError("county-boundaries.json missing or malformed — the atlas cannot lose its counties.")
         }
-        return document.counties
+        return document
     }()
+
+    static var counties: [CountyBoundary] { loadedDocument.counties }
+    static var sources: [CountyBoundarySource] { loadedDocument.sources ?? [] }
 
     static func path(for county: County, in rect: CGRect) -> Path? {
         guard let boundary = counties.first(where: { $0.en == county.en }) else { return nil }

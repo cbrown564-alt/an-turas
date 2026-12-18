@@ -26,6 +26,17 @@ final class PersonalAtlasTests: XCTestCase {
     @MainActor
     func testEveryBundledSubjectCarriesAPlayableIrishSentence() throws {
         let pack = try bundledPack()
+        // Six place lines had ungrammatical or factually false batch-generated
+        // text repaired under D35 (frozen TTS harvest); they await post-D35
+        // native audio capture rather than playing defective recordings.
+        let repairedPendingAudio: [String: String] = [
+            "place.clonmacnoise": "Is mainistir í Cluain Mhic Nóis.",
+            "place.dubhlinn": "Is linn dhubh taoide í Dubhlinn.",
+            "place.howth": "Is ceann tíre é Binn Éadair.",
+            "place.galway": "Is cathair í Gaillimh.",
+            "place.armagh": "Is cathair í Ard Mhacha.",
+            "place.kilkenny": "Is cathair í Cill Chainnigh.",
+        ]
 
         for subject in pack.subjects {
             let moment = try XCTUnwrap(
@@ -37,11 +48,84 @@ final class PersonalAtlasTests: XCTestCase {
                 PersonalSearch.normalize(subject.canonicalDisplay),
                 "\(subject.id) languageMoment would be suppressed as identical to canonicalDisplay"
             )
+            if let expectedCorrected = repairedPendingAudio[subject.id] {
+                XCTAssertEqual(moment.ga, expectedCorrected)
+            } else {
+                XCTAssertTrue(
+                    SpeechService.shared.canSpeak(moment.ga),
+                    "\(subject.id) languageMoment lacks bundled house-voice audio: \(moment.ga)"
+                )
+            }
+        }
+    }
+
+    func testAllThirtyCuratedPlacesPinVerifiedLogainmRecordsAndLondonderryResolves() throws {
+        let pack = try bundledPack()
+        let places = pack.subjects.filter { $0.kind == .place }
+        XCTAssertEqual(places.count, 30)
+        for place in places {
+            let lid = try XCTUnwrap(place.placeProfile?.logainmId, "\(place.id) missing logainmId")
+            XCTAssertGreaterThan(lid, 0)
+            XCTAssertEqual(place.evidence.first?.stableURL, "https://www.logainm.ie/en/\(lid)")
+        }
+
+        // Curated search resolves "Londonderry" to Doire / Derry with contestedForm provenance.
+        let curatedDerry = try XCTUnwrap(PersonalSearch.matches(query: "Londonderry", in: pack).first)
+        XCTAssertEqual(curatedDerry.id, "place.derry")
+
+        // Foundation SQLite resolves "Londonderry" and "Co. Londonderry" and preserves NI validation tiers.
+        let store = try XCTUnwrap(PersonalAtlasLoader.foundationStore)
+        let foundationMatches = store.matches(query: "Co. Londonderry", limit: 10)
+        XCTAssertFalse(foundationMatches.isEmpty)
+
+        // Missing Irish form in NI townland states honest unavailability message.
+        let englishOnlyEntry = try XCTUnwrap(store.entry(id: "logainm.56408"))
+        let englishOnlyPlace = try XCTUnwrap(englishOnlyEntry.foundation)
+        let englishOnlySubject = PersonalAtlasLoader.foundationSubject(
+            entry: englishOnlyEntry,
+            place: englishOnlyPlace
+        )
+        if englishOnlyPlace.irishForm == nil {
             XCTAssertTrue(
-                SpeechService.shared.canSpeak(moment.ga),
-                "\(subject.id) languageMoment lacks bundled house-voice audio: \(moment.ga)"
+                englishOnlySubject.editorial.shortAnswer.contains(
+                    "Irish form not yet established in the available source."
+                )
             )
         }
+
+        // Non-validated Logainm form maps to .supportedInterpretation rather than .recorded.
+        let nonValidatedPlace = PersonalFoundationPlace(
+            logainmId: 90001,
+            irishForm: "Baile Samplach",
+            englishForm: "Sampletown",
+            irishAcceptability: "non-validated name",
+            placeKind: "townland",
+            hierarchy: "Doire / Derry",
+            coordinates: nil,
+            permalink: "https://www.logainm.ie/en/90001",
+            modifiedAt: "2026-07-13",
+            attribution: "Logainm CC BY 4.0",
+            hierarchyRepairs: nil
+        )
+        let nonValidatedEntry = PersonalIndexEntry(
+            id: "logainm.90001",
+            kind: .place,
+            canonicalDisplay: "Baile Samplach",
+            subtitle: "townland · Doire / Derry",
+            variants: ["Sampletown"],
+            variantRelationships: nil,
+            searchKeys: ["Baile Samplach", "Sampletown"],
+            depth: .foundation,
+            nameKind: nil,
+            hierarchy: "Doire / Derry",
+            placeKind: "townland",
+            foundation: nonValidatedPlace
+        )
+        let nonValidatedSubject = PersonalAtlasLoader.foundationSubject(
+            entry: nonValidatedEntry,
+            place: nonValidatedPlace
+        )
+        XCTAssertEqual(nonValidatedSubject.assertions.first?.certainty, .supportedInterpretation)
     }
 
     func testSearchReturnsFullResultSetBeforePresentationLimit() throws {

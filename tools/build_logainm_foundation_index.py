@@ -162,6 +162,14 @@ def build_entry(
     if not canonical:
         return None
 
+    irish_acceptability: str | None = None
+    if main_ga is not None and ga:
+        acc = field(main_ga, "Acceptability", "acceptability")
+        if isinstance(acc, dict):
+            irish_acceptability = first_text(acc, "TextEN", "textEN") or "unspecified"
+        else:
+            irish_acceptability = "unspecified"
+
     categories = field(place, "Categories", "categories") or []
     category = categories[0] if categories else {}
     place_kind = first_text(category, "NameEN", "nameEN", "NameGA", "nameGA", "ID", "id") or "place"
@@ -199,6 +207,17 @@ def build_entry(
         if genitive and genitive != canonical and genitive not in variants:
             variants.append(genitive)
 
+    search_keys = [canonical, *variants]
+    if en and en.casefold() == "derry":
+        for alias in ("Londonderry", "Derry / Londonderry", "County Londonderry"):
+            if alias not in search_keys:
+                search_keys.append(alias)
+    elif any(part.casefold() in ("derry", "doire") for part in hierarchy_parts):
+        for base in ({canonical, en} - {None}):
+            qualified = f"{base} Londonderry"
+            if qualified not in search_keys:
+                search_keys.append(qualified)
+
     place_id = int(field(place, "ID", "id"))
     return {
         "id": f"logainm.{place_id}",
@@ -210,7 +229,7 @@ def build_entry(
             {"display": item, "relationship": "relatedForm", "note": "Recorded by Logainm"}
             for item in variants
         ],
-        "searchKeys": [canonical, *variants],
+        "searchKeys": search_keys,
         "depth": "foundation",
         "nameKind": None,
         "hierarchy": hierarchy,
@@ -219,6 +238,7 @@ def build_entry(
             "logainmId": place_id,
             "irishForm": ga,
             "englishForm": en,
+            "irishAcceptability": irish_acceptability,
             "placeKind": place_kind,
             "hierarchy": hierarchy,
             "coordinates": coordinates,
@@ -273,7 +293,8 @@ def build_database(snapshot: dict, output: Path, repairs: dict | None = None) ->
                 variants TEXT NOT NULL, hierarchy TEXT NOT NULL, place_kind TEXT NOT NULL,
                 irish TEXT, english TEXT, latitude REAL, longitude REAL,
                 permalink TEXT NOT NULL, modified_at TEXT,
-                hierarchy_repairs TEXT
+                hierarchy_repairs TEXT,
+                irish_acceptability TEXT
             );
             CREATE TABLE aliases (
                 place_id INTEGER NOT NULL, search_key TEXT NOT NULL,
@@ -297,7 +318,7 @@ def build_database(snapshot: dict, output: Path, repairs: dict | None = None) ->
             foundation = entry["foundation"]
             coordinates = foundation["coordinates"] or {}
             connection.execute(
-                "INSERT INTO places VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO places VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     foundation["logainmId"], entry["canonicalDisplay"], entry["subtitle"],
                     json.dumps(entry["variants"], ensure_ascii=False, separators=(",", ":")),
@@ -312,6 +333,7 @@ def build_database(snapshot: dict, output: Path, repairs: dict | None = None) ->
                         )
                         if foundation["hierarchyRepairs"] else None
                     ),
+                    foundation.get("irishAcceptability"),
                 ),
             )
             keys = {normalize(value) for value in entry["searchKeys"] if normalize(value)}

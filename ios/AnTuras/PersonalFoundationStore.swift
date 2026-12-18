@@ -37,12 +37,19 @@ final class PersonalFoundationStore {
     deinit { sqlite3_close(database) }
 
     func matches(query: String, limit: Int = 200) -> [PersonalIndexEntry] {
-        let key = PersonalSearch.normalize(query)
+        var key = PersonalSearch.normalize(query)
+        if key == "co londonderry" || key == "county londonderry" {
+            key = "londonderry"
+        } else if key.hasSuffix(" co londonderry") {
+            key = String(key.dropLast(" co londonderry".count)) + " londonderry"
+        } else if key.hasSuffix(" county londonderry") {
+            key = String(key.dropLast(" county londonderry".count)) + " londonderry"
+        }
         guard !key.isEmpty else { return [] }
         let sql = """
             SELECT p.id, p.canonical, p.subtitle, p.variants, p.hierarchy, p.place_kind,
                    p.irish, p.english, p.latitude, p.longitude, p.permalink, p.modified_at,
-                   p.hierarchy_repairs,
+                   p.hierarchy_repairs, p.irish_acceptability,
                    MIN(CASE WHEN a.search_key = ?1 THEN 0
                             WHEN a.search_key LIKE ?2 THEN 1 ELSE 2 END) AS match_rank
             FROM aliases a JOIN places p ON p.id = a.place_id
@@ -66,7 +73,7 @@ final class PersonalFoundationStore {
         }
         let sql = """
             SELECT id, canonical, subtitle, variants, hierarchy, place_kind, irish, english,
-                   latitude, longitude, permalink, modified_at, hierarchy_repairs
+                   latitude, longitude, permalink, modified_at, hierarchy_repairs, irish_acceptability
             FROM places WHERE id = ?1
             """
         guard let statement = prepare(sql) else { return nil }
@@ -105,6 +112,7 @@ final class PersonalFoundationStore {
                 logainmId: placeID,
                 irishForm: text(statement, 6),
                 englishForm: text(statement, 7),
+                irishAcceptability: text(statement, 13),
                 placeKind: placeKind,
                 hierarchy: hierarchy,
                 coordinates: coordinates,
