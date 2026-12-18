@@ -263,7 +263,8 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
 - Open on Gráinne’s labelled imagined portrait. Offer her spoken name and “Follow Gráinne”. Show the whole island next, then move into Clew Bay when the learner selects Mayo. Keep name and place search in the header. At the July questions, let the reader enlarge the handwriting, hear the Irish name again and open the source guide.
 - On reading pages, let a person, a place or a question lead. Give a diagram a scale only when the source supports it. Clear the previous page before fading in new text. With Reduce Motion, replace the page immediately.
 - Keep Rockfleet in view when the learner first hears *caisleán*. Keep corrections beside the choice and bring the meaning into view after success, including at accessibility text sizes.
-- Let the learner replay the household words after matching them. Then ask for the Irish for “castle” without showing the spelling or offering tiles. Make the sound available as a hint. If only the fada is missing, point to the vowel and leave the answer editable. Bring back the coast and the spoken word after recall.
+- Let the learner replay matched words on completion across any matching exercise, and replay spoken answers after construction or typing whenever bundled audio exists. In typed recall and production, ignore trailing sentence punctuation, pinpoint missing fadas or word-order inversions in plain language while leaving the answer editable, and offer model audio during hints or recovery.
+- Expose brief, inspectable sound-to-spelling cues alongside slow replay where Irish orthography (broad/slender consonants, lenited digraphs, fada vowel length) diverges from English habits.
 - Show the same Rockfleet memory at the chapter ending and in An Cnuasach. Lead with the labelled coastal illustration, offer each encountered word as a replay button and let readers reopen the source notes they saw. On the Words shelf, label preview words separately and exclude them from county totals.
 - Offer “Try the Irish” after Story mode and “Return to the island” after Learning mode. The Story tab offers the saved page or a clearly labelled revisit.
 - Choose Story or Learning mode at the county opening. Allow changes from the chapter menu rather than adding a persistent segmented control to every page. Switching mode preserves shared progress and continues at the next incomplete visible page.
@@ -343,8 +344,8 @@ Components should feel carved, placed, or revealed—never glossy. Standard iOS 
   transcript or meaning route, and interrupt only when a response improves attention
   or comprehension.
 - Mistake review returns to the original story, sound, sentence, or misconception.
-  **Words you carry** practice preserves each word's first place, audio, example, and
-  later uses. Neither surface presents overdue counts or accumulated debt.
+  **Words you carry** practice preserves each word's first place, audio, sound cue, example, and
+  later uses, graduating lifecycle-complete words chapter by chapter (`N of 20` on the ring) while county gold awaits all twenty. Scheduled return in **Ar Ais** scales from contextual recognition/cloze to sentence construction to typed recall as stability grows. Neither surface presents overdue counts or accumulated debt.
 - Completion states summarise capabilities and carried material, not points,
   accuracy theatre, rewards, or emotional pressure.
 - Word tiles, match targets, audio buttons, fada keys, record controls, and answer rows have 44 pt minimum targets. Drag interactions always have a tap or selection alternative.

@@ -2,6 +2,24 @@
 
 Short records of decisions that shape everything downstream. Add new entries at the top.
 
+## D40 — Separate Irish lexical memory from English-only historical tasks (2026-12-17)
+
+**Decision:** Exercises whose working response contains no Irish—such as English causal/event ordering (`sentenceConstruction` with `authoredUse: "ordering"`) and English-only source-boundary `readRespond` tasks—must declare `lexemeIDs: []`. When an exercise carries no Irish in its response, options, template, audio, model, pairs, or grammar-discovery payload, validators reject non-empty `lexemeIDs` as `offTargetMemoryCredit`.
+
+**Why:** `CountyActivityStateEngine` emits `.success`, `.struggle`, `.hint`, and `.recovery` memory signals against `exercise.lexemeIDs`, which `CountyLearnerMemory` uses to seed initial FSRS stability and difficulty. Crediting `lex.caislean` or `lex.teaghlach` when the learner ordered three English sentences polluted Irish lexical memory with English reading comprehension.
+
+**Consequences:** Historical-reasoning exercises may remain in Learning mode where they test source limits, but they credit zero Irish lexemes. Mirrored checks in `CountyStoryPack.swift` and `tools/validate_county_pack.py` enforce the rule across bundled and draft packs.
+
+## D39 — Graduate lifecycle-complete words at chapter end; keep county gold at county end (2026-12-17)
+
+**Decision:** Completing all required Learning pages in a chapter graduates the target words whose four-stage lifecycle (`introduced → heard → produced → reused`) has closed in or before that chapter into **Words you carry** (`N of 20` on `RingOfTwenty`) and seeds them into `Ar Ais` spaced review as soon as their chapter-level language gate is cleared. Completing all chapters of a release-cleared 20-word county Learning path turns the county gold on the island map and awards the county's learner-made artifact.
+
+In `Ar Ais`, scheduled review adapts its response demand to memory stability rather than repeating static English multiple choice: early or lapsed items use contextual recognition/cloze, consolidating items use phrase-family sentence construction, and established items require typed Irish recall with diagnostic fada/order feedback.
+
+**Why:** Waiting 60–90 minutes across nine chapters before any word enters **Words you carry** or spaced review starves multi-session retention for adults learning in 10-minute sessions, and static three-option English recognition violates Design Principle 9 (*practice must change what the learner can do*). `RingOfTwenty` already represents partial county vocabulary honestly without claiming county gold.
+
+**Consequences:** `PRODUCT.md`, `COUNTY-ATLAS.md`, and `DRILL.md` distinguish chapter-earned vocabulary carry from 20-word county gold. Uncleared preview/draft packs still withhold county gold and mark preview status honestly while letting learners rehearse practised chapter words through the progressive retrieval runner.
+
 ## D38 — Introduce Gráinne before the island (2026-12-17)
 
 After comparing three working openings, the owner chose Gráinne first. Her

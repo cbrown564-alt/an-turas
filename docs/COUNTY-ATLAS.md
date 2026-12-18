@@ -17,10 +17,12 @@ Completing the Learning-mode path should let the learner say:
 
 The map always shows all 32 counties. White means still ahead and green means the
 county now in hand. Story-mode completion adds a quiet read state and opens the next
-county without claiming language completion. Gold is reserved for Learning-mode
-completion: the learner has completed every authored opportunity required by the
-20-word path. White is an honest promise, never a disguised lock. The island shows the
-whole journey without becoming a county picker.
+county without claiming language completion. Completing a cleared Learning chapter
+graduates its lifecycle-complete words into **Words you carry** (`N of 20`) and seeds
+adaptive review; gold on the map is reserved for full county Learning-mode completion,
+when the learner has completed every authored opportunity required by the 20-word path.
+White is an honest promise, never a disguised lock. The island shows the whole journey
+without becoming a county picker.
 
 ## Boundary geometry
 

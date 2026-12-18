@@ -32,8 +32,11 @@ way and still owned here.
 D21 adds Story and Learning modes as two projections of one county page sequence.
 Scheduled review is a later projection of the same language item layer: a **lexicon**
 of vocabulary atoms and a **bank** of grammar patterns. Story context earns items;
-Learning-mode exercises complete their authored lifecycle; scheduled review may only
-schedule items whose learning path is complete. No surface owns a disconnected corpus.
+Learning-mode exercises complete their authored four-stage lifecycle; under D39,
+completing a cleared chapter schedules the items whose lifecycle closed in that chapter
+and adapts review demand by stability (contextual recognition/cloze → phrase-family
+sentence construction → typed recall with diagnostic feedback). No surface owns a
+disconnected corpus.
 
 This is what keeps drill honest. The anti-Duolingo thesis fails the moment drill
 becomes a context-free grind of decontextualised words. Here that is
