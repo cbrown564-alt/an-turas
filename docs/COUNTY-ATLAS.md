@@ -25,8 +25,10 @@ whole journey without becoming a county picker.
 ## Boundary geometry
 
 `ios/AnTuras/Resources/county-boundaries.json` stores every county as `[lon, lat]`
-rings; `CountyBoundaryAtlas` projects them with `Ireland.point(lat:lon:)` and the
-island outline clips them. Its `sources` array records provenance beside the data.
+rings. `CountyBoundaryAtlas` projects them with `Ireland.point(lat:lon:)`. The island
+map draws and tests taps against the same projected rings, so a finer stretch of
+coast remains selectable. The word rings use these outlines too. The JSON
+`sources` array records provenance beside the data.
 
 All 32 counties are built by one tool, `python3 tools/build_county_boundaries.py`, so
 the two surveys are merged and simplified together. It snaps points at 1 m, resolves

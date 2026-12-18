@@ -9,6 +9,41 @@ Refine the first five minutes, from Gráinne’s name to Mayo on the island
 and the first Rockfleet interaction. Judge the work in the running app. Content production and corpus
 selection are deferred while this bounded experience receives attention.
 
+### Map, collection and Rockfleet interactions — 2026-12-17
+
+The island mark replaces `list.bullet` beside 32 counties. The source
+shelf uses drawings of papers and stone in place of `doc.text`,
+`line.diagonal` and `hand.draw`. Evidence labels keep their existing symbols.
+Rockfleet learners can cover English meanings while replaying Irish.
+Correct matches stay connected while the next pair is available.
+
+Simulator review covered the map in light and dark appearances and at
+maximum text size, the source shelf, replay and successive matches.
+The app and flow tests type-checked. The disk reserve blocked a fresh
+UI test run for reveal, choice drawings, final pair contrast and
+accessibility changes. Local screenshots moved from `tmp/atlas-craft/`
+to `tmp/brand-marks/atlas-interactions/` with the same filenames.
+
+### Listening and reading marks — 2026-12-17
+
+The Glyph Lab preview in `BrandMarks.swift` shows the marks at three sizes.
+Tap Listen, Replay or Slow to see the active state. The preview simulates
+playback. In the app the recording controls the animation.
+
+- In the opening and lesson controls, the new marks replace `speaker.wave.2`,
+  `speaker.wave.2.fill`, `play.fill`, `waveform` and `tortoise.fill`.
+  The lesson disc and its caption now respond as one button.
+- In the mode picker and chapter menu, the book, contents and island marks
+  replace `book.pages`, `text.book.closed`, `list.bullet` and `map`.
+- The cross, penny and castle replace the earlier diagrams. They identify
+  object types and carry no new historical claims.
+
+Five focused UI tests passed across runs on iPhone 17 with a test bundle
+that omitted unrelated media. They covered replay, the chapter menu,
+large text, the first listening task and wrong-answer recovery. The still
+preview held the same pixels across two captures. Spoken VoiceOver and
+physical-device feedback remain unchecked.
+
 ### Returning to Rockfleet — 2026-12-17
 
 The Words shelf offers direct replay under “From the Rockfleet preview”.

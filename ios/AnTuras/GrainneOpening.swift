@@ -106,7 +106,7 @@ struct GrainneOpening: View {
                 }
             Spacer(minLength: 0)
             if revealed {
-                OpeningSound(irish: "farraige", english: "sea", tint: brass)
+                OpeningSound(irish: "farraige", english: "sea", tint: brass, offersSlowReplay: true)
                 heading("Clew Bay")
                 prose("Gráinne asked the queen for enough to live on. Here at Rockfleet, her livelihood depended on land and sea.")
                     .padding(.horizontal, 26)
@@ -145,7 +145,7 @@ struct GrainneOpening: View {
         VStack(alignment: .leading, spacing: 14) {
             Spacer(minLength: max(228, height * 0.395))
             heading("Gráinne Ní Mháille")
-            OpeningSound(irish: "Gráinne Ní Mháille", english: nil, tint: brass)
+            OpeningSound(irish: "Gráinne Ní Mháille", english: nil, tint: brass, offersSlowReplay: true)
             prose("In 1593, a sea captain from Mayo took her case to the English queen. What drove her across the water?")
             Text("Imagined portrait · Generated illustration")
                 .font(.footnote).foregroundStyle(Theme.salt.opacity(0.78))
@@ -196,26 +196,51 @@ struct OpeningSound: View {
     let irish: String
     let english: String?
     let tint: Color
+    var offersSlowReplay = false
     @ObservedObject private var speech = SpeechService.shared
     @State private var played = false
+    @State private var playedSlowly = false
+    @State private var slowPlayback = false
 
     var body: some View {
-        Button {
-            speech.speak(irish)
-            played = speech.isSpeaking(irish)
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: speech.isSpeaking(irish) ? "waveform" : "speaker.wave.2.fill")
-                Text(english.map { "\(irish) · \($0)" } ?? (played ? "Hear her name again" : "Hear her name"))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .font(.headline).foregroundStyle(tint).frame(minHeight: 44)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 18) { controls }.fixedSize(horizontal: true, vertical: false)
+            VStack(spacing: 4) { controls }
         }
         .disabled(!speech.canSpeak(irish))
-        .accessibilityIdentifier("opening-sound")
         .onDisappear { if speech.isSpeaking(irish) { speech.stop() } }
-        .accessibilityLabel(english.map { "Listen to \(irish), \($0)" } ?? "Listen to \(irish)")
-        .accessibilityValue(played ? "Played" : "Ready")
+    }
+
+    @ViewBuilder private var controls: some View {
+        let prompt = offersSlowReplay ? "Hear her name in Irish" : "Hear her name"
+        let replay = offersSlowReplay ? "Listen again" : "Hear her name again"
+        playback(english.map { "\(irish) · \($0)" } ?? (played ? replay : prompt), slow: false)
+        if offersSlowReplay && played {
+            playback("Slower", slow: true)
+        }
+    }
+
+    private func playback(_ title: String, slow: Bool) -> some View {
+        let active = slowPlayback == slow && speech.isSpeaking(irish)
+        let label = slow ? "Play \(irish) slowly" : "Listen to \(irish)" + (english.map { ", \($0)" } ?? "")
+        return Button {
+            slowPlayback = slow
+            speech.speak(irish, rate: slow ? 0.75 : 1)
+            guard speech.isSpeaking(irish) else { return }
+            played = true
+            if slow { playedSlowly = true }
+        } label: {
+            HStack(spacing: 8) {
+                TurasGlyph(mark: slow ? .slow : (played ? .replay : .listen), size: 26, playing: active)
+                Text(title).fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.headline).foregroundStyle(tint).frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(CarvePress())
+        .accessibilityIdentifier(slow ? "opening-slow" : "opening-sound")
+        .accessibilityLabel(label)
+        .accessibilityValue((slow ? playedSlowly : played) ? "Played" : "Ready")
     }
 }
 

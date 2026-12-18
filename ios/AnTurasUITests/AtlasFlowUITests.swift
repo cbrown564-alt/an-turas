@@ -61,6 +61,7 @@ final class AtlasFlowUITests: XCTestCase {
         let mode = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Learning mode'")).firstMatch
         XCTAssertTrue(mode.waitForExistence(timeout: 5))
         if !mode.isHittable { app.swipeUp() }
+        keepScreenshot(named: "Rockfleet modes", from: app)
         mode.tap()
         tapButton("Follow the tide", in: app)
         tapButton("Chapter menu", in: app)
@@ -80,13 +81,31 @@ final class AtlasFlowUITests: XCTestCase {
             ]
             app.launch()
             XCTAssertTrue(app.buttons["Listen"].waitForExistence(timeout: 5))
-            XCTAssertFalse(app.staticTexts["Listen"].exists, "The audio button already names its action; its caption must not be a second reading stop")
+            // XCTest includes the text inside a SwiftUI button in app.staticTexts.
+            // A separate caption beside that button would add a second reading stop.
+            let listen = app.buttons["Listen"]
+            XCTAssertEqual(app.buttons.matching(identifier: "Listen").count, 1)
+            XCTAssertEqual(listen.buttons.count, 0)
+            XCTAssertEqual(app.staticTexts.matching(identifier: "Listen").count,
+                           listen.staticTexts.matching(identifier: "Listen").count)
             try app.performAccessibilityAudit(for: [.contrast, .hitRegion, .textClipped])
             keepScreenshot(named: "First listening task — \(appearance)", from: app)
+            let slow = app.buttons["Play slowly"]
+            XCTAssertGreaterThanOrEqual(listen.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(slow.frame.height, 44)
+            XCTAssertFalse(listen.frame.intersects(slow.frame))
+            XCTAssertFalse(app.buttons["castle"].isEnabled)
+            slow.tap()
+            XCTAssertTrue(app.buttons["Listen again"].waitForExistence(timeout: 3))
+            XCTAssertTrue(app.buttons["castle"].isEnabled)
+            let replay = app.buttons["Listen again"]
+            // The caption and disc must both activate the same button.
+            replay.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
+            XCTAssertTrue(app.buttons["Play slowly"].isEnabled)
         }
     }
 
-    func testFirstRunOffersVisibleStartInBothAppearances() {
+    func testFirstRunOffersVisibleStartInBothAppearances() throws {
         for appearance in ["light", "dark"] {
             let app = XCUIApplication()
             app.launchArguments = ["--first-run", "--transient-test-state", "--appearance", appearance]
@@ -94,9 +113,15 @@ final class AtlasFlowUITests: XCTestCase {
             XCTAssertTrue(app.buttons["Follow Gráinne"].waitForExistence(timeout: 6))
             XCTAssertTrue(app.buttons["Follow Gráinne"].isHittable)
             XCTAssertTrue(app.buttons["opening-sound"].isEnabled)
+            XCTAssertFalse(app.buttons["opening-slow"].exists)
             keepScreenshot(named: "Portrait " + appearance, from: app)
             tapButton("opening-sound", in: app)
             XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
+            XCTAssertEqual(app.buttons["opening-slow"].label, "Play Gráinne Ní Mháille slowly")
+            tapButton("opening-slow", in: app)
+            XCTAssertEqual(app.buttons["opening-slow"].value as? String, "Played")
+            try app.performAccessibilityAudit(for: [.hitRegion, .textClipped])
+            keepScreenshot(named: "Portrait replay " + appearance, from: app)
             tapButton("Follow Gráinne", in: app)
             XCTAssertTrue(app.buttons["Explore Mayo"].waitForExistence(timeout: 3))
             XCTAssertTrue(app.buttons["Explore Mayo"].isHittable)
@@ -104,9 +129,14 @@ final class AtlasFlowUITests: XCTestCase {
             tapButton("Explore Mayo on the island map", in: app)
             XCTAssertTrue(app.buttons["Learn Irish at Rockfleet"].waitForExistence(timeout: 3))
             XCTAssertTrue(app.buttons["Read the story without exercises"].isHittable)
+            XCTAssertFalse(app.buttons["opening-slow"].exists)
             keepScreenshot(named: "Bay " + appearance, from: app)
             tapButton("opening-sound", in: app)
             XCTAssertEqual(app.buttons["opening-sound"].value as? String, "Played")
+            XCTAssertEqual(app.buttons["opening-slow"].label, "Play farraige slowly")
+            tapButton("opening-slow", in: app)
+            XCTAssertEqual(app.buttons["opening-slow"].value as? String, "Played")
+            keepScreenshot(named: "Bay replay " + appearance, from: app)
             tapButton("Back to Ireland", in: app)
             tapButton("Back to Gráinne", in: app)
             XCTAssertTrue(app.buttons["Follow Gráinne"].waitForExistence(timeout: 3))
@@ -376,6 +406,7 @@ final class AtlasFlowUITests: XCTestCase {
             app.launch()
             XCTAssertTrue(app.buttons["story-Meath"].waitForExistence(timeout: 5))
             XCTAssertTrue(app.buttons["county-Antrim"].exists)
+            keepScreenshot(named: "Atlas " + appearance, from: app)
             try app.performAccessibilityAudit(for: [.contrast, .hitRegion, .textClipped])
         }
     }
@@ -582,6 +613,7 @@ final class AtlasFlowUITests: XCTestCase {
         let disclaimer = app.staticTexts.matching(NSPredicate(format: "label == %@", "You have added possession, location and old/new description. This is product guidance, not an awarded TEG qualification.")).firstMatch
         for _ in 0..<3 where !disclaimer.exists { app.swipeUp() }
         XCTAssertTrue(disclaimer.exists)
+        keepScreenshot(named: "County word rings", from: app)
     }
 
     func testCalendarHasARealRitualWithoutMissedDayDebt() throws {
@@ -1043,6 +1075,33 @@ final class AtlasFlowUITests: XCTestCase {
         keepScreenshot(named: "Recall corrected", from: app)
     }
 
+    func testRockfleetWordsCanCoverAndRevealOneMeaning() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--county-pack", "mayo.grainne-1593", "--mode", "learning",
+            "--page", "mayo.rockfleet.listen-caislean", "--fresh-county-pack",
+            "--transient-test-state", "--appearance", "dark"
+        ]
+        app.launch()
+        tapButton("Listen", in: app)
+        tapButton("castle", in: app)
+        tapButton("Chapter menu", in: app)
+        tapButton("Return to the island", in: app)
+        tapButton("An Cnuasach", in: app)
+        keepScreenshot(named: "Collection sources", from: app)
+        tapButton("Words", in: app)
+        tapButton("Hide meanings", in: app)
+        XCTAssertFalse(app.buttons["Hear caisleán, castle"].exists)
+        tapButton("Hear caisleán", in: app)
+        XCTAssertEqual(app.buttons["Hear caisleán"].value as? String, "Played")
+        keepScreenshot(named: "Covered translation", from: app)
+        tapButton("Show meaning of caisleán", in: app)
+        XCTAssertTrue(app.buttons["Hear caisleán, castle"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["Hear mac, son"].exists)
+        keepScreenshot(named: "Revealed translation", from: app)
+    }
+
     func testRockfleetWrongAnswerStaysRepairableInPlace() throws {
         let app = XCUIApplication()
         app.launchArguments = [
@@ -1165,7 +1224,9 @@ final class AtlasFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Tap the matching pairs"].waitForExistence(timeout: 5))
         tapButton("caisleán", in: app)
+        keepScreenshot(named: "Selected word", from: app)
         tapButton("son", in: app)
+        keepScreenshot(named: "Mismatched meaning", from: app)
 
         // A wrong pair keeps a plain-language note on the attempted meaning —
         // never mastery-failure chrome or a locked board (D3/D5/F5).
@@ -1175,6 +1236,8 @@ final class AtlasFlowUITests: XCTestCase {
         // The word stays selected; the next tap repairs the pair in place.
         tapButton("castle", in: app)
         XCTAssertFalse(app.staticTexts["Not a match."].exists)
+        XCTAssertTrue(app.buttons["teaghlach"].isEnabled)
+        keepScreenshot(named: "Joined pair", from: app)
 
         for pair in [("teaghlach", "family / household"), ("mac", "son"), ("bean", "woman")] {
             tapButton(pair.0, in: app)

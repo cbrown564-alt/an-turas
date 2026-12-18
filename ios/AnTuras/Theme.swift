@@ -384,3 +384,17 @@ struct FlowLayout: Layout {
         return rows
     }
 }
+
+/// Press into the tile's lower edge without shrinking the text or moving neighbours.
+struct ResponsePress: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .offset(y: configuration.isPressed && !reduceMotion ? ExerciseSurface.tactileLip : 0)
+            .opacity(configuration.isPressed ? 0.82 : 1)
+            .animation(reduceMotion ? nil : configuration.isPressed
+                       ? .easeOut(duration: 0.07) : .spring(response: 0.22, dampingFraction: 0.92),
+                       value: configuration.isPressed)
+    }
+}

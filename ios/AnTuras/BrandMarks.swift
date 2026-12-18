@@ -233,6 +233,167 @@ struct SlowWave: Shape {
     }
 }
 
+// MARK: - Reading and listening
+
+/// Optical square shared by inline marks. The enclosing button owns the label.
+enum TurasMark: CaseIterable {
+    case listen, replay, slow, chapters, story, practice, island
+
+    func draw(in context: inout GraphicsContext, side: CGFloat, phase: Double? = nil) {
+        context.scaleBy(x: side / 24, y: side / 24)
+        let ink = GraphicsContext.Shading.foreground
+        let weight = max(1.45, 29 / side)
+        func stroke(_ path: Path, _ width: CGFloat = 1) {
+            context.stroke(path, with: ink, style: .init(lineWidth: weight * width, lineCap: .round, lineJoin: .round))
+        }
+        func line(_ x: CGFloat, _ y: CGFloat, _ end: CGFloat, _ bottom: CGFloat, _ width: CGFloat = 1) {
+            var p = Path()
+            p.move(to: CGPoint(x: x, y: y))
+            p.addLine(to: CGPoint(x: end, y: bottom))
+            stroke(p, width)
+        }
+        func play(_ x: CGFloat, _ y: CGFloat, _ height: CGFloat) {
+            var p = Path()
+            p.move(to: CGPoint(x: x, y: y - height / 2))
+            p.addLine(to: CGPoint(x: x + height * 0.78, y: y))
+            p.addLine(to: CGPoint(x: x, y: y + height / 2))
+            p.closeSubpath()
+            context.fill(p, with: ink)
+            stroke(p, 0.94)
+        }
+        switch self {
+        case .listen:
+            play(3, 12, 11)
+            for i in 0..<2 {
+                let h = CGFloat(4 + 4 * i)
+                let x = CGFloat(14 + 4 * i)
+                var arc = Path()
+                arc.move(to: CGPoint(x: x, y: 12 - h))
+                arc.addQuadCurve(to: CGPoint(x: x, y: 12 + h), control: CGPoint(x: x + h * 0.82, y: 12))
+                stroke(arc, 1.15)
+            }
+        case .replay:
+            play(10, 12.5, 7)
+            var arc = Path()
+            arc.addArc(center: CGPoint(x: 12, y: 12.5), radius: 9,
+                       startAngle: .degrees(193), endAngle: .degrees(-90), clockwise: true)
+            stroke(arc, 1.12)
+            line(12, 3.5, 8.5, 3.5)
+            line(8.5, 3.5, 11.3, 1.3)
+            line(8.5, 3.5, 11.3, 6)
+        case .slow:
+            if phase == nil {
+                play(10, 7.5, 7)
+            } else {
+                // Keep the slow speed identifiable even with the tracer at rest.
+                line(8.5, 6, 8.5, 9, 1.4)
+                line(12, 3.5, 12, 11.5, 1.4)
+                line(15.5, 5, 15.5, 10, 1.4)
+            }
+            let swell = SlowWave().path(in: CGRect(x: 2, y: 14, width: 20, height: 6))
+            stroke(swell, 1.13)
+            if let phase, let crest = swell.trimmedPath(from: 0, to: 0.5 - 0.48 * cos(phase * 2 * .pi)).currentPoint {
+                context.fill(Path(ellipseIn: CGRect(x: crest.x - 2, y: crest.y - 2, width: 4, height: 4)), with: ink)
+            }
+        case .chapters:
+            let cover = Path(roundedRect: CGRect(x: 4, y: 2.5, width: 16, height: 19), cornerRadius: 2.3)
+            stroke(cover)
+            line(8, 3, 8, 21, 0.86)
+            for y: CGFloat in [8, 12, 16] { line(11.5, y, y == 16 ? 14 : 16.5, y) }
+        case .story, .practice:
+            for sign: CGFloat in [-1, 1] {
+                func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: 12 + x * sign, y: y) }
+                var leaf = Path()
+                leaf.move(to: pt(0, 7.5))
+                leaf.addQuadCurve(to: pt(10, 5), control: pt(4, 4.3))
+                leaf.addLine(to: pt(10, 17.8))
+                leaf.addQuadCurve(to: pt(0, 20.5), control: pt(4, 17))
+                leaf.closeSubpath()
+                stroke(leaf)
+                if self == .story || sign < 0 {
+                    for y: CGFloat in [9, 12.5] {
+                        var rule = Path()
+                        rule.move(to: pt(3, y + 1))
+                        rule.addQuadCurve(to: pt(7, y), control: pt(5, y))
+                        stroke(rule, 0.78)
+                    }
+                } else {
+                    play(15, 11.8, 5.1)
+                }
+            }
+        case .island:
+            stroke(Path(ellipseIn: CGRect(x: 1.5, y: 1.5, width: 21, height: 21)), 0.86)
+            context.fill(IrelandOutline().path(in: CGRect(x: 4, y: 4.6, width: 16, height: 14.8)), with: ink)
+        }
+    }
+}
+
+struct TurasGlyph: View {
+    let mark: TurasMark
+    var size: CGFloat = 24
+    var playing = false
+    var animates = true
+    var rippleDiameter: CGFloat?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Group {
+            if playing && animates && !reduceMotion {
+                PlaybackClock { seconds in drawing(at: seconds) }
+            } else {
+                drawing(at: nil)
+            }
+        }
+        .frame(width: rippleDiameter ?? size, height: rippleDiameter ?? size)
+        .accessibilityHidden(true)
+    }
+
+    private func drawing(at seconds: TimeInterval?) -> some View {
+        Canvas { context, bounds in
+            if let diameter = rippleDiameter {
+                for ring in 0..<3 {
+                    let i = Double(ring)
+                    let phase = seconds.map { ($0 / 1.6 + i / 3).truncatingRemainder(dividingBy: 1) }
+                    let inner = size + 6
+                    let d = phase.map { diameter - (diameter - inner) * pow(1 - $0, 2.2) }
+                        ?? (inner + (diameter - inner) * (i + 1) / 4)
+                    let circle = CGRect(x: (diameter - d) / 2, y: (diameter - d) / 2, width: d, height: d)
+                    let color = phase.map { Theme.moss.opacity(0.72 * (1 - $0)) }
+                        ?? Theme.line.opacity((playing ? 0.95 : 0.6) - i * 0.16)
+                    context.stroke(Path(ellipseIn: circle), with: .color(color), lineWidth: 1)
+                }
+            }
+            context.translateBy(x: (bounds.width - size) / 2, y: (bounds.height - size) / 2)
+            let period = mark == .slow ? 1.65 : 0.85
+            let phase = seconds.map { ($0 / period).truncatingRemainder(dividingBy: 1) }
+            if playing && (mark == .listen || mark == .replay) {
+                context.scaleBy(x: size / 24, y: size / 24)
+                for (index, peak) in [4.0, 7, 10, 6, 3.5].enumerated() {
+                    let wave = phase.map { 0.72 + 0.28 * sin(2 * .pi * ($0 - Double(index) * 0.22)) } ?? 1
+                    let h = peak * wave
+                    let bar = CGRect(x: Double(index) * 4.5 + 1.75, y: 12 - h, width: 2.5, height: h * 2)
+                    context.fill(Path(roundedRect: bar, cornerRadius: 1.25), with: .foreground)
+                }
+            } else {
+                mark.draw(in: &context, side: size, phase: playing ? (phase ?? 0.25) : nil)
+            }
+        }
+    }
+}
+
+/// Exists only while the clip is active. Each playback starts at the same
+/// position, and the rings and waveform share one refresh schedule.
+private struct PlaybackClock<Content: View>: View {
+    @State private var start = Date()
+    let content: (TimeInterval) -> Content
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30)) { tick in
+            content(max(0, tick.date.timeIntervalSince(start)))
+        }
+    }
+}
+
 // MARK: Ring of twenty — words carried from a county
 
 /// Twenty notches around a ring, one for each word a county road carries. Carried
@@ -539,4 +700,289 @@ private struct WheelTicks: Shape {
     }
     .padding()
     .background(Theme.bg)
+}
+
+// MARK: - County objects
+// Interpretive signs, never facsimiles. Avoid invented inscriptions and figures.
+// The small cuts disappear at list size so the silhouette stays legible.
+struct LaunchObjectMark: View {
+    let kind: LaunchObjectKind
+    var compact = false
+
+    var body: some View {
+        Canvas { context, size in
+            let side = min(size.width, size.height)
+            let detail = !compact && side >= 84
+            let scale = side / 64
+            context.translateBy(x: (size.width - side) / 2, y: (size.height - side) / 2)
+            context.scaleBy(x: scale, y: scale)
+            let edge: CGFloat = detail ? 1.05 : 1.8
+            let gold = Theme.weatheredGold
+            let stone = Theme.stone
+            func cut(_ path: Path, _ color: Color = Theme.ink, _ width: CGFloat = 1) {
+                context.stroke(path, with: .color(color), style: .init(lineWidth: edge * width, lineCap: .round, lineJoin: .round))
+            }
+            func face(_ path: Path, _ tint: Color) {
+                context.fill(path, with: .color(Theme.raised))
+                context.fill(path, with: .color(tint.opacity(0.19)))
+                cut(path)
+            }
+            func circle(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat) -> Path {
+                Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius))
+            }
+            func lines(_ vertices: [(CGFloat, CGFloat)], closed: Bool = false) -> Path {
+                var path = Path()
+                path.addLines(vertices.map { CGPoint(x: $0.0, y: $0.1) })
+                if closed { path.closeSubpath() }
+                return path
+            }
+            func dot(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ color: Color) {
+                context.fill(circle(x, y, radius), with: .color(color))
+            }
+            switch kind {
+            case .cross:
+                cut(circle(32, 23, 13), stone, 4 / edge)
+                cut(circle(32, 23, 15))
+                cut(circle(32, 23, 11))
+                face(lines([(27, 4), (37, 4), (36, 18), (50, 17), (50, 29), (36, 28),
+                            (38, 52), (26, 52), (28, 28), (14, 29), (14, 17), (28, 18)], closed: true), stone)
+                face(lines([(22, 52), (42, 52), (45, 59), (19, 59)], closed: true), stone)
+                cut(circle(32, 23, 4), gold)
+                dot(32, 23, 1.5, Theme.ink)
+                if detail {
+                    for y: CGFloat in [31, 38, 45] {
+                        cut(Path(CGRect(x: 29.5, y: y, width: 5, height: 5)), stone, 0.72)
+                    }
+                    for x: CGFloat in [20, 44] { cut(circle(x, 23, 2.5), stone, 0.85) }
+                    cut(lines([(32, 8), (32, 15)]), stone)
+                    cut(lines([(24, 55), (40, 55)]), stone, 0.7)
+                }
+            case .penny:
+                context.translateBy(x: 32, y: 32)
+                context.rotate(by: .degrees(-12))
+                face(circle(0, 0, 25.5), gold)
+                cut(circle(0, 0, 18), gold)
+                let count = detail ? 36 : 20
+                for i in 0..<count {
+                    let a = CGFloat(i) * 2 * .pi / CGFloat(count)
+                    dot(cos(a) * 22, sin(a) * 22, detail ? 0.86 : 1.25, gold)
+                }
+                for _ in 0..<4 {
+                    cut(lines([(0, 0), (0, 16)]), Theme.ink, detail ? 2 : 1.5)
+                    cut(lines([(-3, 15), (3, 15)]))
+                    cut(circle(7, 7, 2.4), gold)
+                    if detail {
+                        dot(7, 7, 0.8, Theme.ink)
+                        cut(lines([(2.6, 3), (2.6, 12)]), gold, 0.7)
+                    }
+                    context.rotate(by: .degrees(90))
+                }
+                face(circle(0, 0, 3), gold)
+            case .castle:
+                let keep = lines([(10, 46), (13, 24), (13, 18), (18, 18), (18, 22), (23, 22),
+                                  (23, 9), (28, 9), (28, 13), (35, 13), (35, 9), (41, 9),
+                                  (41, 22), (46, 22), (46, 18), (51, 18), (51, 24), (54, 46)], closed: true)
+                face(keep, stone)
+                context.fill(lines([(35, 14), (40, 11), (40, 23), (43, 45), (35, 45)], closed: true), with: .color(stone.opacity(0.3)))
+                cut(lines([(23, 22), (21, 46)]))
+                cut(lines([(41, 22), (43, 46)]))
+                for x: CGFloat in [17, 29, 35, 47] {
+                    let y: CGFloat = x == 17 || x == 47 ? 30 : 21
+                    cut(lines([(x, y), (x, y + 4)]), Theme.ink, 1.3)
+                }
+                var arch = Path()
+                arch.move(to: CGPoint(x: 28, y: 46))
+                arch.addLine(to: CGPoint(x: 28, y: 37))
+                arch.addQuadCurve(to: CGPoint(x: 32, y: 32), control: CGPoint(x: 28, y: 34))
+                arch.addQuadCurve(to: CGPoint(x: 36, y: 37), control: CGPoint(x: 36, y: 34))
+                arch.addLine(to: CGPoint(x: 36, y: 46))
+                context.fill(arch, with: .color(Theme.ink))
+                if detail {
+                    cut(lines([(24, 16), (40, 16)]), stone, 0.7)
+                    for x: CGFloat in [14, 44] {
+                        cut(lines([(x, 26), (x + 6, 26)]), stone, 0.7)
+                        cut(lines([(x, 39), (x + 4, 39)]), stone, 0.7)
+                    }
+                }
+                for i in 0..<2 {
+                    let x = CGFloat(6 + i * 8)
+                    cut(SlowWave().path(in: CGRect(x: x, y: 49 + CGFloat(i) * 5, width: 64 - 2 * x, height: 4)), Theme.moss)
+                }
+            }
+        }
+    }
+}
+
+#if DEBUG
+struct GlyphStudy: View {
+    @State private var active: TurasMark?
+    @State private var reduced = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                AnTurasWordmark()
+                Toggle("Still playback marks", isOn: $reduced)
+                HStack {
+                    ForEach([TurasMark.listen, .replay, .slow], id: \.self) { mark in
+                        Button {
+                            active = active == mark ? nil : mark
+                        } label: {
+                            VStack {
+                                TurasGlyph(mark: mark, size: 40, playing: active == mark, animates: !reduced)
+                                Text(String(describing: mark).capitalized)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 88)
+                        }
+                        .buttonStyle(CarvePress())
+                        .accessibilityValue(active == mark ? "Active" : "Idle")
+                    }
+                }
+                .foregroundStyle(Theme.salt)
+                .background(Theme.atlantic, in: RoundedRectangle(cornerRadius: 12))
+                ForEach([20, 28, 40], id: \.self) { size in
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7), spacing: 16) {
+                        ForEach(TurasMark.allCases, id: \.self) { mark in
+                            TurasGlyph(mark: mark, size: CGFloat(size))
+                        }
+                    }
+                    .foregroundStyle(Theme.moss)
+                }
+                Divider()
+                HStack {
+                    ForEach(StorySign.allCases, id: \.self) { sign in
+                        StoryGlyph(sign: sign).frame(maxWidth: .infinity)
+                    }
+                }
+                ForEach([false, true], id: \.self) { compact in
+                    HStack {
+                        ForEach([LaunchObjectKind.cross, .penny, .castle], id: \.self) { kind in
+                            LaunchObjectMark(kind: kind, compact: compact)
+                                .frame(height: compact ? 52 : 110)
+                        }
+                    }
+                }
+                HStack {
+                    ForEach(QuarterDay.allCases) { day in
+                        QuarterDayGlyph(day: day, size: 42).frame(maxWidth: .infinity)
+                    }
+                    FadaTick(size: 38)
+                }
+            }
+            .padding(20)
+        }
+        .background(Theme.bg)
+    }
+}
+
+#Preview("Glyph Lab") { GlyphStudy() }
+#endif
+
+// MARK: - Rockfleet and the source shelf
+
+/// Small interpretive drawings. The tower, ship and shore share a waterline.
+/// The two source marks identify media without supplying text or inscriptions.
+enum StorySign: CaseIterable {
+    case ship, tower, shore, papers, stone
+}
+
+struct StoryGlyph: View {
+    let sign: StorySign
+    var size: CGFloat = 44
+    var ink = Theme.ink
+    var accent = Theme.moss
+
+    var body: some View {
+        Canvas { ctx, _ in
+            let scale = size / 48
+            ctx.scaleBy(x: scale, y: scale)
+            let weight = max(1.45, 1.25 / scale)
+            func trace(_ path: Path, _ color: Color, _ width: CGFloat = 1) {
+                ctx.stroke(path, with: .color(color), style: .init(lineWidth: weight * width, lineCap: .round, lineJoin: .round))
+            }
+            func line(_ points: [(CGFloat, CGFloat)], _ color: Color, fill: Double = 0, width: CGFloat = 1) {
+                var p = Path()
+                p.addLines(points.map { CGPoint(x: $0.0, y: $0.1) })
+                if fill > 0 {
+                    p.closeSubpath()
+                    ctx.fill(p, with: .color(color.opacity(fill)))
+                }
+                trace(p, color, width)
+            }
+            func water(_ x: CGFloat, _ y: CGFloat, _ length: CGFloat) {
+                trace(SlowWave().path(in: CGRect(x: x, y: y, width: length, height: 3.5)), accent)
+            }
+            switch sign {
+            case .ship:
+                line([(23, 5), (23, 32)], ink)
+                line([(23, 5), (34, 7), (23, 10)], accent, fill: 0.85)
+                var sail = Path()
+                sail.move(to: CGPoint(x: 19, y: 9))
+                sail.addQuadCurve(to: CGPoint(x: 6, y: 27), control: CGPoint(x: 13, y: 21))
+                sail.addQuadCurve(to: CGPoint(x: 19, y: 25), control: CGPoint(x: 12, y: 24))
+                sail.closeSubpath()
+                ctx.fill(sail, with: .color(accent.opacity(0.25)))
+                trace(sail, ink)
+                line([(27, 13), (39, 26), (27, 25)], ink, fill: 0.12)
+                line([(3, 30), (16, 32), (33, 31), (45, 27), (38, 35), (13, 36)], ink, fill: 0.85)
+                water(6, 38, 35)
+            case .tower:
+                line([(10, 35), (13, 25), (13, 7), (18, 7), (18, 10), (23, 10),
+                      (23, 7), (29, 7), (35, 11), (35, 28), (38, 35)], ink, fill: 0.12)
+                line([(29, 7), (29, 27), (31, 35), (38, 35), (35, 28), (35, 11)], ink, fill: 0.48)
+                line([(13, 14), (29, 14)], ink, width: 0.8)
+                line([(19, 18), (19, 21)], ink, width: 1.4)
+                line([(24, 24), (24, 27)], ink)
+                line([(16, 35), (16, 30), (18, 28), (20, 30), (20, 35)], ink, fill: 0.8)
+                line([(4, 35), (44, 35)], ink)
+                water(7, 38, 34)
+            case .shore:
+                line([(3, 19), (12, 12), (21, 15), (28, 22), (36, 21), (45, 26)], ink)
+                line([(3, 26), (13, 21), (23, 23), (26, 27), (33, 29), (3, 29)], ink, fill: 0.19)
+                line([(12, 25), (10, 29)], ink)
+                line([(19, 26), (18, 29)], ink)
+                line([(34, 29), (45, 29)], accent)
+                water(7, 32, 24)
+                water(18, 38, 25)
+                ctx.fill(Path(ellipseIn: CGRect(x: 32, y: 9, width: 7, height: 7)), with: .color(accent))
+            case .papers:
+                line([(8, 10), (31, 4), (40, 36), (16, 43)], accent, fill: 0.18)
+                let sheet = Path(CGRect(x: 12, y: 9, width: 25, height: 31))
+                ctx.fill(sheet, with: .color(Theme.raised))
+                trace(sheet, ink)
+                for y: CGFloat in [16, 21, 26, 31] {
+                    line([(17, y), (y == 31 ? 23 : 31, y)], ink, width: 0.8)
+                }
+                line([(29, 34), (28, 44), (32, 41), (36, 44), (35, 34)], accent, fill: 0.8)
+                ctx.fill(Path(ellipseIn: CGRect(x: 27, y: 29, width: 10, height: 10)), with: .color(accent))
+            case .stone:
+                line([(10, 41), (14, 10), (24, 4), (34, 9), (38, 41)], ink, fill: 0.10)
+                line([(24, 4), (27, 41), (38, 41), (34, 9)], ink, fill: 0.28)
+                line([(17, 34), (19, 15)], ink, width: 0.8)
+                line([(5, 41), (43, 41)], accent)
+                line([(9, 37), (5, 33)], accent)
+                line([(39, 38), (42, 32)], accent)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The same surveyed outline as the map, fitted inside a word ring.
+struct CountySilhouette: Shape {
+    let name: String
+    private static let counties = ContentLoader.counties()
+
+    func path(in rect: CGRect) -> Path {
+        guard let county = Self.counties.first(where: { $0.en == name }),
+              let outline = CountyBoundaryAtlas.path(for: county, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        else { return Path() }
+        let bounds = outline.boundingRect
+        guard !bounds.isEmpty else { return Path() }
+        let scale = min(rect.width / bounds.width, rect.height / bounds.height)
+        return outline.applying(CGAffineTransform(translationX: rect.midX, y: rect.midY)
+            .scaledBy(x: scale, y: scale)
+            .translatedBy(x: -bounds.midX, y: -bounds.midY))
+    }
 }

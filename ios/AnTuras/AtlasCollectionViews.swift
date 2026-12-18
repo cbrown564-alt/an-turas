@@ -98,7 +98,7 @@ struct AtlasCollectionView: View {
                         .multilineTextAlignment(.leading)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(CarvePress())
                     .accessibilityLabel("Revisit Rockfleet")
                     .accessibilityHint("Opens your chapter preview with Gráinne Ní Mháille. Generated illustration.")
                     .sheet(isPresented: $showingMemory) {
@@ -188,10 +188,10 @@ struct AtlasCollectionView: View {
     private var sourcesShelf: some View {
         VStack(alignment: .leading, spacing: 14) {
             sourceLink("The July 1593 questions", detail: "Gráinne Ní Mháille · The National Archives",
-                       icon: "doc.text", action: onOpenEvidence)
+                       sign: .papers, action: onOpenEvidence)
             EditorialRule()
             sourceLink("Breastagh Ogham stone", detail: "Mayo · Inscription and reconstruction",
-                       icon: "line.diagonal", action: onOpenFieldNote)
+                       sign: .stone, action: onOpenFieldNote)
 
             ForEach(atlas.evidenceStories()) { story in
                 Button { onOpenLaunchEvidence(story.id) } label: {
@@ -219,10 +219,10 @@ struct AtlasCollectionView: View {
         }
     }
 
-    private func sourceLink(_ title: String, detail: String, icon: String, action: @escaping () -> Void) -> some View {
+    private func sourceLink(_ title: String, detail: String, sign: StorySign, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: icon).font(.title2).frame(width: 30).foregroundStyle(Theme.moss)
+                StoryGlyph(sign: sign, size: 52)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.system(.headline, design: .serif)).foregroundStyle(Theme.ink)
                     Text(detail).font(.subheadline).foregroundStyle(Theme.inkSoft)
@@ -231,10 +231,10 @@ struct AtlasCollectionView: View {
                 Image(systemName: "chevron.right").foregroundStyle(Theme.moss)
             }
             .multilineTextAlignment(.leading)
-            .frame(minHeight: 54)
+            .frame(minHeight: 64)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CarvePress())
     }
 
     private var madeShelf: some View {
@@ -245,11 +245,11 @@ struct AtlasCollectionView: View {
             }
             if atlas.progress.fieldNoteVisited {
                 sourceLink("Ogham tracing study", detail: "Revisit the Breastagh reconstruction",
-                           icon: "hand.draw", action: onOpenFieldNote)
+                           sign: .stone, action: onOpenFieldNote)
             } else if atlas.progress.madeArtifactIDs.isEmpty && (!atlas.progress.storyCompleted || atlas.learnerName.isEmpty) {
                 Text("You haven’t made anything yet.").foregroundStyle(Theme.inkSoft)
                 sourceLink("Explore the Breastagh stone", detail: "Follow the surviving marks in the inscription.",
-                           icon: "hand.draw", action: onOpenFieldNote)
+                           sign: .stone, action: onOpenFieldNote)
             }
             ForEach(LaunchCountyCatalog.stories.filter { atlas.progress.madeArtifactIDs.contains($0.id) }) { story in
                 HStack(spacing: 14) {
@@ -276,9 +276,12 @@ struct AtlasCollectionView: View {
             let wordCount = countyWords.reduce(0) { $0 + $1.words.count }
             if let pack = CountyStoryPackCatalog.pack(id: RockfleetMemory.packID),
                let memory = RockfleetMemory(atlas: atlas, pack: pack), !memory.words.isEmpty {
-                Text("From the Rockfleet preview")
-                    .font(.system(.title2, design: .serif, weight: .semibold))
-                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: 12) {
+                    StoryGlyph(sign: .tower)
+                    Text("From the Rockfleet preview")
+                        .font(.system(.title2, design: .serif, weight: .semibold))
+                        .accessibilityAddTraits(.isHeader)
+                }
                 RockfleetWords(memory: memory)
             } else if wordCount == 0 {
                 Text("Words from completed counties will appear here.")
@@ -307,7 +310,12 @@ struct AtlasCollectionView: View {
                             .font(.system(.title3, design: .serif, weight: .semibold))
                             .foregroundStyle(Theme.ink)
                         Spacer()
-                        RingOfTwenty(carried: group.words.count, size: 30)
+                        RingOfTwenty(carried: group.words.count, size: 46)
+                            .overlay {
+                                CountySilhouette(name: group.county)
+                                    .fill(Theme.moss).frame(width: 25, height: 25)
+                                    .accessibilityHidden(true)
+                            }
                     }
                     .frame(minHeight: 44)
                 }
@@ -596,16 +604,55 @@ struct RockfleetMemory {
     }
 }
 
+/// A local recall aid only. Covering or revealing the English never writes progress.
 private struct RockfleetWords: View {
     let memory: RockfleetMemory
+    private var words: [CountyNarrativeDisplayItem] { memory.words }
+    @State private var covered = Set<String>()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(memory.words) { item in
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                Haptics.tick()
+                covered = covered.isEmpty ? Set(words.map(\.id)) : []
+            } label: {
+                HStack(spacing: 8) {
+                    TurasGlyph(mark: covered.isEmpty ? .practice : .story)
+                    Text(covered.isEmpty ? "Hide meanings" : "Show all meanings")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(CarvePress())
+            .foregroundStyle(Theme.moss)
+
+            ForEach(words) { item in
                 EditorialRule()
-                SpokenWordRow(irish: item.title, meaning: item.detail)
+                let hidden = covered.contains(item.id)
+                SpokenWordRow(irish: item.title, meaning: hidden ? nil : item.detail)
+                if hidden {
+                    Button {
+                        Haptics.tick()
+                        covered.remove(item.id)
+                    } label: {
+                        HStack(spacing: 12) {
+                            SlowWave().stroke(Theme.moss, style: .init(lineWidth: 1.6, lineCap: .round))
+                                .frame(width: 34, height: 10)
+                            Text("Show meaning").font(.subheadline.weight(.medium))
+                        }
+                        .frame(minHeight: 44)
+                        .foregroundStyle(Theme.moss)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(CarvePress())
+                    .accessibilityLabel("Show meaning of \(item.title)")
+                    .transition(.opacity)
+                }
             }
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: covered)
     }
 }
 

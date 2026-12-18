@@ -423,7 +423,8 @@ struct CountyExerciseView: View {
                             guard heardWord else { return }
                             grade(option, reviewFeedback: exercise.family == .contextualReview ? listeningExercise.feedback : nil)
                         },
-                        showsSentenceTemplate: false, demoted: !heardWord
+                        showsSentenceTemplate: false, demoted: !heardWord,
+                        rockfleet: isRockfleetListening
                     )
                         .disabled(!heardWord)
                 }
@@ -904,7 +905,7 @@ struct CountyExerciseView: View {
 /// A known word can be heard again without reopening an answer or changing credit.
 struct SpokenWordRow: View {
     let irish: String
-    let meaning: String
+    let meaning: String?
     @ObservedObject private var speech = SpeechService.shared
     @State private var played = false
 
@@ -916,15 +917,14 @@ struct SpokenWordRow: View {
             } label: {
                 HStack(spacing: 12) {
                     definition
-                    Image(systemName: speech.isSpeaking(irish) ? "waveform" : "speaker.wave.2.fill")
-                        .font(.headline)
+                    TurasGlyph(mark: played ? .replay : .listen, playing: speech.isSpeaking(irish))
                         .foregroundStyle(Theme.moss)
                         .accessibilityHidden(true)
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Hear \(irish), \(meaning)")
+            .buttonStyle(CarvePress())
+            .accessibilityLabel(meaning.map { "Hear \(irish), \($0)" } ?? "Hear \(irish)")
             .accessibilityValue(played ? "Played" : "Ready")
             .onDisappear { if speech.isSpeaking(irish) { speech.stop() } }
         } else {
@@ -935,7 +935,7 @@ struct SpokenWordRow: View {
     private var definition: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(irish).font(.system(.title2, design: .serif, weight: .semibold)).foregroundStyle(Theme.ink)
-            Text(meaning).font(.body).foregroundStyle(Theme.inkSoft)
+            if let meaning { Text(meaning).font(.body).foregroundStyle(Theme.inkSoft) }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
@@ -952,159 +952,94 @@ private struct CountyAudioPromptControl: View {
     var onFailure: (() -> Void)? = nil
 
     @ObservedObject private var speech = SpeechService.shared
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasPlayed = false
+    @State private var slowPlayback = false
 
     private static let slowRate: Float = 0.7
 
     private var isPlaying: Bool { speech.isSpeaking(text) }
-
+    private var normalPlaying: Bool { isPlaying && !slowPlayback }
     private var actionWord: String { hasPlayed ? "Listen again" : "Listen" }
 
     var body: some View {
         if !speech.canSpeak(text) {
             MissingAudioNotice()
-        } else if compact {
-            compactRippleRow
-                .onDisappear { if isPlaying { speech.stop() } }
         } else {
-            heroRippleColumn
-                .onDisappear { if isPlaying { speech.stop() } }
-        }
-    }
-
-    private var heroRippleColumn: some View {
-        VStack(spacing: 14) {
-            rippleDisc(diameter: 132, symbolSize: 26)
-            HStack(spacing: 16) {
-                Text(actionWord)
-                    .font(.headline)
-                    .foregroundStyle(Theme.ink)
-                    .accessibilityHidden(true)
-                slowTextButton
+            Group {
+                if compact {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) {
+                            playButton.fixedSize(horizontal: true, vertical: false)
+                            Spacer(minLength: 0)
+                            slowTextButton.fixedSize(horizontal: true, vertical: false)
+                        }
+                        VStack(alignment: .leading) {
+                            playButton
+                            slowTextButton
+                        }
+                    }
+                } else {
+                    VStack(spacing: 4) {
+                        playButton
+                        slowTextButton
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                }
             }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
-        .opacity(disabled ? 0.55 : 1)
-    }
-
-    private var compactRippleRow: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                compactPlay
-                Spacer(minLength: 0)
-                slowTextButton
-            }
-            VStack(alignment: .leading) {
-                compactPlay
-                slowTextButton
-            }
-        }
-        .opacity(disabled ? 0.55 : 1)
-        .onDisappear { if isPlaying { speech.stop() } }
-    }
-
-    private var compactPlay: some View {
-        HStack(spacing: 12) {
-            rippleDisc(diameter: 56, symbolSize: 18)
-            Text(actionWord)
-                .font(.headline)
-                .foregroundStyle(Theme.moss)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-                .onTapGesture { play(rate: 1) }
-                .accessibilityHidden(true)
+            .disabled(disabled)
+            .opacity(disabled ? 0.55 : 1)
+            .onDisappear { if isPlaying { speech.stop() } }
         }
     }
 
-    private func rippleDisc(diameter: CGFloat, symbolSize: CGFloat) -> some View {
-        Button {
+    private var playButton: some View {
+        let layout = compact ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 10))
+        let diameter: CGFloat = compact ? 56 : 132
+        return Button {
             play(rate: 1)
         } label: {
-            ZStack {
-                rippleRings(diameter: diameter)
-                Image(systemName: isPlaying ? "speaker.wave.2.fill" : "play.fill")
-                    .font(.system(size: symbolSize, weight: .semibold))
+            layout {
+                TurasGlyph(mark: hasPlayed ? .replay : .listen, size: compact ? 24 : 36,
+                           playing: normalPlaying, rippleDiameter: diameter)
                     .foregroundStyle(Theme.moss)
+                    .background(Theme.raised, in: Circle())
+                    .clipShape(Circle())
+                    .overlay {
+                        Circle().stroke(normalPlaying ? Theme.moss : Theme.line,
+                                        lineWidth: normalPlaying ? ExerciseSurface.borderState : ExerciseSurface.borderHairline)
+                    }
+                    .tactileLip(radius: diameter / 2, active: !disabled)
+                Text(actionWord)
+                    .font(.headline)
+                    .foregroundStyle(compact ? Theme.moss : Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityHidden(true)
             }
-            .frame(width: diameter, height: diameter)
-            .background(Theme.raised)
-            .clipShape(Circle())
-            .overlay {
-                Circle()
-                    .stroke(
-                        isPlaying ? Theme.moss : Theme.line,
-                        lineWidth: isPlaying ? ExerciseSurface.borderState : ExerciseSurface.borderHairline
-                    )
-            }
-            .tactileLip(radius: diameter / 2, active: !disabled)
             .contentShape(Rectangle())
         }
         .buttonStyle(CarvePress())
-        .disabled(disabled)
         .accessibilityLabel(actionWord)
-        .accessibilityValue(isPlaying ? "playing" : (hasPlayed ? "played" : "ready"))
+        .accessibilityValue(normalPlaying ? "playing" : (hasPlayed ? "played" : "ready"))
     }
 
     private var slowTextButton: some View {
-        Button {
+        let active = isPlaying && slowPlayback
+        return Button {
             play(rate: Self.slowRate)
         } label: {
-            HStack(spacing: 5) {
-                SlowWave()
-                    .stroke(Theme.inkSoft, style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
-                    .frame(width: 16, height: 10)
-                    .accessibilityHidden(true)
-                Text("Slow")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.inkSoft)
+            HStack(spacing: 7) {
+                TurasGlyph(mark: .slow, size: 22, playing: active)
+                Text("Slow").font(.subheadline.weight(.semibold))
             }
+            .foregroundStyle(active ? Theme.moss : Theme.inkSoft)
             .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .disabled(disabled)
+        .buttonStyle(CarvePress())
         .accessibilityLabel("Play slowly")
+        .accessibilityValue(active ? "playing" : "")
         .accessibilityHint("Plays the same recording at a slower rate")
-    }
-
-    private func rippleRings(diameter: CGFloat) -> some View {
-        TimelineView(
-            .animation(
-                minimumInterval: reduceMotion || !isPlaying ? 60 : 1.0 / 30,
-                paused: reduceMotion || !isPlaying
-            )
-        ) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
-            let scale = diameter / 132
-            ZStack {
-                if isPlaying && !reduceMotion {
-                    // Éist: rings spread from the word as from a stone dropped
-                    // in still water, widening and fading toward the rim.
-                    ForEach(0..<3, id: \.self) { ring in
-                        let phase = (t / 1.6 + Double(ring) / 3).truncatingRemainder(dividingBy: 1)
-                        let eased = 1 - pow(1 - phase, 2.2)
-                        let size = (40 + (diameter / scale - 40) * CGFloat(eased)) * scale
-                        Circle()
-                            .stroke(Theme.moss, lineWidth: 1.2)
-                            .frame(width: size, height: size)
-                            .opacity(0.75 * (1 - phase))
-                    }
-                } else {
-                    ForEach(0..<3, id: \.self) { ring in
-                        let base = (44 + CGFloat(ring) * 22) * scale
-                        Circle()
-                            .stroke(Theme.line.opacity(0.85 - Double(ring) * 0.2), lineWidth: 1)
-                            .frame(width: base, height: base)
-                            .opacity(isPlaying ? 0.9 - Double(ring) * 0.22 : 0.55 - Double(ring) * 0.12)
-                    }
-                }
-            }
-        }
-        .accessibilityHidden(true)
     }
 
     private func play(rate: Float) {
@@ -1115,38 +1050,9 @@ private struct CountyAudioPromptControl: View {
             onFailure?()
             return
         }
+        slowPlayback = rate == Self.slowRate
         hasPlayed = true
         onPlayed?()
-    }
-}
-
-/// The comparison player's waveform stays still with Reduce Motion.
-private struct AudioWaveMark: View {
-    let playing: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private let heights: [CGFloat] = [7, 12, 9, 14, 10]
-
-    var body: some View {
-        TimelineView(
-            .animation(
-                minimumInterval: reduceMotion || !playing ? 60 : 0.12,
-                paused: reduceMotion || !playing
-            )
-        ) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
-            HStack(alignment: .center, spacing: 2) {
-                ForEach(0..<heights.count, id: \.self) { index in
-                    let pulse = playing && !reduceMotion
-                        ? (0.55 + 0.45 * abs(sin(t * 4.2 + Double(index))))
-                        : 1
-                    Capsule()
-                        .fill(Theme.moss.opacity(playing ? 0.95 : 0.38))
-                        .frame(width: 3, height: heights[index] * pulse)
-                }
-            }
-            .frame(width: 22, height: 16)
-        }
-        .accessibilityHidden(true)
     }
 }
 
@@ -1179,6 +1085,7 @@ private struct CountyChoiceSurface: View {
     var showsSentenceTemplate: Bool = true
     /// Keep the focus on playback until the learner hears the word.
     var demoted: Bool = false
+    let rockfleet: Bool
 
     @State private var wrongOptionIDs: Set<String> = []
     @State private var chosenCorrectID: String?
@@ -1189,13 +1096,14 @@ private struct CountyChoiceSurface: View {
 
     init(exercise: CountyExercise, locked: Bool,
          onPick: @escaping (CountyExerciseOption) -> Void,
-         usesWorkingIrish: Bool = false, showsSentenceTemplate: Bool = true, demoted: Bool = false) {
+         usesWorkingIrish: Bool = false, showsSentenceTemplate: Bool = true, demoted: Bool = false, rockfleet: Bool = false) {
         self.exercise = exercise
         self.locked = locked
         self.onPick = onPick
         self.usesWorkingIrish = usesWorkingIrish
         self.showsSentenceTemplate = showsSentenceTemplate
         self.demoted = demoted
+        self.rockfleet = rockfleet
         _orderedOptions = State(initialValue: exercise.options.shuffled())
     }
 
@@ -1225,7 +1133,8 @@ private struct CountyChoiceSurface: View {
         let isWrong = wrongOptionIDs.contains(option.id)
         let isCorrect = chosenCorrectID == option.id
         let settledAway = chosenCorrectID != nil && !isCorrect && !isWrong
-        let shortLabel = option.text.split(whereSeparator: \.isWhitespace).count <= 3
+        let sign = rockfleet ? rockfleetSign(option.id) : nil
+        let shortLabel = sign == nil && option.text.split(whereSeparator: \.isWhitespace).count <= 3
         VStack(alignment: .leading, spacing: 6) {
             Button {
                 guard !locked else { return }
@@ -1238,11 +1147,15 @@ private struct CountyChoiceSurface: View {
                 onPick(option)
             } label: {
                 HStack(alignment: .center, spacing: 12) {
-                    RoundedRectangle(cornerRadius: 1.5)
-                        .fill(leadingMark(for: option))
-                        .frame(width: 4, height: 22)
-                        .opacity(isCorrect || isWrong ? 1 : 0)
-                        .accessibilityHidden(true)
+                    if let sign {
+                        StoryGlyph(sign: sign, size: 44, accent: isWrong ? Theme.rust : Theme.moss)
+                    } else {
+                        RoundedRectangle(cornerRadius: 1.5)
+                            .fill(leadingMark(for: option))
+                            .frame(width: 4, height: 22)
+                            .opacity(isCorrect || isWrong ? 1 : 0)
+                            .accessibilityHidden(true)
+                    }
                     Text(option.text)
                         .font(optionFont)
                         .multilineTextAlignment(shortLabel ? .center : .leading)
@@ -1260,7 +1173,7 @@ private struct CountyChoiceSurface: View {
                     }
                 }
                 .foregroundStyle(Theme.ink)
-                .padding(.vertical, ExerciseSurface.optionPadV)
+                .padding(.vertical, sign == nil ? ExerciseSurface.optionPadV : 10)
                 .padding(.horizontal, ExerciseSurface.optionPadH)
                 .frame(maxWidth: .infinity, minHeight: ExerciseSurface.choiceMinHeight, alignment: .center)
                 .background(rowBackground(for: option))
@@ -1271,7 +1184,7 @@ private struct CountyChoiceSurface: View {
                 }
                 .tactileLip(radius: ExerciseSurface.tileRadius, active: !isCorrect && !isWrong)
             }
-            .buttonStyle(CarvePress())
+            .buttonStyle(ResponsePress())
             .disabled(locked)
             .opacity(settledAway ? 0.42 : 1)
             .accessibilityLabel(option.text)
@@ -1287,6 +1200,15 @@ private struct CountyChoiceSurface: View {
                     .padding(.horizontal, ExerciseSurface.optionPadH)
                     .transition(.identity)
             }
+        }
+    }
+
+    private func rockfleetSign(_ id: String) -> StorySign? {
+        switch id {
+        case "castle": .tower
+        case "ship": .ship
+        case "coast": .shore
+        default: nil
         }
     }
 
@@ -1488,12 +1410,11 @@ private struct CountyConversationGraphSurface: View {
                     Button {
                         speech.speak(audioText)
                     } label: {
-                        Image(systemName: speech.isSpeaking(audioText) ? "speaker.wave.2.fill" : "speaker.wave.2")
-                            .font(.subheadline)
+                        TurasGlyph(mark: .listen, playing: speech.isSpeaking(audioText))
                             .foregroundStyle(Theme.moss)
                             .frame(width: 44, height: 44)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(CarvePress())
                     .accessibilityLabel("Hear the line: \(line)")
                 }
             }
@@ -2018,12 +1939,11 @@ private struct CountyMatchingSurface: View {
     let onComplete: (String?) -> Void
 
     @ObservedObject private var speech = SpeechService.shared
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedLeft: CountyExercisePair?
     @State private var matched: Set<String> = []
     @State private var missedRightID: String?
     @State private var meaningOrder: [String]
-    @State private var celebratingPairID: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(
         exercise: CountyExercise,
@@ -2040,15 +1960,15 @@ private struct CountyMatchingSurface: View {
         _meaningOrder = State(initialValue: exercise.pairs.map(\.id).shuffled())
     }
 
-    private var boardHeight: CGFloat {
-        ExerciseSurface.matchBoardHeight(pairCount: exercise.pairs.count)
+    private var boardHeight: CGFloat? {
+        typeSize > .large ? nil : ExerciseSurface.matchBoardHeight(pairCount: exercise.pairs.count)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: ExerciseSurface.choiceGap) {
             matchColumnHeaders
 
-            HStack(alignment: .top, spacing: ExerciseSurface.tileGridSpacing) {
+            HStack(alignment: .top, spacing: 30) {
                 VStack(spacing: ExerciseSurface.tileGridSpacing) {
                     ForEach(exercise.pairs) { pair in
                         irishSlot(for: pair)
@@ -2070,13 +1990,15 @@ private struct CountyMatchingSurface: View {
             .frame(height: boardHeight, alignment: .top)
             .overlayPreferenceValue(MatchTileAnchorKey.self) { anchors in
                 GeometryReader { geometry in
-                    if let celebratingPairID,
-                       let leftAnchor = anchors[MatchTileAnchorKey.id(pairID: celebratingPairID, irish: true)],
-                       let rightAnchor = anchors[MatchTileAnchorKey.id(pairID: celebratingPairID, irish: false)] {
-                        MatchPairThread(
-                            from: CGPoint(x: geometry[leftAnchor].maxX, y: geometry[leftAnchor].midY),
-                            to: CGPoint(x: geometry[rightAnchor].minX, y: geometry[rightAnchor].midY)
-                        )
+                    ForEach(exercise.pairs) { pair in
+                        if matched.contains(pair.id),
+                           let left = anchors[MatchTileAnchorKey.id(pairID: pair.id, irish: true)],
+                           let right = anchors[MatchTileAnchorKey.id(pairID: pair.id, irish: false)] {
+                            MatchPairThread(
+                                from: CGPoint(x: geometry[left].maxX, y: geometry[left].midY),
+                                to: CGPoint(x: geometry[right].minX, y: geometry[right].midY)
+                            )
+                        }
                     }
                 }
                 .allowsHitTesting(false)
@@ -2086,25 +2008,16 @@ private struct CountyMatchingSurface: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Slots stay on the board after a match so remaining tiles never grow.
-    private func shouldShowTile(_ pair: CountyExercisePair) -> Bool {
-        !matched.contains(pair.id) || celebratingPairID == pair.id
-    }
-
-    /// Fixed-height row anchor — content overlays the slot so flex layout
-    /// cannot redistribute height when earlier pairs are matched.
+    /// Matched words stay in their slots. Larger type can grow beyond the
+    /// standard row without compressing the text or the repair note.
     private func matchSlotContainer<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        Color.clear
-            .frame(height: ExerciseSurface.matchSlotHeight)
-            .overlay(alignment: .top) {
-                content()
-            }
-            .frame(height: ExerciseSurface.matchSlotHeight, alignment: .top)
+        content()
+            .frame(minHeight: ExerciseSurface.matchSlotHeight, alignment: .top)
     }
 
     @ViewBuilder
     private func irishSlot(for pair: CountyExercisePair) -> some View {
-        let visible = shouldShowTile(pair)
+        let joined = matched.contains(pair.id)
         matchSlotContainer {
             matchTile(
                 pairID: pair.id,
@@ -2113,23 +2026,22 @@ private struct CountyMatchingSurface: View {
                 selected: selectedLeft?.id == pair.id,
                 missed: false,
                 awaiting: false,
-                celebrating: celebratingPairID == pair.id
+                joined: joined
             ) {
                 pickWord(pair)
             }
-            .opacity(visible ? 1 : 0)
-            .allowsHitTesting(visible)
-            .accessibilityHidden(!visible)
-            .accessibilityLabel(pair.left)
+            .allowsHitTesting(!joined)
+            .accessibilityLabel(joined ? "\(pair.left), \(pair.right), matched" : pair.left)
             .accessibilityValue(selectedLeft?.id == pair.id ? "selected" : "")
             .accessibilityAddTraits(selectedLeft?.id == pair.id ? .isSelected : [])
+            .accessibilityRemoveTraits(joined ? .isButton : [])
         }
         .animation(nil, value: matched)
     }
 
     @ViewBuilder
     private func meaningSlot(for pair: CountyExercisePair) -> some View {
-        let visible = shouldShowTile(pair)
+        let joined = matched.contains(pair.id)
         let missed = missedRightID == pair.id
         matchSlotContainer {
             VStack(alignment: .leading, spacing: 6) {
@@ -2139,20 +2051,19 @@ private struct CountyMatchingSurface: View {
                     text: pair.right,
                     selected: false,
                     missed: missed,
-                    awaiting: selectedLeft != nil && !missed && celebratingPairID == nil,
-                    celebrating: celebratingPairID == pair.id
+                    awaiting: selectedLeft != nil && !missed && !joined,
+                    joined: joined
                 ) {
                     pickMeaning(pair)
                 }
-                .opacity(visible ? 1 : 0)
-                .allowsHitTesting(visible)
-                .accessibilityHidden(!visible)
+                .allowsHitTesting(!joined)
+                .accessibilityHidden(joined)
                 .accessibilityLabel(pair.right)
                 .accessibilityValue(missed ? "not a match" : "")
                 .accessibilityHint(selectedLeft == nil ? "Choose an Irish word first." : "")
 
                 Group {
-                    if visible, missed, let selectedLeft {
+                    if !joined, missed, let selectedLeft {
                         Text(mismatchNote(attempted: pair, selected: selectedLeft))
                             .font(.subheadline)
                             .foregroundStyle(Theme.rust)
@@ -2160,10 +2071,10 @@ private struct CountyMatchingSurface: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, ExerciseSurface.optionPadH)
                     } else {
-                        Color.clear
+                        Color.clear.frame(height: 0)
                     }
                 }
-                .frame(height: ExerciseSurface.matchNoteBandHeight, alignment: .top)
+                .frame(minHeight: ExerciseSurface.matchNoteBandHeight - 6, alignment: .top)
             }
         }
         .animation(nil, value: matched)
@@ -2185,34 +2096,27 @@ private struct CountyMatchingSurface: View {
     }
 
     private func pickWord(_ pair: CountyExercisePair) {
-        guard celebratingPairID == nil else { return }
+        guard !locked, !matched.contains(pair.id) else { return }
+        missedRightID = nil
         Haptics.tap()
         if selectedLeft?.id == pair.id {
             selectedLeft = nil
         } else {
             selectedLeft = pair
-            missedRightID = nil
             if speech.canSpeak(pair.left) { speech.speak(pair.left) }
         }
     }
 
     private func pickMeaning(_ pair: CountyExercisePair) {
-        guard let leftSelection = selectedLeft, celebratingPairID == nil else { return }
+        guard !locked, !matched.contains(pair.id), let leftSelection = selectedLeft else { return }
         if leftSelection.id == pair.id {
             Haptics.chisel()
-            // Clear the mismatch note on the repairing tap (D27 next-touch
-            // repair) — do not wait for the celebration settle.
             missedRightID = nil
-            celebratingPairID = pair.id
+            matched.insert(pair.id)
+            selectedLeft = nil
             onRepair()
-            let settleDelay = reduceMotion ? 0 : 0.38
-            DispatchQueue.main.asyncAfter(deadline: .now() + settleDelay) {
-                matched.insert(pair.id)
-                self.selectedLeft = nil
-                celebratingPairID = nil
-                if matched.count == exercise.pairs.count {
-                    onComplete(exercise.feedback)
-                }
+            if matched.count == exercise.pairs.count {
+                onComplete(exercise.feedback)
             }
         } else {
             missedRightID = pair.id
@@ -2237,45 +2141,55 @@ private struct CountyMatchingSurface: View {
         selected: Bool,
         missed: Bool,
         awaiting: Bool,
-        celebrating: Bool,
+        joined: Bool,
         action: @escaping () -> Void
     ) -> some View {
         let isIrish = side == .irish
         Button(action: action) {
             Text(text)
-                .font(isIrish ? .system(.title3, design: .serif, weight: selected || celebrating ? .semibold : .regular) : .title3)
+                .font(isIrish ? .system(.title3, design: .serif, weight: selected || joined ? .semibold : .regular) : .title3)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(tileForeground(selected: selected, missed: missed, celebrating: celebrating))
-                .padding(.horizontal, ExerciseSurface.optionPadH)
-                .padding(.leading, isIrish ? 6 : 0)
+                .foregroundStyle(selected ? Theme.moss : Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
                 .frame(maxWidth: .infinity, alignment: .center)
-                .frame(height: ExerciseSurface.matchTileMinHeight)
-                .background(tileBackground(side: side, selected: selected, missed: missed, celebrating: celebrating))
+                .frame(minHeight: ExerciseSurface.matchTileMinHeight)
+                .background(tileBackground(side: side, selected: selected, missed: missed, joined: joined))
                 .clipShape(RoundedRectangle(cornerRadius: ExerciseSurface.tileRadius))
                 .overlay {
                     RoundedRectangle(cornerRadius: ExerciseSurface.tileRadius)
                         .stroke(
-                            tileBorder(selected: selected, missed: missed, awaiting: awaiting, celebrating: celebrating),
-                            lineWidth: borderWidth(selected: selected, missed: missed, awaiting: awaiting, celebrating: celebrating)
+                            tileBorder(selected: selected, missed: missed, awaiting: awaiting, joined: joined),
+                            lineWidth: borderWidth(selected: selected, missed: missed, awaiting: awaiting, joined: joined)
                         )
                 }
-                .overlay(alignment: .leading) {
-                    if isIrish {
-                        RoundedRectangle(cornerRadius: 1.5)
-                            .fill(grooveColor(selected: selected, celebrating: celebrating))
-                            .frame(width: 3)
-                            .padding(.vertical, 10)
-                            .padding(.leading, 8)
+                .overlay(alignment: isIrish ? .trailing : .leading) {
+                    if joined || selected || awaiting || missed {
+                        ZStack {
+                            Circle().fill(Theme.raised)
+                            Circle().stroke(missed ? Theme.rust : Theme.moss, lineWidth: 1.4)
+                            if joined {
+                                FadaTick(size: 18)
+                            } else if missed {
+                                Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.rust)
+                            } else if selected {
+                                Circle().fill(Theme.moss).padding(4)
+                            }
+                        }
+                        .frame(width: 16, height: 16)
+                        .offset(x: isIrish ? 8 : -8)
+                        .accessibilityHidden(true)
                     }
                 }
-                .tactileLip(radius: ExerciseSurface.tileRadius, active: isIrish && !selected && !missed && !celebrating)
+                .tactileLip(radius: ExerciseSurface.tileRadius, active: !selected && !missed && !joined && (isIrish || awaiting))
                 .contentShape(RoundedRectangle(cornerRadius: ExerciseSurface.tileRadius))
         }
-        .buttonStyle(CarvePress())
+        .buttonStyle(ResponsePress())
         .frame(maxWidth: .infinity)
-        .frame(height: ExerciseSurface.matchTileMinHeight)
+        .frame(minHeight: ExerciseSurface.matchTileMinHeight)
         .fixedSize(horizontal: false, vertical: true)
-        .disabled(locked || (celebratingPairID != nil && celebratingPairID != pairID))
+        .disabled(locked || joined || (!isIrish && selectedLeft == nil))
         .anchorPreference(
             key: MatchTileAnchorKey.self,
             value: .bounds,
@@ -2283,36 +2197,23 @@ private struct CountyMatchingSurface: View {
         )
     }
 
-    private func tileForeground(selected: Bool, missed: Bool, celebrating: Bool) -> Color {
-        if celebrating { return Theme.moss }
-        if missed { return Theme.ink }
-        if selected { return Theme.moss }
-        return Theme.ink
-    }
-
-    private func tileBackground(side: MatchTileSide, selected: Bool, missed: Bool, celebrating: Bool) -> Color {
-        if celebrating { return Theme.mossTintDeep }
+    private func tileBackground(side: MatchTileSide, selected: Bool, missed: Bool, joined: Bool) -> Color {
+        if joined { return Theme.mossTintDeep }
         if missed { return Theme.rustTint }
         if selected { return Theme.mossTint }
-        return side == .irish ? Theme.raised : Color.clear
+        return side == .irish || selectedLeft != nil ? Theme.raised : Color.clear
     }
 
-    private func grooveColor(selected: Bool, celebrating: Bool) -> Color {
-        if celebrating { return Theme.moss }
-        if selected { return Theme.moss.opacity(0.75) }
-        return Theme.stone
-    }
-
-    private func tileBorder(selected: Bool, missed: Bool, awaiting: Bool, celebrating: Bool) -> Color {
-        if celebrating { return Theme.moss }
+    private func tileBorder(selected: Bool, missed: Bool, awaiting: Bool, joined: Bool) -> Color {
+        if joined { return Theme.moss }
         if missed { return Theme.rust }
         if selected { return Theme.moss }
         if awaiting { return Theme.inkSoft }
         return Theme.line
     }
 
-    private func borderWidth(selected: Bool, missed: Bool, awaiting: Bool, celebrating: Bool) -> CGFloat {
-        if celebrating || missed || selected { return ExerciseSurface.borderState }
+    private func borderWidth(selected: Bool, missed: Bool, awaiting: Bool, joined: Bool) -> CGFloat {
+        if joined || missed || selected { return ExerciseSurface.borderState }
         if awaiting { return ExerciseSurface.borderEmphasis }
         return ExerciseSurface.borderHairline
     }
@@ -2330,7 +2231,7 @@ private struct MatchTileAnchorKey: PreferenceKey {
     }
 }
 
-/// Moss thread snapped between a locked pair — the line between word and meaning.
+/// The thread follows the actual tile positions, including wrapped text.
 private struct MatchPairThread: View {
     let from: CGPoint
     let to: CGPoint
@@ -2339,7 +2240,7 @@ private struct MatchPairThread: View {
     @State private var progress: CGFloat = 0
 
     var body: some View {
-        MatchThreadCurve(from: from, to: to)
+        MatchThreadCurve(from: CGPoint(x: from.x + 8, y: from.y), to: CGPoint(x: to.x - 8, y: to.y))
             .trim(from: 0, to: progress)
             .stroke(
                 Theme.moss.opacity(0.55),
@@ -2349,7 +2250,7 @@ private struct MatchPairThread: View {
                 if reduceMotion {
                     progress = 1
                 } else {
-                    withAnimation(Motion.pop) { progress = 1 }
+                    withAnimation(.easeOut(duration: 0.26)) { progress = 1 }
                 }
             }
     }
@@ -2546,14 +2447,14 @@ private struct CountySpeakingSurface: View {
                             hasPlayedModel = true
                         } label: {
                             HStack(spacing: 8) {
-                                AudioWaveMark(playing: speech.isSpeaking(model))
+                                TurasGlyph(mark: hasPlayedModel ? .replay : .listen, size: 22, playing: speech.isSpeaking(model))
                                 Text(hasPlayedModel ? "Listen again" : "Listen")
                                     .font(.subheadline.weight(.semibold))
                             }
                             .foregroundStyle(Theme.moss)
                             .frame(minHeight: 44)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(CarvePress())
                         .disabled(locked)
                         .accessibilityLabel(hasPlayedModel ? "Listen again" : "Listen")
                     } else {

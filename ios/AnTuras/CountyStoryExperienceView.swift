@@ -67,8 +67,9 @@ struct CountyStoryExperienceView: View {
                     Button {
                         showingChapterMenu = true
                     } label: {
-                        Label("Chapter menu", systemImage: "list.bullet")
+                        TurasGlyph(mark: .chapters)
                     }
+                    .accessibilityLabel("Chapter menu")
                 }
             }
         }
@@ -557,16 +558,14 @@ private struct CountyModeOpeningView: View {
                         title: "Read the story",
                         detail: isMayoSample
                             ? "Read this chapter at your own pace. No language exercises."
-                            : "The full telling, at your own pace. No language exercises.",
-                        symbol: "book.pages"
+                            : "The full telling, at your own pace. No language exercises."
                     )
                     modeOption(
                         mode: .learning,
                         title: "Learn Irish with the story",
                         detail: isMayoSample
                             ? "Begin with one word for this place. Listen, try it, and get help as you go. No Irish needed."
-                            : "A shorter telling with listening, word building and help along the way.",
-                        symbol: "text.book.closed"
+                            : "A shorter telling with listening, word building and help along the way."
                     )
                 }
 
@@ -667,12 +666,11 @@ private struct CountyModeOpeningView: View {
         return "Preview · County completion is not yet available."
     }
 
-    private func modeOption(mode: CountyStoryMode, title: String, detail: String, symbol: String) -> some View {
+    private func modeOption(mode: CountyStoryMode, title: String, detail: String) -> some View {
         Button { onSelect(mode) } label: {
             HStack(alignment: .top, spacing: 14) {
                 if !dynamicTypeSize.isAccessibilitySize {
-                    Image(systemName: symbol)
-                        .font(.title2)
+                    TurasGlyph(mark: mode == .story ? .story : .practice, size: 28)
                         .foregroundStyle(Theme.moss)
                         .frame(width: 28)
                         .accessibilityHidden(true)
@@ -849,7 +847,7 @@ private struct CountyChapterMenuView: View {
                                         }
                                     }
                                     Spacer()
-                                    if page.kind == .exercise { Image(systemName: "text.book.closed").foregroundStyle(Theme.inkFaint) }
+                                    if page.kind == .exercise { TurasGlyph(mark: .practice, size: 20).foregroundStyle(Theme.inkFaint) }
                                 }
                                 .frame(minHeight: 44)
                             }
@@ -875,8 +873,11 @@ private struct CountyChapterMenuView: View {
                 }
                 ToolbarItem(placement: .bottomBar) {
                     Button(action: onReturnToIsland) {
-                        Label("Return to the island", systemImage: "map")
-                            .frame(minHeight: 44)
+                        HStack(spacing: 8) {
+                            TurasGlyph(mark: .island)
+                            Text("Return to the island")
+                        }
+                        .frame(minHeight: 44)
                     }
                     .accessibilityHint("Your place is saved so you can continue later.")
                 }

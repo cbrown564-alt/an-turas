@@ -24,16 +24,16 @@ private struct IslandStory: Identifiable {
 
     static let stories = [
         IslandStory(id: "Mayo", name: "Gráinne", date: "1593",
-                    location: Ireland.point(lat: 53.88, lon: -9.58), label: .init(x: 0.18, y: 0.16),
+                    location: Ireland.point(lat: 53.88, lon: -9.58), label: .init(x: 0.255, y: 0.073),
                     filters: [.sixteenth, .sea, .women, .power, .writing]),
         IslandStory(id: "Offaly", name: "The cross", date: "c. 900",
-                    location: Ireland.point(lat: 53.33, lon: -7.99), label: .init(x: 0.46, y: 0.929),
+                    location: Ireland.point(lat: 53.33, lon: -7.99), label: .init(x: 0.255, y: 0.927),
                     filters: [.tenth, .writing]),
         IslandStory(id: "Dublin", name: "The penny", date: "c. 997",
-                    location: Ireland.point(lat: 53.34, lon: -6.27), label: .init(x: 0.81, y: 0.77),
+                    location: Ireland.point(lat: 53.34, lon: -6.27), label: .init(x: 0.745, y: 0.927),
                     filters: [.tenth, .sea, .power, .writing]),
         IslandStory(id: "Meath", name: "Trim Castle", date: "from 1172",
-                    location: Ireland.point(lat: 53.55, lon: -6.79), label: .init(x: 0.8, y: 0.068),
+                    location: Ireland.point(lat: 53.55, lon: -6.79), label: .init(x: 0.745, y: 0.073),
                     filters: [.twelfth, .power])
     ]
 }
@@ -120,7 +120,7 @@ struct IslandAtlasView: View {
 
     private var countyList: some View {
         Button { showCountyList = true } label: {
-            Label("32 counties", systemImage: "list.bullet").frame(minHeight: 44)
+            HStack { TurasGlyph(mark: .island); Text("32 counties") }.frame(minHeight: 44)
         }
     }
 
@@ -135,55 +135,75 @@ private struct IslandMapSurface: View {
     let completed: Set<String>
     let current: String
     let onSelect: (String) -> Void
-    private let counties = ContentLoader.counties()
+    private static let counties = ContentLoader.counties()
+    private static let outlines = counties.compactMap { county in
+        let unit = CGRect(x: 0, y: 0, width: Ireland.aspect, height: 1)
+        return CountyBoundaryAtlas.path(for: county, in: unit).map { (county.en, $0) }
+    }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pressed: String?
 
     var body: some View {
         GeometryReader { proxy in
-            let rect = Ireland.fit(in: CGRect(origin: .zero, size: proxy.size).insetBy(dx: 10, dy: proxy.size.height * 0.115))
+            let size = proxy.size
+            let rect = Ireland.fit(in: CGRect(origin: .zero, size: size).insetBy(dx: 10, dy: size.height * 0.15))
+            let transform = CGAffineTransform(translationX: rect.minX, y: rect.minY)
+                .scaledBy(x: rect.height, y: rect.height)
+            let paths = Self.outlines.map { ($0.0, $0.1.applying(transform)) }
             ZStack {
                 Canvas { ctx, _ in
-                    let island = IrelandOutline().path(in: rect)
-                    ctx.fill(island, with: .color(Theme.raised))
-                    ctx.drawLayer { layer in
-                        layer.clip(to: island)
-                        for county in counties {
-                            guard let path = CountyBoundaryAtlas.path(for: county, in: rect) else { continue }
-                            let featured = stories.contains { $0.id == county.en }
-                            let tone = completed.contains(county.en) ? Theme.atlasGold : Theme.moss
-                            if county.en == current || completed.contains(county.en) {
-                                layer.fill(path, with: .color(tone.opacity(0.46)))
-                            }
-                            layer.stroke(path, with: .color(featured ? tone : Theme.inkSoft.opacity(0.4)),
-                                         lineWidth: featured ? 1.3 : 0.75)
-                        }
+                    let sea = Color(light: 0xD6E6E2, dark: 0x102932)
+                    let ocean = CGRect(origin: .zero, size: size)
+                    ctx.fill(Path(ocean), with: .radialGradient(Gradient(colors: [sea, sea, Theme.bg]),
+                        center: CGPoint(x: rect.midX, y: rect.midY), startRadius: 0, endRadius: size.height * 0.56))
+                    var grid = Path()
+                    for n in -5...5 {
+                        let x = rect.midX + CGFloat(n) * 42
+                        let y = rect.midY + CGFloat(n) * 42
+                        grid.move(to: CGPoint(x: x, y: rect.minY))
+                        grid.addLine(to: CGPoint(x: x, y: rect.maxY))
+                        grid.move(to: CGPoint(x: 12, y: y))
+                        grid.addLine(to: CGPoint(x: size.width - 12, y: y))
                     }
-                    ctx.stroke(island, with: .color(Theme.inkSoft), lineWidth: 1)
-                    for story in stories {
-                        let site = sitePoint(story, in: rect)
-                        var line = Path()
-                        line.move(to: site)
-                        line.addLine(to: labelPoint(story, in: proxy.size))
-                        ctx.stroke(line, with: .color(Theme.ink), lineWidth: 1.2)
-                        let dot = Path(ellipseIn: CGRect(x: site.x - 5, y: site.y - 5, width: 10, height: 10))
-                        ctx.fill(dot, with: .color(Theme.ink))
-                        ctx.stroke(dot, with: .color(Theme.bg), lineWidth: 1.5)
+                    ctx.stroke(grid, with: .color(Theme.inkSoft.opacity(0.15)), lineWidth: 0.5)
+                    // Draw the coast and the interactive land from the same survey.
+                    var land = Path()
+                    for (_, path) in paths { land.addPath(path) }
+                    for width: CGFloat in [23, 13, 6] {
+                        ctx.stroke(land, with: .color(Theme.moss.opacity(0.085)),
+                                   style: StrokeStyle(lineWidth: width, lineJoin: .round))
+                    }
+                    for (name, path) in paths {
+                        ctx.fill(path, with: .color(Theme.raised))
+                        let tone = completed.contains(name) ? Theme.atlasGold : Theme.moss
+                        let featured = stories.contains { $0.id == name }
+                        let opacity = name == current || completed.contains(name) ? 0.42 : (featured ? 0.18 : 0)
+                        ctx.fill(path, with: .color(tone.opacity(opacity)))
+                    }
+                    for (name, path) in paths {
+                        ctx.stroke(path, with: .color(Theme.inkSoft.opacity(0.56)),
+                                   style: StrokeStyle(lineWidth: 0.8, lineJoin: .round))
+                        if stories.contains(where: { $0.id == name }) {
+                            ctx.stroke(path, with: .color(completed.contains(name) ? Theme.atlasGold : Theme.moss),
+                                       style: StrokeStyle(lineWidth: 1.3, lineJoin: .round))
+                        }
                     }
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { location in
-                    // A pin near the shoreline may lie just outside a simplified polygon.
-                    if let story = stories.first(where: {
-                        let site = sitePoint($0, in: rect)
-                        return hypot(site.x - location.x, site.y - location.y) <= 12
-                    }) {
-                        onSelect(story.id)
-                    } else if let county = counties.first(where: {
-                        CountyBoundaryAtlas.path(for: $0, in: rect)?.contains(location) == true
-                    }) { onSelect(county.en) }
+                    func distance(_ story: IslandStory) -> CGFloat {
+                        let p = sitePoint(story, in: rect)
+                        return hypot(p.x - location.x, p.y - location.y)
+                    }
+                    if let nearest = stories.min(by: { distance($0) < distance($1) }), distance(nearest) <= 12 {
+                        onSelect(nearest.id)
+                    } else if let hit = paths.first(where: { $0.1.contains(location) }) {
+                        onSelect(hit.0)
+                    }
                 }
                 .accessibilityChildren {
                     ZStack {
-                        ForEach(counties) { county in
+                        ForEach(Self.counties) { county in
                             let center = Ireland.point(lat: county.lat, lon: county.lon)
                             Button { onSelect(county.en) } label: {
                                 Color.clear.frame(width: 44, height: 44)
@@ -195,41 +215,104 @@ private struct IslandMapSurface: View {
                         }
                     }
                 }
-
                 ForEach(stories) { story in
+                    let active = pressed == story.id
+                    let point = sitePoint(story, in: rect)
+                    let label = CGPoint(x: story.label.x * size.width, y: story.label.y * size.height)
+                    let color = completed.contains(story.id) ? Theme.atlasGold : Theme.moss
+                    if let region = paths.first(where: { $0.0 == story.id }) {
+                        region.1.fill(color.opacity(active ? 0.45 : 0))
+                            .allowsHitTesting(false)
+                    }
+                    Path { path in
+                        path.move(to: label)
+                        path.addLine(to: point)
+                    }
+                    .stroke(Theme.ink.opacity(active ? 1 : 0.76), style: StrokeStyle(lineWidth: active ? 2 : 1.1, lineCap: .round))
+                    .allowsHitTesting(false)
+                    ZStack {
+                        Circle().fill(Theme.raised)
+                        Circle().stroke(Theme.ink, lineWidth: 1.3)
+                        if completed.contains(story.id) {
+                            FadaTick(size: 16, color: color, draws: false)
+                        } else {
+                            Circle().fill(Theme.ink).padding(4)
+                        }
+                        if story.id == current {
+                            Circle().stroke(color, lineWidth: 1.5).padding(-3)
+                        }
+                    }
+                    .frame(width: 16, height: 16)
+                    .scaleEffect(active && !reduceMotion ? 1.35 : 1)
+                    .position(point)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                     Button { onSelect(story.id) } label: {
-                        VStack(spacing: 2) {
-                            Text(story.name).font(.system(.body, design: .serif, weight: .semibold))
-                            Text("\(story.id) · \(story.date)").font(.footnote)
+                        HStack(spacing: 6) {
+                            if !largeLabels {
+                                storyMark(story.id)
+                            }
+                            VStack(alignment: largeLabels ? .center : .leading, spacing: 3) {
+                                Text(story.name).font(.system(.body, design: .serif, weight: .semibold))
+                                Text("\(story.id) · \(story.date)").font(.caption)
+                            }
+                            .multilineTextAlignment(largeLabels ? .center : .leading)
+                            .fixedSize(horizontal: false, vertical: true)
                         }
-                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 4).padding(.vertical, 5)
-                        .frame(width: proxy.size.width * 0.35)
-                        .frame(minHeight: 48)
-                        .foregroundStyle(story.id == current ? Theme.bg : Theme.ink)
-                        .background(story.id == current ? Theme.ink : Theme.bg, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(alignment: story.label.y < 0.5 ? .bottom : .top) {
-                            if story.id != current { Rectangle().fill(Theme.moss).frame(height: 1.5) }
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                        .padding(.horizontal, 4)
+                        .frame(width: size.width * 0.46)
+                        .frame(minHeight: 58)
+                        .foregroundStyle(Theme.ink)
+                        .background(Theme.raised, in: RoundedRectangle(cornerRadius: 9))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 9)
+                                .stroke(story.id == current || active ? color : Theme.line, lineWidth: story.id == current || active ? 1.5 : 0.8)
                         }
+                        .shadow(color: .black.opacity(0.08), radius: 3, y: 2)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(StoryPress { down in
+                        if down { pressed = story.id } else if pressed == story.id { pressed = nil }
+                    })
                     .accessibilityLabel("\(story.name), \(story.id), \(story.date)")
+                    .accessibilityValue(completed.contains(story.id) ? "Completed" : story.id == current ? "Current county" : "")
                     .accessibilityIdentifier("story-\(story.id)")
                     .accessibilitySortPriority(1)
-                    .position(labelPoint(story, in: proxy.size))
+                    .position(label)
                 }
             }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: pressed)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: stories.map(\.id))
+        }
+    }
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var largeLabels: Bool { typeSize > .xLarge }
+
+    @ViewBuilder private func storyMark(_ name: String) -> some View {
+        if name == "Mayo" {
+            StoryGlyph(sign: .ship, size: 34)
+        } else if let story = LaunchCountyCatalog.story(county: name) {
+            LaunchObjectMark(kind: story.objectKind, compact: true).frame(width: 36, height: 36)
         }
     }
 
     private func sitePoint(_ story: IslandStory, in rect: CGRect) -> CGPoint {
         CGPoint(x: rect.minX + story.location.x * rect.height, y: rect.minY + story.location.y * rect.height)
     }
+}
 
-    private func labelPoint(_ story: IslandStory, in size: CGSize) -> CGPoint {
-        CGPoint(x: story.label.x * size.width, y: story.label.y * size.height)
+private struct StoryPress: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var changed: (Bool) -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.965 : 1)
+            .opacity(configuration.isPressed ? 0.82 : 1)
+            .onChange(of: configuration.isPressed) { _, down in changed(down) }
+            .onDisappear { changed(false) }
     }
 }
 

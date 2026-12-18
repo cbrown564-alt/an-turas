@@ -936,20 +936,20 @@ struct AtlasRule: View {
 }
 
 struct AtlasAudioLine: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var speech = SpeechService.shared
     let ga: String
     let en: String
     let sound: String
     @State private var heard = false
 
-    private var canPlay: Bool { SpeechService.shared.canSpeak(ga) }
+    private var canPlay: Bool { speech.canSpeak(ga) }
 
     var body: some View {
         Button {
             guard canPlay else { return }
             Haptics.tap()
-            SpeechService.shared.speak(ga)
-            withAnimation(reduceMotion ? nil : Motion.pop) { heard = true }
+            speech.speak(ga)
+            heard = speech.isSpeaking(ga)
         } label: {
             VStack(alignment: .leading, spacing: 7) {
                 HStack(alignment: .firstTextBaseline) {
@@ -958,8 +958,12 @@ struct AtlasAudioLine: View {
                         .foregroundStyle(Theme.moss)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Image(systemName: canPlay ? (heard ? "speaker.wave.2.fill" : "speaker.wave.2") : "waveform.slash")
-                        .foregroundStyle(canPlay ? Theme.moss : Theme.inkFaint)
+                    if canPlay {
+                        TurasGlyph(mark: heard ? .replay : .listen, playing: speech.isSpeaking(ga))
+                            .foregroundStyle(Theme.moss)
+                    } else {
+                        Image(systemName: "waveform.slash").foregroundStyle(Theme.inkFaint)
+                    }
                 }
                 Text("Say it like · \(sound)")
                     .font(.caption.weight(.medium))
