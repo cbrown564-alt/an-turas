@@ -9,21 +9,21 @@ For July–December 2026 phase logs and the full D32 harvest ledger, see
 
 ## Current focus
 
-Phase A stabilization is implemented in code and merged to `main`; simulator test rerun
-is queued behind freeing local disk headroom above the 20 GB build reserve (19.79 GB
-available on 2026-12-19). Next priorities:
+Phases A, B (advisory outreach), and C (Mayo 9-chapter contract parity, bundle slimming,
+and Swift modularization) are implemented on `main`. Next priorities:
 
-1. **Simulator & device verification** of Phase A edits once disk headroom clears 20 GB
-   (full unit suite, `testScrollAuditLight`/`Dark`, Rockfleet walkthrough, physical-device
-   spoken VoiceOver, live audio interruptions, and microphone capture).
-2. **Advisory expert outreach & informal learner sessions** — outreach to Irish-language
-   pedagogues, historians, and NI/cross-community readers is authorised (`D43`) to improve
-   accuracy without acting as a hard gate blocking progress. Observe 5–8 returning learners
-   on the Rockfleet opening and one-week follow-up.
-3. **Mayo 9-chapter parity & bundle slimming** — bring
-   [`content/mayo/grainne-1593.pack.draft.json`](content/mayo/grainne-1593.pack.draft.json)
-   to authored learning-contract parity (`0/38 → 38/38`), resolve its remaining audio/store
-   mismatches, and trim the ~560 MB app bundle footprint.
+1. **Simulator & device verification** once local disk headroom clears the 20 GB build
+   reserve: run the full XCTest unit suite (including `SpeechCatalogTests` against
+   `BundledAudio` and `AtlasProgressTests` D39 round-trip persistence) plus
+   `testScrollAuditLight`/`Dark` and inspect `MayoDossierView` and the recompressed MP4s
+   on an iPhone simulator; complete physical-device spoken VoiceOver, live call/headset
+   interruption, and microphone checks.
+2. **Informal learner observation & outreach follow-up** — respond to replies from the 8
+   advisory outreach emails sent 2026-12-19 (`docs/editorial/BOARD-RECRUITMENT.md`) and
+   observe 5–8 returning learners on the Rockfleet build and one-week recall.
+3. **Promote the 9-chapter Mayo pack** — resolve the remaining 10 unrecorded `modelText`
+   sentence lines (or bind/adapt them cleanly) and swap `content/mayo/grainne-1593.pack.draft.json`
+   into the bundled Mayo slot once simulator-verified.
 
 ## Current state (2026-12-19)
 
@@ -32,49 +32,61 @@ available on 2026-12-19). Next priorities:
 - **Opening & navigation:** Gráinne-first arrival (`D38`) with spoken name and slower replay,
   whole-island 32-county atlas (licensed Tailte Éireann CC BY 4.0 + OSNI OGL boundaries,
   credited in Collection → Sources → *Map & archival credits*), custom **Tide** display
-  typography, custom vector marks in `BrandMarks.swift` (icon, ogham wordmark, fada tick,
-  ring of twenty, four animated tab glyphs, *Roth na bliana* calendar), geographic dossier
-  zoom transitions, and Rockfleet page-turn choreography.
+  typography, custom vector marks in `BrandMarks.swift`, geographic dossier zoom
+  transitions, and Rockfleet page-turn choreography.
 - **Shared Story + Learning runtime (`D21`, `D26`, `D27`, `D39`, `D40`):** One authored page
-  sequence per county drives Story mode (no language gates) and Learning mode (one-screen
-  activity shell across 9+ families, `IrishTextGrader` for fada/mutation/VSO diagnostics,
-  inductive `F8` grammar discovery, `SoundLensDisclosure`, branching `C1` conversation,
-  chapter-end word graduation into **Words you carry**, and 3-tier stability-adaptive
-  `Ar Ais` recall).
-- **Phase A fixes (2026-12-19):**
+  sequence per county drives Story mode and Learning mode (`IrishTextGrader`, inductive `F8`
+  grammar discovery, `SoundLensDisclosure`, branching `C1` conversation, chapter-end word
+  graduation into **Words you carry**, and 3-tier stability-adaptive `Ar Ais` recall).
+- **Phase A–C engineering completed (2026-12-19):**
   - Fixed `AppState.AtlasProgress.init(from:)` so `D39` `graduatedCountyWords` persists
     across app restarts; added a `Codable` round-trip test in `AtlasProgressTests.swift`.
-  - Upgraded `MayoDossierView` secondary labels from `Theme.inkFaint` to `Theme.inkSoft`
-    and migrated `RoutePlace` to Dynamic Type (`.caption` / `.caption2`).
-  - Updated `AtlasFlowUITests.auditScreens` so `.contrast` checks exclude elements scrolled
-    outside the unobstructed viewport (behind system navigation/tab bars or offscreen) while
-    continuing to fail on any visible contrast, clipping, or hit-region defect.
-  - Archived pre-December logs to `docs/STATUS-ARCHIVE-2026.md` and recorded `D43`.
+  - Upgraded `MayoDossierView` secondary labels to `Theme.inkSoft` and migrated `RoutePlace`
+    to Dynamic Type (`.caption` / `.caption2`); scoped `AtlasFlowUITests.auditScreens`
+    contrast filtering to the unobstructed viewport.
+  - Sent 8 brief advisory outreach emails via Gmail (`D43`) to Connacht/TEG pedagogy,
+    early-modern Irish history, and NI cross-community contacts
+    (`docs/editorial/BOARD-RECRUITMENT.md`).
+  - Upgraded `content/mayo/grainne-1593.pack.draft.json` (rev 9) to full authored
+    `learningContract` parity (`38/38` authored, `24/24` distractors mapped).
+  - Slimmed the shipping app bundle from ~560 MB to ~160 MB: added `tools/sync_app_audio.py`
+    to sync only the **227 referenced clips (11.7 MB)** (+ 2 excluded manifest rows) into
+    `ios/AnTuras/Resources/BundledAudio/`, excluded the full 373 MB harvest (`Resources/Audio`),
+    `journey.json`, `chapter*.json`, and `.DS_Store` in `ios/project.yml`, and recompressed
+    all 9 oversized MP4 loops under D28's ≤2 MB target (71.4 MB → 26.4 MB).
+  - Modularized `CountyStoryPack.swift` (into `CountyStoryPack.swift`,
+    `CountyStoryPackValidator.swift`, `CountyStoryPackCatalog.swift`) and
+    `CountyExerciseSystem.swift` (into `CountyExerciseSystem.swift`,
+    `CountyExerciseChoiceAndDialogueSurfaces.swift`,
+    `CountyExerciseInteractiveSurfaces.swift`, `CountyExerciseGallery.swift`) and
+    regenerated `ios/AnTuras.xcodeproj`.
 
 ### County packs & phrase families
 
 | Pack | Scope | Story / Learning | Exercises & contracts | Notes |
 | --- | --- | --- | --- | --- |
 | `mayo.grainne-1593.json` (bundled) | `representativeChapter` (1 ch) | 14.9 / 26.8 min | 13 / 13 authored, 6/6 distractors mapped | 2/20 words staged; active proof |
-| `content/mayo/grainne-1593.pack.draft.json` | `completeCounty` (9 ch, 100 pages) | 86.2 / 104.1 min | **0 / 38 authored** (38 adapted), **0/24** distractors mapped | 20/20 words staged; 20 unbundled audio refs; `ainm.grainne-named` v1/v2 conflict |
-| `offaly.cross-of-the-scriptures.json` (bundled) | `completeCounty` (6 ch) | 48.0 / 67.4 min | 30 / 30 authored, 24/24 distractors mapped | Review draft; 20/20 words staged |
-| `dublin.sihtric-penny.json` (bundled) | `completeCounty` (6 ch) | 47.8 / 67.1 min | 30 / 30 authored, 24/24 distractors mapped | Review draft; 20/20 words staged |
-| `meath.trim-de-lacy.json` (bundled) | `completeCounty` (6 ch) | 48.5 / 67.8 min | 30 / 30 authored, 24/24 distractors mapped | Review draft; 20/20 words staged |
+| `content/mayo/grainne-1593.pack.draft.json` | `completeCounty` (9 ch, 100 pages) | 86.2 / 104.1 min | **38 / 38 authored**, **24/24** distractors mapped | 20/20 words staged; 10 non-listening `modelText` sentences lack clips; rev 9 |
+| `offaly.cross-of-the-scriptures.json` (bundled) | `completeCounty` (6 ch) | 48.0 / 67.4 min | 30 / 30 authored, 24/24 distractors mapped | 20/20 words staged |
+| `dublin.sihtric-penny.json` (bundled) | `completeCounty` (6 ch) | 47.8 / 67.1 min | 30 / 30 authored, 24/24 distractors mapped | 20/20 words staged |
+| `meath.trim-de-lacy.json` (bundled) | `completeCounty` (6 ch) | 48.5 / 67.8 min | 30 / 30 authored, 24/24 distractors mapped | 20/20 words staged |
 
 - `PhraseFamilyCatalog` decodes both `.v1.json` and `.v2.json` schemas with county isolation;
   `ios/project.yml` bundles Mayo's v1 families plus the three v2 families referenced by
   Offaly (`cros`), Dublin (`ainm`), and Meath (`baile`).
-- `tools/audit_chapter_binding.py check` passes with **0 blocking findings** (advisories:
-  missing clips in the 9-chapter Mayo draft and the `ainm.grainne-named` store state conflict).
+- `tools/audit_chapter_binding.py check` passes with **0 blocking findings**.
 
 ### Irish audio, pedagogy & Personal Atlas
 
-- **Audio corpus:** **6,624** checksum-verified bundled MP3 clips across all 32 counties
-  (714 phrase families, 7,060 authored v2 members, 6,269 unique normalized texts). Technical
-  anomaly audit: 6,581 pass / 43 listening-review outliers / 0 quarantine; 2 Corca Dhuibhne
-  clips semantically retired and excluded at runtime.
-- **ElevenLabs balance (`D43`):** Prepaid ElevenLabs credits are **used up** (0 remaining).
-  Generated video remains excluded as an Irish speech path (`D34`).
+- **Shipping audio (`BundledAudio/`):** **227** referenced MP3 clips (**11.7 MB**) plus the
+  2 retired Corca Dhuibhne manifest exclusions, synced reproducibly by
+  `tools/sync_app_audio.py`.
+- **Full harvest archive (`Resources/Audio/`, excluded from `.app`):** **6,624**
+  checksum-verified MP3 clips across all 32 counties (714 phrase families, 7,060 authored v2
+  members, 6,269 unique normalized texts) retained intact for authoring and reconciliation
+  tools.
+- **ElevenLabs balance (`D43`):** Prepaid credits are **used up** (0 remaining). Generated
+  video remains excluded as an Irish speech path (`D34`).
 - **Pedagogy sidecar (`D33`):** `content/pedagogy/irish-explanations-v1.json` passes
   `validate_pedagogy_corpus.py check` (21 lessons, 203 lines, 148 unique Irish examples);
   authoring-only, not yet wired to the learner runtime.
@@ -91,30 +103,24 @@ available on 2026-12-19). Next priorities:
   - **iPhone 15 Pro Max (iOS 27.2.1):** opening, first listening task, background replay,
     largest-text flow, and dark Story path passed; mean debug launch to first responsive
     frame **0.98 s** (3 launches).
-- **Phase A checks (2026-12-19):**
-  - All 5 county packs pass `tools/validate_county_pack.py`; `validate_pedagogy_corpus.py check`
-    and `audit_chapter_binding.py check` pass with 0 blocking errors.
-  - Swift targets type-checked against the iOS Simulator SDK; full `xcodebuild test` +
-    simulator visual inspection of the Phase A edits was **deferred** because free disk space
-    (19.79 GB) sits below the 20 GB local-storage reserve.
+- **Phase A–C checks (2026-12-19):**
+  - All 5 county packs pass `tools/validate_county_pack.py`; `validate_pedagogy_corpus.py check`,
+    `audit_chapter_binding.py check` (0 blocking errors), and Python validator unit tests pass.
+  - `AnTuras` and `AnTurasUITests` type-check cleanly after modularization and `xcodegen generate`.
+  - Full `xcodebuild test` + simulator visual inspection of Phase A & C edits remains queued
+    until local disk headroom clears the 20 GB build reserve.
 - **Still unverified on physical hardware:** spoken VoiceOver walkthrough, live incoming-call
   interruption, Bluetooth/wired headset disconnection, on-device microphone record-and-compare,
   and observed returning-learner sessions.
 
 ## Active risks & technical debt
 
-1. **Bundle footprint (~560 MB):** `ios/project.yml` currently bundles 373 MB of 32-county
-   audio, 68 MB of video (9 of 19 MP4s exceed D28's ≤2 MB target, up to 8.4 MB), 64 MB in
-   `Assets.xcassets`, 54 MB SQLite, plus test `Fixtures/` and legacy `journey.json`.
-2. **Mayo 9-chapter draft lag:** `content/mayo/grainne-1593.pack.draft.json` needs authored
-   learning contracts (`0/38`), distractor mappings (`0/24`), and resolution of 20 unbundled
-   audio references before replacing the 1-chapter Rockfleet pack.
-3. **Runtime QA flag unused:** `Speech.swift` supports `requiresApprovedQA`, but no call site
-   currently enforces it; keep provenance honest in UI/metadata as expert feedback arrives.
-4. **Monolithic Swift files:** `CountyExerciseSystem.swift` (3,270 LOC) and
-   `CountyStoryPack.swift` (1,883 LOC) should be split by responsibility before scaling
-   content further.
-5. **Advisory expert outreach (`D43`):** Historian, Irish pedagogue, native-speaker audio, and
-   NI cross-community outreach (`docs/editorial/BOARD-RECRUITMENT.md`) has not yet been sent.
-   It no longer blocks progress, but early feedback remains high-leverage for accuracy and
-   cultural legitimacy.
+1. **Remaining ~160 MB bundle size:** `Assets.xcassets` (64 MB) and
+   `personal-atlas-foundation.sqlite` (54 MB) are now the largest bundled assets (down from
+   ~560 MB after audio pruning and video recompression).
+2. **Mayo 9-chapter promotion:** 10 non-listening `modelText` sentences in the 9-chapter
+   draft have no matching clip in the frozen harvest (`D43`, 0 ElevenLabs credits left);
+   decide whether to keep them silent/rebind to existing clips before promoting the full
+   9-chapter pack into the bundled Mayo slot.
+3. **Runtime QA flag unused:** `Speech.swift` supports `requiresApprovedQA`, currently unused
+   at call sites; keep provenance truthful in metadata as advisory expert feedback arrives.

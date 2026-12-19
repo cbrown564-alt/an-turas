@@ -80,7 +80,9 @@ enum SpeechRuntimeCatalog {
     }
 
     private static func load() -> SpeechRuntimeIndex {
-        guard let url = Bundle.main.url(forResource: "manifest", withExtension: "json"),
+        guard let url = Bundle.main.url(forResource: "manifest", withExtension: "json", subdirectory: "BundledAudio")
+                ?? Bundle.main.url(forResource: "manifest", withExtension: "json", subdirectory: "Audio")
+                ?? Bundle.main.url(forResource: "manifest", withExtension: "json"),
               let data = try? Data(contentsOf: url)
         else { return .unavailable }
         return index(from: data)
@@ -299,7 +301,8 @@ final class SpeechService: NSObject, ObservableObject {
               index.isLearnerUsable(line, requiresApprovedQA: requiresApprovedQA)
         else { return nil }
 
-        return Bundle.main.url(forResource: name, withExtension: "mp3", subdirectory: "Audio")
+        return Bundle.main.url(forResource: name, withExtension: "mp3", subdirectory: "BundledAudio")
+            ?? Bundle.main.url(forResource: name, withExtension: "mp3", subdirectory: "Audio")
             ?? Bundle.main.url(forResource: name, withExtension: "mp3")
     }
 
@@ -321,7 +324,8 @@ final class SpeechService: NSObject, ObservableObject {
             guard index.isLearnerUsable(line) else { return nil }
         }
 
-        return Bundle.main.url(forResource: file, withExtension: ext, subdirectory: "Audio")
+        return Bundle.main.url(forResource: file, withExtension: ext, subdirectory: "BundledAudio")
+            ?? Bundle.main.url(forResource: file, withExtension: ext, subdirectory: "Audio")
             ?? Bundle.main.url(forResource: file, withExtension: ext)
     }
 }
