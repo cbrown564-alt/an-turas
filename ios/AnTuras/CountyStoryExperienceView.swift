@@ -10,6 +10,38 @@ private struct StoryEntrance: ViewModifier {
     }
 }
 
+private enum PageTurn {
+    case forward, backward, intoExercise, intoReading, coast
+
+    var travel: CGSize {
+        switch self {
+        case .forward: CGSize(width: 24, height: 0)
+        case .backward: CGSize(width: -24, height: 0)
+        case .intoExercise: CGSize(width: 0, height: 22)
+        case .intoReading: CGSize(width: 0, height: -16)
+        case .coast: .zero
+        }
+    }
+}
+
+/// Animate the incoming ink independently of the scroll position, player
+/// and controls. Outgoing text and exercise actions leave on the same tap.
+private struct PageArrival: ViewModifier {
+    let turn: PageTurn?
+    @State private var settled = false
+
+    func body(content: Content) -> some View {
+        let start = !settled && turn != nil
+        content
+            .opacity(start ? 0.48 : 1)
+            .offset(start ? turn?.travel ?? .zero : .zero)
+            .onAppear {
+                guard start else { return }
+                withAnimation(.timingCurve(0.18, 0.76, 0.26, 1, duration: 0.36)) { settled = true }
+            }
+    }
+}
+
 struct CountyStoryExperienceView: View {
     @EnvironmentObject private var atlas: AtlasPrototypeModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -19,6 +51,9 @@ struct CountyStoryExperienceView: View {
     let onExit: () -> Void
     var onSwitchStory: ((String) -> Void)?
     @State private var nextStoryID: String?
+    @Namespace private var shoreline
+    @State private var turn: PageTurn?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var keyboardOwnsCheck = false
     @State private var showingChapterMenu = false
@@ -97,10 +132,12 @@ struct CountyStoryExperienceView: View {
                 nextStoryID = id
                 showingChapterMenu = false
             }) { selectedMode in
+                turn = nil
                 _ = atlas.switchMode(in: pack, to: selectedMode)
                 finishedMode = nil
                 showingChapterMenu = false
             } onSelectPage: { pageID in
+                turn = nil
                 atlas.setActivePage(pageID, in: pack)
                 showingChapterMenu = false
             } onReturnToIsland: {
@@ -129,6 +166,7 @@ struct CountyStoryExperienceView: View {
         let isComplete = locallyCompletedPageIDs.contains(page.id)
             || atlas.isPageComplete(page.id, in: pack.id)
         let isExercise = page.kind == .exercise && page.exercise != nil
+        let coast = sharedCoast(in: visible, at: index)
         let finishTitle = pack.id == RockfleetMemory.packID ? "Finish at Rockfleet" : "Complete this chapter path"
 
         return VStack(spacing: 0) {
@@ -150,13 +188,10 @@ struct CountyStoryExperienceView: View {
                                 exercisePage(
                                     page,
                                     isComplete: isComplete,
+                                    sharesOpening: coast != nil,
                                     topPadding: 8,
                                     showsStoryContext: index == 0 || page.id == visible.first(where: { $0.kind == .exercise })?.id
                                 )
-                                    // Force a fresh activity engine per page — without this,
-                                    // SwiftUI reuses @State from the previous exercise and
-                                    // leaves the bank locked as already-complete.
-                                    .id(page.id)
                                     // Stage zoning: a short exercise page fills the
                                     // viewport so the shell can center its working area;
                                     // AX-size content outgrows this and scrolls as one
@@ -178,9 +213,27 @@ struct CountyStoryExperienceView: View {
                         }
                         .padding(.bottom, 108)
                         .frame(maxWidth: .infinity)
+                        .modifier(PageArrival(turn: reduceMotion ? nil : turn))
+                        // A fresh activity engine prevents a completed page from
+                        // leaving the next exercise locked.
                         .id(page.id)
-                        // Remove the previous text immediately so two pages never overlap.
-                        .transition(.asymmetric(insertion: .opacity, removal: .identity))
+                        .transition(.identity)
+                        .environment(\.coastNamespace, coast == nil ? nil : shoreline)
+                        .background(alignment: .top) {
+                            if let coast {
+                                // Only the mask resizes. Keep the player at its original
+                                // size and outside the changing page identity.
+                                CountyVisualMedia(visual: coast, paused: isExercise)
+                                    .scaledToFill()
+                                    .frame(width: geometry.size.width, height: CountyNarrativePage.coastHeight(typeSize))
+                                    .clipped()
+                                    .mask {
+                                        Rectangle().matchedGeometryEffect(id: "shore", in: shoreline, isSource: false)
+                                    }
+                                    .accessibilityHidden(true)
+                                    .allowsHitTesting(false)
+                            }
+                        }
                     }
                     .clipped()
                     .scrollDismissesKeyboard(.interactively)
@@ -230,7 +283,7 @@ struct CountyStoryExperienceView: View {
                     continueEnabled: page.kind == .narrative ? true : (isComplete || exerciseBar.isEnabled),
                     onBack: {
                         guard index > 0 else { return }
-                        move(to: visible[index - 1])
+                        move(from: page, to: visible[index - 1], backwards: true)
                     },
                     onContinue: {
                         if page.kind == .exercise, !isComplete {
@@ -248,14 +301,12 @@ struct CountyStoryExperienceView: View {
                             atlas.finish(pack, mode: mode)
                             withAnimation(reduceMotion ? nil : Motion.settle) { finishedMode = mode }
                         } else {
-                            let next = visible[index + 1]
-                            move(
-                                to: next,
-                                animated: !(page.kind == .exercise && next.kind == .exercise)
-                            )
+                            move(from: page, to: visible[index + 1])
                         }
                     }
                 )
+                .id(page.id)
+                .transition(.identity)
             }
         }
         .onChange(of: page.id) { _, _ in
@@ -272,12 +323,15 @@ struct CountyStoryExperienceView: View {
     private func exercisePage(
         _ page: CountyStoryPage,
         isComplete: Bool,
+        sharesOpening: Bool,
         topPadding: CGFloat,
         showsStoryContext: Bool
     ) -> some View {
         CountyExerciseView(
             page: page,
             alreadyComplete: isComplete,
+            openingHeight: sharesOpening && turn == .coast && !reduceMotion
+                ? CountyNarrativePage.coastHeight(typeSize) : nil,
             showsStoryContext: showsStoryContext,
             onComplete: {
                 locallyCompletedPageIDs.insert(page.id)
@@ -307,15 +361,37 @@ struct CountyStoryExperienceView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func move(to page: CountyStoryPage, animated: Bool = true) {
-        Haptics.tap()
-        if animated && !reduceMotion {
-            withAnimation(.easeOut(duration: 0.18)) {
-                atlas.setActivePage(page.id, in: pack)
-            }
-        } else {
-            atlas.setActivePage(page.id, in: pack)
+    // Match authored resources, never chapter or page IDs. An unrelated
+    // image, a jump from the menu or a resumed exercise uses its own artwork.
+    private func sharedCoast(in pages: [CountyStoryPage], at index: Int) -> CountyVisual? {
+        guard !reduceMotion, pages.indices.contains(index) else { return nil }
+        if pages[index].kind == .exercise && turn != .coast { return nil }
+        let start = pages[index].kind == .exercise ? index - 1 : index
+        guard pages.indices.contains(start), pages.indices.contains(start + 1),
+              pages[start].presentation == .coastalOpening,
+              let visual = pack.visual(for: pages[start]),
+              let exercise = pages[start + 1].exercise,
+              exercise.showsVisualAnchorOnlyOnComplete != true else { return nil }
+        let name: String
+        switch visual {
+        case .image(let image): name = image
+        case .video(_, let fallback): name = fallback
         }
+        return exercise.visualAnchorImage == name ? visual : nil
+    }
+
+    private func move(from current: CountyStoryPage, to next: CountyStoryPage, backwards: Bool = false) {
+        Haptics.tap()
+        if backwards {
+            turn = .backward
+        } else if current.kind == .narrative && next.kind == .exercise {
+            turn = current.presentation == .coastalOpening ? .coast : .intoExercise
+        } else if current.kind == .exercise && next.kind == .narrative {
+            turn = .intoReading
+        } else {
+            turn = current.kind == .exercise ? nil : .forward
+        }
+        atlas.setActivePage(next.id, in: pack)
     }
 
     /// Conversations land on the current turn (a restored graph reads bottom-up
@@ -323,6 +399,7 @@ struct CountyStoryExperienceView: View {
     private func scrollToTaskStart(_ proxy: ScrollViewProxy, page: CountyStoryPage) {
         Task { @MainActor in
             await Task.yield()
+            guard let mode, activePage(for: mode)?.id == page.id else { return }
             if page.exercise?.family == .conversation {
                 proxy.scrollTo("county-page-bottom", anchor: .bottom)
             } else {
@@ -745,6 +822,7 @@ private struct CountyModeOpeningView: View {
 }
 
 private struct CountyStoryChrome: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let pack: CountyStoryPack
     let mode: CountyStoryMode
@@ -772,19 +850,23 @@ private struct CountyStoryChrome: View {
 
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Theme.line).frame(height: compact ? 6 : 3)
-                    Capsule().fill(Theme.atlasGreen)
-                        .frame(
-                            width: geometry.size.width * CGFloat(current) / CGFloat(max(total, 1)),
-                            height: compact ? 6 : 3
-                        )
+                    let end = geometry.size.width * CGFloat(current) / CGFloat(max(total, 1))
+                    Capsule().fill(Theme.line).frame(height: 3)
+                    Capsule().fill(Theme.atlasGreen).frame(width: end, height: 3)
+                    // Echo the island pin. A filled centre marks a task.
+                    Circle().fill(compact ? Theme.atlasGreen : Theme.bg)
+                        .overlay { Circle().stroke(Theme.atlasGreen, lineWidth: 1.6) }
+                        .frame(width: 8, height: 8)
+                        .offset(x: max(0, min(end - 4, geometry.size.width - 8)))
                 }
             }
-            .frame(height: compact ? 6 : 3)
+            .frame(height: 8)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: current)
         }
         .padding(.horizontal, EditorialLayout.pageInset)
         .padding(.top, compact ? 6 : 11)
         .padding(.bottom, compact ? 8 : 11)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.32), value: compact)
         .background(Theme.bg)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(mode.title) mode, \(chapter?.title ?? pack.title), page \(current) of \(total)")

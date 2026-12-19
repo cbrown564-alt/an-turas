@@ -30,6 +30,8 @@ struct CountyExerciseView: View {
 
     let page: CountyStoryPage
     let alreadyComplete: Bool
+    @Environment(\.coastNamespace) private var coast
+    @State private var openingHeight: CGFloat?
     /// The first learning task may carry a short authored arrival cue. Later
     /// tasks keep the compact activity shell.
     let showsStoryContext: Bool
@@ -70,6 +72,7 @@ struct CountyExerciseView: View {
     init(
         page: CountyStoryPage,
         alreadyComplete: Bool,
+        openingHeight: CGFloat? = nil,
         showsStoryContext: Bool = false,
         onComplete: @escaping () -> Void,
         onBarUpdate: @escaping (CountyExerciseBarState, (() -> Void)?) -> Void,
@@ -85,6 +88,7 @@ struct CountyExerciseView: View {
     ) {
         self.page = page
         self.alreadyComplete = alreadyComplete
+        _openingHeight = State(initialValue: openingHeight)
         self.showsStoryContext = showsStoryContext
         self.onComplete = onComplete
         self.onBarUpdate = onBarUpdate
@@ -588,10 +592,14 @@ struct CountyExerciseView: View {
     private func visualAnchorBanner(imageName: String) -> some View {
         ZStack(alignment: .bottomLeading) {
             GeometryReader { geometry in
-                StoryArtImage(name: imageName)
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
+                if let coast {
+                    Color.clear.matchedGeometryEffect(id: "shore", in: coast)
+                } else {
+                    StoryArtImage(name: imageName)
+                        .scaledToFill()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .clipped()
+                }
             }
             LinearGradient(colors: [.clear, .black.opacity(0.86)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 3) {
@@ -603,13 +611,19 @@ struct CountyExerciseView: View {
             .padding(.vertical, 14)
         }
         .frame(
-            minHeight: isGatedAudioBuild
+            minHeight: openingHeight ?? (isGatedAudioBuild
                 ? (locksResponse ? 166 : (heardWord ? 142 : 256))
-                : (locksResponse ? 240 : 164),
+                : (locksResponse ? 240 : 164)),
             alignment: .bottom
         )
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, -EditorialLayout.pageInset)
+        .onAppear {
+            guard openingHeight != nil else { return }
+            withAnimation(reduceMotion ? nil : .timingCurve(0.2, 0.76, 0.26, 1, duration: 0.48)) {
+                openingHeight = nil
+            }
+        }
     }
 
     /// English target line for construction / typing when the title is the

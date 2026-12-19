@@ -5,11 +5,14 @@ import UIKit
 /// Narrative pages share navigation and evidence behavior, but not a template.
 /// The pack chooses a composition that matches what the reader is attending to.
 struct CountyNarrativePage: View {
+    static func coastHeight(_ size: DynamicTypeSize) -> CGFloat { size.isAccessibilitySize ? 220 : 330 }
+
     let page: CountyStoryPage
     let pack: CountyStoryPack
     let hasEvidence: Bool
     let onOpenEvidence: () -> Void
     let onRevealManuscript: () -> Void
+    @Environment(\.coastNamespace) private var coast
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -83,14 +86,14 @@ private extension CountyNarrativePage {
     var coastalOpening: some View {
         VStack(alignment: .leading, spacing: 0) {
             if dynamicTypeSize.isAccessibilitySize {
-                image(height: 220)
+                image(height: Self.coastHeight(dynamicTypeSize))
                 imageCaption
                 openingText
                     .padding(.horizontal, EditorialLayout.pageInset)
                     .padding(.top, 24)
             } else {
                 ZStack(alignment: .topLeading) {
-                    image(height: 330)
+                    image(height: Self.coastHeight(dynamicTypeSize))
                     LinearGradient(
                         colors: [Color.white.opacity(0.88), Color.white.opacity(0.38), .clear],
                         startPoint: .top,
@@ -101,7 +104,7 @@ private extension CountyNarrativePage {
                         .frame(maxWidth: 330, alignment: .leading)
                         .padding(24)
                 }
-                .frame(height: 330)
+                .frame(height: Self.coastHeight(dynamicTypeSize))
                 .clipped()
                 imageCaption
             }
@@ -128,7 +131,9 @@ private extension CountyNarrativePage {
     @ViewBuilder
     private func image(height: CGFloat) -> some View {
         GeometryReader { geometry in
-            if let visual {
+            if let coast {
+                Color.clear.matchedGeometryEffect(id: "shore", in: coast)
+            } else if let visual {
                 CountyVisualMedia(visual: visual)
                     .scaledToFill()
                     .frame(width: geometry.size.width, height: height)
@@ -686,11 +691,16 @@ private extension CountyNarrativePage {
     }
 }
 
-private struct CountyVisualMedia: View {
+extension EnvironmentValues {
+    @Entry var coastNamespace: Namespace.ID? = nil
+}
+
+struct CountyVisualMedia: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
     let visual: CountyVisual
+    var paused = false
 
     var body: some View {
         switch visual {
@@ -702,7 +712,7 @@ private struct CountyVisualMedia: View {
                 if !reduceMotion, let url = Self.videoURL(named: name) {
                     LoopingVideoSurface(
                         url: url,
-                        isPlaying: scenePhase == .active
+                        isPlaying: !paused && scenePhase == .active
                     )
                 }
             }
