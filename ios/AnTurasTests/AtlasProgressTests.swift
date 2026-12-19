@@ -715,6 +715,18 @@ final class AtlasProgressTests: XCTestCase {
         for word in graduated {
             XCTAssertNotNil(model.progress.atlasReviews["\(chapterClearedPack.id)|\(word.ga)"])
         }
+
+        // Verify D39 chapter-graduated words survive Codable persistence across app restarts.
+        let encoded = try JSONEncoder().encode(model.progress)
+        let decoded = try JSONDecoder().decode(AppState.AtlasProgress.self, from: encoded)
+        XCTAssertEqual(decoded.graduatedCountyWords, model.progress.graduatedCountyWords)
+        let restoredModel = AtlasPrototypeModel()
+        restoredModel.restore(decoded)
+        XCTAssertEqual(
+            restoredModel.graduatedWords(for: chapterClearedPack).map(\.ga),
+            graduated.map(\.ga),
+            "Chapter-graduated words must persist across encode/decode cycles"
+        )
     }
 
     @MainActor

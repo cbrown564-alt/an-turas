@@ -319,6 +319,7 @@ extension AppState.AtlasProgress {
         try values.restore(.fixtureCollections, into: &fixtureCollections)
         try values.restore(.countyMemoryEvents, into: &countyMemoryEvents)
         try values.restore(.countyTargetMemory, into: &countyTargetMemory)
+        graduatedCountyWords = try values.decodeIfPresent([String: [String]].self, forKey: .graduatedCountyWords)
     }
 }
 

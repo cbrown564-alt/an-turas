@@ -16,14 +16,14 @@ struct MayoDossierView: View {
 
                 Label("Clew Bay · Generated illustration", systemImage: "photo")
                     .font(.caption)
-                    .foregroundStyle(Theme.inkFaint)
+                    .foregroundStyle(Theme.inkSoft)
                     .padding(.horizontal, EditorialLayout.pageInset)
                     .padding(.top, 10)
 
                 VStack(alignment: .leading, spacing: 24) {
                     Label("A Mayo leader · a family in danger · a case carried to London", systemImage: "doc.text")
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(Theme.inkFaint)
+                        .foregroundStyle(Theme.inkSoft)
 
                     Button(action: onMeetGrainne) {
                         HStack(alignment: .center, spacing: 16) {
@@ -74,7 +74,7 @@ struct MayoDossierView: View {
                             HStack(spacing: 13) {
                                 Image(systemName: "line.3.horizontal.decrease")
                                     .font(.system(size: 24, weight: .light))
-                                    .foregroundStyle(Theme.inkFaint)
+                                    .foregroundStyle(Theme.inkSoft)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text("Breastagh · a damaged name")
                                         .font(.system(.headline, design: .serif))
@@ -128,7 +128,7 @@ struct MayoDossierView: View {
             }
             Text("These places feature in Gráinne’s story. Her exact route is unknown.")
                 .font(.caption)
-                .foregroundStyle(Theme.inkFaint)
+                .foregroundStyle(Theme.inkSoft)
                 .lineSpacing(3)
         }
         .padding(15)
@@ -209,8 +209,8 @@ private struct RoutePlace: View {
     var body: some View {
         VStack(spacing: 5) {
             Circle().fill(first ? Theme.atlasGreen : Theme.atlasGold).frame(width: 9, height: 9)
-            Text(name).font(.system(size: 10.5, weight: .semibold, design: .serif)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.7)
-            Text(en).font(.system(size: 8.5)).foregroundStyle(Theme.inkFaint)
+            Text(name).font(.system(.caption, design: .serif, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.75)
+            Text(en).font(.caption2).foregroundStyle(Theme.inkSoft)
         }
         .frame(maxWidth: .infinity)
     }

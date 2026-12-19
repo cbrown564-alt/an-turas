@@ -83,6 +83,7 @@ Start with the root `README.md`, then read `PRODUCT.md`, `STATUS.md`, and the do
   canonical activity rules live in `PRODUCT.md`, `DESIGN.md`, D26, and the rebuild
   plan.
 - [`STORY-RESET.md`](STORY-RESET.md) explains the current story reset.
+- [`STATUS-ARCHIVE-2026.md`](STATUS-ARCHIVE-2026.md) preserves the July–December 2026 historical progress and D32 harvest logs pruned from `STATUS.md`.
 - [`EXPANSIVE-INTERFACE-VISION.md`](EXPANSIVE-INTERFACE-VISION.md) explores the living-atlas direction.
 - [`COUNTY-STORY-SLATE.md`](COUNTY-STORY-SLATE.md) is a development slate, not publishable history.
 - [`COMPETITIVE-RESEARCH.md`](COMPETITIVE-RESEARCH.md) is research input, not product authority.

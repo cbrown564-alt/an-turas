@@ -2,6 +2,16 @@
 
 Short records of decisions that shape everything downstream. Add new entries at the top.
 
+## D43 — Close ElevenLabs reserve and treat specialist review as advisory outreach (2026-12-19)
+
+**Decision:**
+1. The prepaid ElevenLabs credit reserve from `D35` is exhausted; no remaining ElevenLabs capture/regeneration balance is available unless separately funded. The 6,624 bundled clips remain the working audio corpus.
+2. External specialist reviews (historian, Irish-language pedagogue, native-speaker audio QA, and cross-community readers) remain welcome advisory outreach to strengthen accuracy and cultural legitimacy—and direct outreach is authorised—but they no longer operate as hard gates blocking engineering, content iteration, or app progress.
+
+**Why:** Holding engineering and content progress behind unstarted external sign-offs created unnecessary bureaucracy, and the prepaid ElevenLabs reserve is now spent. Separating honest provenance from hard workflow gates lets the product advance while still inviting expert input.
+
+**Consequences:** `STATUS.md` records the ElevenLabs balance as zero and tracks expert outreach as advisory rather than a blocking gate. Pack and audio provenance metadata remain truthful: unreviewed material is still never labelled as specialist-approved.
+
 ## D42 — Reconcile the 32-county journey with the modern and Northern Ireland historical spine (2026-12-18)
 
 **Decision:** Align `docs/SPINE.md` (Chapters 6–12) and `docs/COUNTY-STORY-SLATE.md` through an explicit two-layer county placement map so the 32-county journey never omits Plantation, *An Gorta Mór*, the Gaelic Revival, Partition, or the contemporary Belfast cross-community revival:

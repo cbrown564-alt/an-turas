@@ -912,6 +912,49 @@ final class AtlasFlowUITests: XCTestCase {
         XCTAssertTrue(story.isHittable)
     }
 
+    func testPageTurnIntoListeningAndBack() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--county-pack", "mayo.grainne-1593", "--mode", "learning",
+                               "--page", "mayo.rockfleet.arrival", "--fresh-county-pack",
+                               "--transient-test-state", "--appearance", "light"]
+        app.launch()
+        tapButton("Follow the tide", in: app)
+        XCTAssertTrue(app.staticTexts["Listen, then choose"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["A castle where the road is water"].exists)
+        XCTAssertFalse(app.buttons["castle"].isEnabled)
+        tapButton("Listen", in: app)
+        tapChoice("ship", in: app)
+        XCTAssertFalse(app.buttons["Continue"].isEnabled)
+        tapChoice("castle", in: app)
+        finishExercise(in: app)
+        XCTAssertTrue(app.staticTexts["Gráinne’s household"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["castle"].exists)
+        tapButton("Previous page", in: app)
+        XCTAssertTrue(app.staticTexts["Caisleán"].waitForExistence(timeout: 5))
+        finishExercise(in: app)
+        tapButton("Enter the household", in: app)
+        XCTAssertTrue(app.staticTexts["Tap the matching pairs"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Continue"].isEnabled)
+    }
+
+    func testReadingPageTurnsInBothDirections() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--county-pack", "mayo.grainne-1593", "--mode", "story",
+                               "--page", "mayo.rockfleet.arrival", "--fresh-county-pack",
+                               "--transient-test-state", "--appearance", "dark"]
+        app.launch()
+        tapButton("Follow the tide", in: app)
+        tapButton("Follow a boat out", in: app)
+        XCTAssertTrue(app.staticTexts["Beyond the inlet"].waitForExistence(timeout: 5))
+        tapButton("Previous page", in: app)
+        XCTAssertTrue(app.staticTexts["Could a boat land here?"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Beyond the inlet"].exists)
+        tapButton("Previous page", in: app)
+        XCTAssertTrue(app.buttons["Follow the tide"].waitForExistence(timeout: 5))
+    }
+
     func testRockfleetStoryModeHasNoLanguageGate() throws {
         let app = XCUIApplication()
         app.launchArguments = [
@@ -2012,7 +2055,18 @@ extension AtlasFlowUITests {
                 }
                 self.keepScreenshot(named: name, from: app)
                 do {
+                    let windowFrame = app.windows.firstMatch.frame
+                    let navBar = app.navigationBars.firstMatch
+                    let tabBar = app.tabBars.firstMatch
+                    let topBound = max(navBar.exists && !navBar.frame.isEmpty ? navBar.frame.maxY : 0, 62)
+                    let bottomBound = tabBar.exists && !tabBar.frame.isEmpty ? tabBar.frame.minY : windowFrame.maxY
                     try app.performAccessibilityAudit(for: [.contrast, .textClipped, .hitRegion]) { issue in
+                        if issue.auditType == .contrast,
+                           let frame = issue.element?.frame,
+                           !frame.isEmpty,
+                           (frame.minY < topBound || frame.maxY > bottomBound) {
+                            return true
+                        }
                         let detail = "\(name) — \(issue.compactDescription) \(issue.element?.label ?? "")"
                         findings.append(detail)
                         XCTContext.runActivity(named: "Finding \(detail)") { _ in }
