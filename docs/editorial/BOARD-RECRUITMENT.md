@@ -70,12 +70,30 @@ pass. Happy to discuss scope, credit, and fee.
 
 ## Candidate search notes (fill during outreach)
 
-| Seat | Candidates / orgs to ask | Status |
-| --- | --- | --- |
-| Pedagogue | TEG tutors; university Irish departments; Connacht immersion schools | Not contacted |
-| Historian | Early modern Ireland / women's history; medieval Offaly/Dublin/Meath specialists | Not contacted |
-| NI & cross-community reader | East Belfast *Turas* / *Glór na Móna* advisors; QUB / Ulster University public-history & place-name scholars | Not contacted |
-| Audio QA | Native Connacht speakers (launch); native Ulster speakers (D2 NI gate); ABAIR-adjacent contacts | Later |
+*Updated 2026-12-19 under `D43` (advisory outreach — no longer a hard release gate).*
+
+| Seat | Target / contact | Email | Status |
+| --- | --- | --- | --- |
+| Pedagogue (Connacht) | Acadamh na hOllscolaíochta Gaeilge — An Cheathrú Rua (University of Galway) | `ancheathrurua@ollscoilnagaillimhe.ie` | Sent 2026-12-19 |
+| Pedagogue (TEG) | TEG (Teastas Eorpach na Gaeilge, Maynooth University) | `teg@mu.ie` | Sent 2026-12-19 |
+| Pedagogue (Adult Irish) | Gaelchultúr (Partnerships) | `fios@gaelchultur.com` | Sent 2026-12-19 |
+| Historian (16th-c. Women / Ireland) | Prof. Mary O’Dowd (QUB, Emeritus) | `m.odowd@qub.ac.uk` | Sent 2026-12-19 |
+| Historian (Tudor Ireland / Gaelic Lordships) | Prof. Ciaran Brady (Trinity College Dublin) | `cbrady@tcd.ie` | Sent 2026-12-19 |
+| Historian (Tudor Ireland / Connacht) | Prof. Steven Ellis (University of Galway, Emeritus) | `steven.ellis@universityofgalway.ie` | Sent 2026-12-19 |
+| NI & cross-community | Linda Ervine — *Turas* (East Belfast) | `linda.ervine@ebm.org.uk` | Sent 2026-12-19 |
+| NI & cross-community | *Glór na Móna* (West Belfast) | `oifig@glornamona.com` | Sent 2026-12-19 |
+
+## Brief outreach drafts (2026-12-19)
+
+1. **Irish-language pedagogy (Acadamh / TEG / Gaelchultúr):**
+   - *Subject:* Quick advisory question — Irish-through-history iOS app (Connacht / TEG A1)
+   - *Body:* 4 short sentences introducing *An Turas* (learning Irish through real county stories, starting with Gráinne Ní Mháille in Mayo), asking if a Connacht-first tutor or pedagogue would be open to a paid 1–2 hour review of a 20-word weave and sample exercises, and offering to send the one-page brief.
+2. **Early-modern historians (O’Dowd / Brady / Ellis):**
+   - *Subject:* Short advisory review — Gráinne Ní Mháille (SP 63/170) in an Irish-learning app
+   - *Body:* 4 short sentences introducing *An Turas* and its primary-source Mayo arc (SP 63/170 ff. 201–204, September 1593 draft), asking if they or a colleague/postgrad would be interested in a paid, bounded advisory pass over the claim ledger, and offering to share the brief.
+3. **NI cross-community Irish (*Turas* / *Glór na Móna*):**
+   - *Subject:* An Turas — cross-community Irish-through-history iOS app
+   - *Body:* 4 short sentences introducing *An Turas* (treating Irish as shared cultural inheritance across all 32 counties, with Northern Ireland as a cultural north star), asking for a brief chat or paid advisory reader recommendation as we build toward Ulster stories, and offering a short preview.
 
 ## Definition of done for “board recruited”
 
