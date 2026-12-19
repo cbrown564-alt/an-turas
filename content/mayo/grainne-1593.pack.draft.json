@@ -1531,13 +1531,15 @@
                   "id": "island",
                   "text": "island",
                   "isCorrect": false,
-                  "rationale": "That names the land in the water, not the water itself."
+                  "rationale": "That names the land in the water, not the water itself.",
+                  "misconceptionID": "listen-farraige-island"
                 },
                 {
                   "id": "castle",
                   "text": "castle",
                   "isCorrect": false,
-                  "rationale": "Caisleán means castle; this word names the open water."
+                  "rationale": "Caisleán means castle; this word names the open water.",
+                  "misconceptionID": "listen-farraige-castle"
                 }
               ],
               "tokens": [],
@@ -1556,7 +1558,35 @@
               "recognitionMultipleChoice": true,
               "phraseFamilyMemberIDs": [
                 "farraige.citation"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Recognise farraige by sound as the sea that defines this coast.",
+                "targets": [
+                  {
+                    "id": "lex.farraige",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "listen-farraige-island",
+                    "rationale": "Selects 'island' instead of the target answer.",
+                    "feedback": "That names the land in the water, not the water itself."
+                  },
+                  {
+                    "id": "listen-farraige-castle",
+                    "rationale": "Selects 'castle' instead of the target answer.",
+                    "feedback": "Caisleán means castle; this word names the open water."
+                  }
+                ],
+                "successFeedback": "Farraige is the sea that makes this coast a working world.",
+                "hint": "Listen for the rolling middle sound: far-ig-eh.",
+                "recovery": {
+                  "guidance": "That answer names something on the water rather than the water. Replay farraige and try again.",
+                  "requiredResponse": "Replay the clip and select the matching meaning."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -1733,7 +1763,35 @@
               "recognitionMultipleChoice": false,
               "phraseFamilyMemberIDs": [
                 "as.from-mayo"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Produce a complete origin sentence with the as … mé frame.",
+                "targets": [
+                  {
+                    "id": "lex.as",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "origin-word-order",
+                    "rationale": "Places mé or Maigh Eo before Is as.",
+                    "feedback": "Keep the copula frame first: Is as, then the place, then mé."
+                  },
+                  {
+                    "id": "missing-preposition",
+                    "rationale": "Omits as between Is and the place.",
+                    "feedback": "Include as to express origin from a place."
+                  }
+                ],
+                "successFeedback": "Is as Maigh Eo mé — origin stated in one clean frame.",
+                "hint": "The frame runs Is as [place] mé.",
+                "recovery": {
+                  "guidance": "Every word is needed. Keep the order Is · as · the place · mé.",
+                  "requiredResponse": "Rebuild the pieces in the correct order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -1823,7 +1881,43 @@
                 "farraige.citation",
                 "ba.citation",
                 "ait.citation"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Connect the opening headwords to their meanings.",
+                "targets": [
+                  {
+                    "id": "lex.farraige",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.ba",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.ait",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "sea-bay-swap",
+                    "rationale": "Swaps open sea (farraige) with sheltered bay (bá).",
+                    "feedback": "Farraige is the open sea; bá is the sheltered bay."
+                  },
+                  {
+                    "id": "place-water-swap",
+                    "rationale": "Confuses áit (place) with a water noun.",
+                    "feedback": "Áit names a place rather than water itself."
+                  }
+                ],
+                "successFeedback": "Sea, bay and place — the coast now has three distinct names.",
+                "hint": "Replay the words. Farraige is the open water; bá is the sheltered inlet; áit is the named coast.",
+                "recovery": {
+                  "guidance": "Those two do not belong together. Keep the first word selected and try another meaning.",
+                  "requiredResponse": "Pair each remaining Irish word with its matching meaning."
+                },
+                "completionEvidence": "reconstructedResponse"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2083,13 +2177,15 @@
                   "id": "ship",
                   "text": "ship",
                   "isCorrect": false,
-                  "rationale": "Long names a ship, not the people connected to it."
+                  "rationale": "Long names a ship, not the people connected to it.",
+                  "misconceptionID": "listen-family-ship"
                 },
                 {
                   "id": "bay",
                   "text": "bay",
                   "isCorrect": false,
-                  "rationale": "Bá names the inlet, not the household around it."
+                  "rationale": "Bá names the inlet, not the household around it.",
+                  "misconceptionID": "listen-family-bay"
                 }
               ],
               "tokens": [],
@@ -2108,7 +2204,35 @@
               "recognitionMultipleChoice": true,
               "phraseFamilyMemberIDs": [
                 "teaghlach.citation"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Recognise teaghlach by sound in the chapter's political context.",
+                "targets": [
+                  {
+                    "id": "lex.teaghlach",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "listen-family-ship",
+                    "rationale": "Selects 'ship' instead of the target answer.",
+                    "feedback": "Long names a ship, not the people connected to it."
+                  },
+                  {
+                    "id": "listen-family-bay",
+                    "rationale": "Selects 'bay' instead of the target answer.",
+                    "feedback": "Bá names the inlet, not the household around it."
+                  }
+                ],
+                "successFeedback": "Teaghlach names the family and household whose ties hold coastal authority together.",
+                "hint": "Listen for the opening sound: chai-.",
+                "recovery": {
+                  "guidance": "That answer names a place or object. Replay teaghlach and choose the people.",
+                  "requiredResponse": "Replay the clip and select the matching meaning."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2183,7 +2307,47 @@
                 "mac.citation",
                 "dearthair.citation",
                 "bean.citation"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Connect the four kin words to their meanings without flattening them into one family label.",
+                "targets": [
+                  {
+                    "id": "lex.teaghlach",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.mac",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.dearthair",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.bean",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "household-kin-swap",
+                    "rationale": "Swaps teaghlach (household) with an individual relative.",
+                    "feedback": "Teaghlach names the whole household; mac, deartháir, and bean name individuals."
+                  },
+                  {
+                    "id": "son-brother-swap",
+                    "rationale": "Confuses mac (son) and deartháir (brother).",
+                    "feedback": "Mac is son; deartháir is brother."
+                  }
+                ],
+                "successFeedback": "Household, son, brother, and woman each carry a distinct stake in 1593.",
+                "hint": "Start with mac, the shortest relationship word.",
+                "recovery": {
+                  "guidance": "Those two do not belong together. Keep the Irish word selected and try another meaning.",
+                  "requiredResponse": "Pair each remaining Irish word with its matching meaning."
+                },
+                "completionEvidence": "reconstructedResponse"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2241,7 +2405,47 @@
                 "dearthair.son-and-brother",
                 "teaghlach.kin-in-place",
                 "mac.son-and-brother"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Produce the family and place words inside a complete sentence.",
+                "targets": [
+                  {
+                    "id": "lex.teaghlach",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.mac",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.dearthair",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.ait",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "vso-order",
+                    "rationale": "Places nouns before the opening verb Tá.",
+                    "feedback": "Irish opens with the verb Tá, followed by the people, then where they are."
+                  },
+                  {
+                    "id": "location-order",
+                    "rationale": "Splits sa teaghlach and san áit seo.",
+                    "feedback": "Keep sa teaghlach together before san áit seo."
+                  }
+                ],
+                "successFeedback": "Kin, household, and named place now stand together in one complete Irish sentence.",
+                "hint": "Begin with Tá, join mac and deartháir, then place them sa teaghlach san áit seo.",
+                "recovery": {
+                  "guidance": "All nine pieces are needed. Build the people first, then the household and place.",
+                  "requiredResponse": "Rebuild the pieces in the correct order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2278,13 +2482,15 @@
                   "id": "mac",
                   "text": "mac",
                   "isCorrect": false,
-                  "rationale": "Mac means son and does not fit this identification."
+                  "rationale": "Mac means son and does not fit this identification.",
+                  "misconceptionID": "fill-woman-mac"
                 },
                 {
                   "id": "caislean",
                   "text": "caisleán",
                   "isCorrect": false,
-                  "rationale": "Caisleán names a castle, not a person."
+                  "rationale": "Caisleán names a castle, not a person.",
+                  "misconceptionID": "fill-woman-caislean"
                 }
               ],
               "tokens": [],
@@ -2304,7 +2510,35 @@
               "phraseFamilyMemberIDs": [
                 "bean.citation",
                 "bean.grainne-is-woman"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Retrieve bean inside a complete identification sentence.",
+                "targets": [
+                  {
+                    "id": "lex.bean",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "fill-woman-mac",
+                    "rationale": "Selects 'mac' instead of the target answer.",
+                    "feedback": "Mac means son and does not fit this identification."
+                  },
+                  {
+                    "id": "fill-woman-caislean",
+                    "rationale": "Selects 'caisleán' instead of the target answer.",
+                    "feedback": "Caisleán names a castle, not a person."
+                  }
+                ],
+                "successFeedback": "Bean identifies the woman whose authority the record had to acknowledge.",
+                "hint": "Choose the noun naming a woman in the identification frame.",
+                "recovery": {
+                  "guidance": "That word names a different person or a place. Return to bean.",
+                  "requiredResponse": "Choose the word that completes the Irish line accurately."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -2475,13 +2709,15 @@
                   "id": "ship",
                   "text": "ship",
                   "isCorrect": false,
-                  "rationale": "Long is the word for ship; the sound is different."
+                  "rationale": "Long is the word for ship; the sound is different.",
+                  "misconceptionID": "listen-caislean-ship"
                 },
                 {
                   "id": "coast",
                   "text": "coast",
                   "isCorrect": false,
-                  "rationale": "Cósta means coast; this word names the building."
+                  "rationale": "Cósta means coast; this word names the building.",
+                  "misconceptionID": "listen-caislean-coast"
                 }
               ],
               "tokens": [],
@@ -2500,7 +2736,35 @@
               "recognitionMultipleChoice": true,
               "phraseFamilyMemberIDs": [
                 "caislean.citation"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Recognise caisleán by sound in its Rockfleet context.",
+                "targets": [
+                  {
+                    "id": "lex.caislean",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "listen-caislean-ship",
+                    "rationale": "Selects 'ship' instead of the target answer.",
+                    "feedback": "Long is the word for ship; the sound is different."
+                  },
+                  {
+                    "id": "listen-caislean-coast",
+                    "rationale": "Selects 'coast' instead of the target answer.",
+                    "feedback": "Cósta means coast; this word names the building."
+                  }
+                ],
+                "successFeedback": "Caisleán names the castle at the tide line.",
+                "hint": "Listen for the broad final sound: kash-lawn.",
+                "recovery": {
+                  "guidance": "That answer names a different part of the coast. Replay caisleán and try again.",
+                  "requiredResponse": "Replay the clip and select the matching meaning."
+                },
+                "completionEvidence": "correctSelection"
+              }
             }
           },
           {
@@ -2659,7 +2923,47 @@
                 "teaghlach.citation",
                 "mac.citation",
                 "bean.citation"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Connect one new Rockfleet place word and three reused kin words to their meanings.",
+                "targets": [
+                  {
+                    "id": "lex.caislean",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.teaghlach",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.mac",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.bean",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "place-person-swap",
+                    "rationale": "Matches caisleán (castle) with a person or household word.",
+                    "feedback": "Caisleán is the stone building; teaghlach, mac, and bean name people."
+                  },
+                  {
+                    "id": "kin-role-swap",
+                    "rationale": "Swaps mac (son), bean (woman), or teaghlach (household).",
+                    "feedback": "Keep household (teaghlach), son (mac), and woman (bean) distinct."
+                  }
+                ],
+                "successFeedback": "The household and the stronghold now have separate names.",
+                "hint": "Replay the Irish words. Caisleán is the place; the other three name people or relationships.",
+                "recovery": {
+                  "guidance": "Those two do not belong together. Keep the first word selected and try another meaning.",
+                  "requiredResponse": "Pair each remaining Irish word with its matching meaning."
+                },
+                "completionEvidence": "reconstructedResponse"
+              }
             }
           },
           {
@@ -2697,7 +3001,7 @@
               "modelText": "Tá an fharraige anseo.",
               "feedback": "Tá an fharraige anseo — the sea from Clew Bay reaches right to these walls.",
               "hint": "The verb Tá opens the sentence, and anseo closes it.",
-              "recovery": "Replay the recording: start with Tá an caisleán, then place it ar an gcósta.",
+              "recovery": "Replay the recording: start with Tá, place an fharraige next, and close with anseo.",
               "lexemeIDs": [
                 "lex.farraige"
               ],
@@ -2705,7 +3009,35 @@
               "recognitionMultipleChoice": false,
               "phraseFamilyMemberIDs": [
                 "farraige.sea-here"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Rebuild a complete Irish location sentence from bundled audio.",
+                "targets": [
+                  {
+                    "id": "lex.farraige",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "vso-order",
+                    "rationale": "Places an fharraige before Tá.",
+                    "feedback": "Start with the verb Tá, then an fharraige, then anseo."
+                  },
+                  {
+                    "id": "lenition-phrase-split",
+                    "rationale": "Separates an from fharraige.",
+                    "feedback": "Keep an fharraige together as the subject."
+                  }
+                ],
+                "successFeedback": "Tá an fharraige anseo — the sea from Clew Bay reaches right to these walls.",
+                "hint": "The verb Tá opens the sentence, and anseo closes it.",
+                "recovery": {
+                  "guidance": "Replay the recording: start with Tá, place an fharraige next, and close with anseo.",
+                  "requiredResponse": "Rebuild the pieces in the correct order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             }
           },
           {
@@ -2786,7 +3118,35 @@
               "recognitionMultipleChoice": false,
               "phraseFamilyMemberIDs": [
                 "caislean.castle-here"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Type a complete sentence with the fada in caisleán.",
+                "targets": [
+                  {
+                    "id": "lex.caislean",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "missing-fada",
+                    "rationale": "Omits a fada in Tá or caisleán.",
+                    "feedback": "Check both fadas: Tá and caisleán."
+                  },
+                  {
+                    "id": "word-order",
+                    "rationale": "Uses English subject-first order instead of VSO.",
+                    "feedback": "Lead with Tá, then an caisleán, then anseo."
+                  }
+                ],
+                "successFeedback": "The fada keeps caisleán intact inside the sentence.",
+                "hint": "Use the á key twice: Tá … caisleán.",
+                "recovery": {
+                  "guidance": "The meaning is close. Check the word order and both fadas, then try again.",
+                  "requiredResponse": "Edit the Irish line to fix spelling, fadas, or word order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             }
           },
           {
@@ -2863,13 +3223,15 @@
                   "id": "household-fragment",
                   "text": "An teaghlach.",
                   "isCorrect": false,
-                  "rationale": "The words are relevant, but this is not the complete location line."
+                  "rationale": "The words are relevant, but this is not the complete location line.",
+                  "misconceptionID": "dialogue-household-fragment"
                 },
                 {
                   "id": "ship",
                   "text": "Tá an long ansiúd.",
                   "isCorrect": false,
-                  "rationale": "That says the ship is there, not that the castle is here."
+                  "rationale": "That says the ship is there, not that the castle is here.",
+                  "misconceptionID": "dialogue-ship"
                 }
               ],
               "tokens": [],
@@ -2889,7 +3251,35 @@
               "phraseFamilyMemberIDs": [
                 "caislean.castle-here",
                 "caislean.where-castle"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Use the castle sentence as a relevant dialogue turn.",
+                "targets": [
+                  {
+                    "id": "lex.caislean",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "dialogue-household-fragment",
+                    "rationale": "Selects 'An teaghlach.' instead of the target answer.",
+                    "feedback": "The words are relevant, but this is not the complete location line."
+                  },
+                  {
+                    "id": "dialogue-ship",
+                    "rationale": "Selects 'Tá an long ansiúd.' instead of the target answer.",
+                    "feedback": "That says the ship is there, not that the castle is here."
+                  }
+                ],
+                "successFeedback": "The reply names the place and completes the thought.",
+                "hint": "Use Tá … anseo to say what is here.",
+                "recovery": {
+                  "guidance": "That line changes the object or leaves the answer unfinished. Try the complete castle sentence.",
+                  "requiredResponse": "Choose the complete, context-fitting Irish reply."
+                },
+                "completionEvidence": "validDialogueTurn"
+              }
             }
           },
           {
@@ -2948,13 +3338,15 @@
                   "id": "daily",
                   "text": "The papers describe one ordinary evening inside Rockfleet.",
                   "isCorrect": false,
-                  "rationale": "The papers do not preserve a private domestic scene."
+                  "rationale": "The papers do not preserve a private domestic scene.",
+                  "misconceptionID": "comprehension-daily"
                 },
                 {
                   "id": "empty",
                   "text": "Rockfleet mattered only as an empty defensive tower.",
                   "isCorrect": false,
-                  "rationale": "That removes the household, boats and wider relationships the chapter has established."
+                  "rationale": "That removes the household, boats and wider relationships the chapter has established.",
+                  "misconceptionID": "comprehension-empty"
                 }
               ],
               "tokens": [],
@@ -2968,7 +3360,30 @@
               "recovery": "That conclusion asks the walls or papers to preserve more than they do. Keep the claim at the level of connection.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": true
+              "recognitionMultipleChoice": true,
+              "learningContract": {
+                "objective": "Distinguish a supported political relationship from an invented domestic scene.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "comprehension-daily",
+                    "rationale": "Selects 'The papers describe one ordinary evening inside Rockfleet.' instead of the target answer.",
+                    "feedback": "The papers do not preserve a private domestic scene."
+                  },
+                  {
+                    "id": "comprehension-empty",
+                    "rationale": "Selects 'Rockfleet mattered only as an empty defensive tower.' instead of the target answer.",
+                    "feedback": "That removes the household, boats and wider relationships the chapter has established."
+                  }
+                ],
+                "successFeedback": "The connection is supportable; the private scene is not.",
+                "hint": "Choose the claim that joins place and political relationships without inventing a witnessed day.",
+                "recovery": {
+                  "guidance": "That conclusion asks the walls or papers to preserve more than they do. Keep the claim at the level of connection.",
+                  "requiredResponse": "Select the conclusion supported by the surviving record."
+                },
+                "completionEvidence": "correctSelection"
+              }
             }
           },
           {
@@ -3044,7 +3459,30 @@
               "recognitionMultipleChoice": false,
               "phraseFamilyMemberIDs": [
                 "caislean.look-at-castle"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Compare your production of a complete Irish coastal sentence with the bundled model.",
+                "targets": [
+                  {
+                    "id": "lex.caislean",
+                    "capability": "spokenForComparison"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "mic-optional",
+                    "rationale": "Learner prefers to compare without recording.",
+                    "feedback": "Recording is optional; replay the model and continue whenever ready."
+                  }
+                ],
+                "successFeedback": "You made a local recording and compared it with the model. Nothing was graded or uploaded.",
+                "hint": "Listen for the soft gc sound in ar an gcósta and say it as one smooth phrase.",
+                "recovery": {
+                  "guidance": "The microphone is optional. You can replay the model and continue without recording.",
+                  "requiredResponse": "Replay the model and compare aloud (or continue without recording)."
+                },
+                "completionEvidence": "completedRecordCompare"
+              }
             }
           },
           {
@@ -3183,7 +3621,35 @@
               "recognitionMultipleChoice": false,
               "phraseFamilyMemberIDs": [
                 "teaghlach.household-here"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Retrieve a previously constructed sentence after several intervening tasks.",
+                "targets": [
+                  {
+                    "id": "lex.teaghlach",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "missing-fada",
+                    "rationale": "Omits the fada on Tá.",
+                    "feedback": "Include the fada on Tá at the start of the sentence."
+                  },
+                  {
+                    "id": "swapped-noun",
+                    "rationale": "Substitutes caisleán instead of teaghlach.",
+                    "feedback": "This line places the household (an teaghlach) here, not the castle."
+                  }
+                ],
+                "successFeedback": "Teaghlach returned later in a complete sentence.",
+                "hint": "Use the frame Tá … anseo and place an teaghlach in the middle.",
+                "recovery": {
+                  "guidance": "The idea is right. Restore the whole frame and check the word order before trying again.",
+                  "requiredResponse": "Edit the Irish line to fix spelling, fadas, or word order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             }
           }
         ]
@@ -3258,7 +3724,34 @@
               "phraseFamilyMemberIDs": [
                 "long.ship-in-bay",
                 "ba.ship-in-bay"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Hear and produce long inside a complete place sentence.",
+                "targets": [
+                  {
+                    "id": "lex.long",
+                    "capability": "spokenForComparison"
+                  },
+                  {
+                    "id": "lex.ba",
+                    "capability": "spokenForComparison"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "mic-optional",
+                    "rationale": "Learner skips recording or listens only.",
+                    "feedback": "Recording stays local and optional; replay the model as needed."
+                  }
+                ],
+                "successFeedback": "You compared a complete ship-and-bay sentence without a score or upload.",
+                "hint": "Keep an long together as one phrase.",
+                "recovery": {
+                  "guidance": "The microphone is optional. Replay the model and continue without recording.",
+                  "requiredResponse": "Replay the model and compare aloud (or continue without recording)."
+                },
+                "completionEvidence": "completedRecordCompare"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -3351,7 +3844,39 @@
               "phraseFamilyMemberIDs": [
                 "long.ship-in-bay",
                 "ba.ship-in-bay"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Produce long and bá together in a complete location sentence.",
+                "targets": [
+                  {
+                    "id": "lex.long",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.ba",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "vso-order",
+                    "rationale": "Puts an long before Tá.",
+                    "feedback": "Lead with Tá, then an long, then sa bhá."
+                  },
+                  {
+                    "id": "prepositional-split",
+                    "rationale": "Splits sa from bhá.",
+                    "feedback": "Keep sa bhá together at the end to place the ship in the bay."
+                  }
+                ],
+                "successFeedback": "Tá an long sa bhá places a working ship inside Clew Bay’s sheltered water.",
+                "hint": "Place the verb and subject first, then the prepositional phrase for in the bay.",
+                "recovery": {
+                  "guidance": "The pieces are right; rebuild from the verb and keep an long together.",
+                  "requiredResponse": "Rebuild the pieces in the correct order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -3418,7 +3943,25 @@
               "recovery": "The pieces belong together, but cause and consequence have changed places. Begin on the water.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Sequence how a ship, a controlled route and maintenance connect.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "cause-effect-inversion",
+                    "rationale": "Places maintenance or control before sea movement.",
+                    "feedback": "Begin with a ship moving through the bay before control or maintenance follows."
+                  }
+                ],
+                "successFeedback": "Movement becomes leverage, and leverage supports the household.",
+                "hint": "Begin with the ship moving, before anyone can control or benefit from the route.",
+                "recovery": {
+                  "guidance": "The pieces belong together, but cause and consequence have changed places. Begin on the water.",
+                  "requiredResponse": "Place the historical steps in causal order and check again."
+                },
+                "completionEvidence": "orderedSequence"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -3510,7 +4053,39 @@
               "phraseFamilyMemberIDs": [
                 "long.ship-on-sea",
                 "farraige.ship-on-sea"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Produce farraige later inside a complete ship sentence.",
+                "targets": [
+                  {
+                    "id": "lex.long",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.farraige",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "missing-eclipsis",
+                    "rationale": "Writes farraige instead of bhfarraige after ar an.",
+                    "feedback": "After ar an, farraige takes eclipsis: ar an bhfarraige."
+                  },
+                  {
+                    "id": "missing-fada",
+                    "rationale": "Omits the fada in Tá.",
+                    "feedback": "Keep the fada on Tá at the start of the line."
+                  }
+                ],
+                "successFeedback": "The opening sea word returns in a sentence that puts the ship to work.",
+                "hint": "Open with the ship phrase, then add the eclipsis phrase for on the sea.",
+                "recovery": {
+                  "guidance": "Check the whole frame, including the fada in Tá and the form bhfarraige.",
+                  "requiredResponse": "Edit the Irish line to fix spelling, fadas, or word order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -3663,7 +4238,34 @@
               "phraseFamilyMemberIDs": [
                 "caill.do-not-lose-ship",
                 "long.do-not-lose"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Hear caill inside a complete sentence when loss becomes the chapter's central action.",
+                "targets": [
+                  {
+                    "id": "lex.caill",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.long",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "imperative-order",
+                    "rationale": "Places an long before Ná caill.",
+                    "feedback": "The negative command opens with Ná caill before naming an long."
+                  }
+                ],
+                "successFeedback": "Caill now carries the threatened loss inside a complete ship sentence.",
+                "hint": "The line begins Ná caill, then names the ship.",
+                "recovery": {
+                  "guidance": "Replay the whole sentence and rebuild the action before the object.",
+                  "requiredResponse": "Rebuild the pieces in the correct order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -3700,13 +4302,15 @@
                   "id": "tabhair",
                   "text": "tabhair",
                   "isCorrect": false,
-                  "rationale": "Tabhair means give and changes the sentence's action."
+                  "rationale": "Tabhair means give and changes the sentence's action.",
+                  "misconceptionID": "fill-loss-tabhair"
                 },
                 {
                   "id": "freagair",
                   "text": "freagair",
                   "isCorrect": false,
-                  "rationale": "Freagair means answer and does not fit the ship here."
+                  "rationale": "Freagair means answer and does not fit the ship here.",
+                  "misconceptionID": "fill-loss-freagair"
                 }
               ],
               "tokens": [],
@@ -3728,7 +4332,39 @@
                 "caill.citation",
                 "caill.do-not-lose-ship",
                 "long.do-not-lose"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Produce caill inside a complete sentence with the earlier ship word.",
+                "targets": [
+                  {
+                    "id": "lex.caill",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.long",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "fill-loss-tabhair",
+                    "rationale": "Selects 'tabhair' instead of the target answer.",
+                    "feedback": "Tabhair means give and changes the sentence's action."
+                  },
+                  {
+                    "id": "fill-loss-freagair",
+                    "rationale": "Selects 'freagair' instead of the target answer.",
+                    "feedback": "Freagair means answer and does not fit the ship here."
+                  }
+                ],
+                "successFeedback": "Caill now works inside a sentence with long.",
+                "hint": "Choose the imperative verb meaning to lose.",
+                "recovery": {
+                  "guidance": "The sentence is about loss, not giving or answering.",
+                  "requiredResponse": "Choose the word that completes the Irish line accurately."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -3809,13 +4445,15 @@
                   "id": "neutral",
                   "text": "Bingham's account is a neutral inventory of events.",
                   "isCorrect": false,
-                  "rationale": "His letters argued for his administration and are not neutral."
+                  "rationale": "His letters argued for his administration and are not neutral.",
+                  "misconceptionID": "read-voices-neutral"
                 },
                 {
                   "id": "complete",
                   "text": "Gráinne's petition records every event without selection.",
                   "isCorrect": false,
-                  "rationale": "A petition is also a shaped case, not an exhaustive diary."
+                  "rationale": "A petition is also a shaped case, not an exhaustive diary.",
+                  "misconceptionID": "read-voices-complete"
                 }
               ],
               "tokens": [],
@@ -3829,7 +4467,30 @@
               "recovery": "That answer makes one interested source complete or neutral. Keep both purposes in view.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": true
+              "recognitionMultipleChoice": true,
+              "learningContract": {
+                "objective": "Distinguish supported conflict from the claim that either interested account is neutral.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "read-voices-neutral",
+                    "rationale": "Selects 'Bingham's account is a neutral inventory of events.' instead of the target answer.",
+                    "feedback": "His letters argued for his administration and are not neutral."
+                  },
+                  {
+                    "id": "read-voices-complete",
+                    "rationale": "Selects 'Gráinne's petition records every event without selection.' instead of the target answer.",
+                    "feedback": "A petition is also a shaped case, not an exhaustive diary."
+                  }
+                ],
+                "successFeedback": "The disagreement becomes evidence when each voice's purpose remains visible.",
+                "hint": "Choose the answer that treats both documents as interested acts.",
+                "recovery": {
+                  "guidance": "That answer makes one interested source complete or neutral. Keep both purposes in view.",
+                  "requiredResponse": "Select the conclusion supported by the surviving record."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -3883,7 +4544,34 @@
               "phraseFamilyMemberIDs": [
                 "dearthair.under-pressure",
                 "mac.son-under-pressure"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Reuse mac and deartháir in a sentence that states the chapter's human pressure.",
+                "targets": [
+                  {
+                    "id": "lex.mac",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.dearthair",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "subject-split",
+                    "rationale": "Separates an mac agus an deartháir before faoi bhrú.",
+                    "feedback": "Keep Tá, then both people joined by agus, then faoi bhrú."
+                  }
+                ],
+                "successFeedback": "The family words return when the historical pressure reaches the people.",
+                "hint": "Begin with Tá an mac agus an deartháir.",
+                "recovery": {
+                  "guidance": "Build the two people first, join them with agus, then add faoi bhrú.",
+                  "requiredResponse": "Rebuild the pieces in the correct order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4065,7 +4753,34 @@
               "phraseFamilyMemberIDs": [
                 "iarr.go-and-ask",
                 "teigh.go-london-ask"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Hear and produce téigh and iarr inside one complete sentence.",
+                "targets": [
+                  {
+                    "id": "lex.teigh",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.iarr",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "clause-reversal",
+                    "rationale": "Places iarr freagra before Téigh go Londain.",
+                    "feedback": "The journey comes first: Téigh go Londain, then agus iarr freagra."
+                  }
+                ],
+                "successFeedback": "Movement and asking now form one line: go, then make the request.",
+                "hint": "The sentence begins with Téigh go Londain.",
+                "recovery": {
+                  "guidance": "Replay the model and rebuild the movement phrase before the asking phrase.",
+                  "requiredResponse": "Rebuild the pieces in the correct order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4126,13 +4841,15 @@
                   "id": "lose",
                   "text": "Caillfidh sí an long.",
                   "isCorrect": false,
-                  "rationale": "That says she will lose the ship and does not answer the petition question."
+                  "rationale": "That says she will lose the ship and does not answer the petition question.",
+                  "misconceptionID": "dialogue-ask-lose"
                 },
                 {
                   "id": "castle",
                   "text": "Tá an caisleán anseo.",
                   "isCorrect": false,
-                  "rationale": "That locates the castle rather than naming her action."
+                  "rationale": "That locates the castle rather than naming her action.",
+                  "misconceptionID": "dialogue-ask-castle"
                 }
               ],
               "tokens": [],
@@ -4151,7 +4868,35 @@
               "recognitionMultipleChoice": false,
               "phraseFamilyMemberIDs": [
                 "iarr.ask-answer"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Use iarr as the relevant action in a short supported exchange.",
+                "targets": [
+                  {
+                    "id": "lex.iarr",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "dialogue-ask-lose",
+                    "rationale": "Selects 'Caillfidh sí an long.' instead of the target answer.",
+                    "feedback": "That says she will lose the ship and does not answer the petition question."
+                  },
+                  {
+                    "id": "dialogue-ask-castle",
+                    "rationale": "Selects 'Tá an caisleán anseo.' instead of the target answer.",
+                    "feedback": "That locates the castle rather than naming her action."
+                  }
+                ],
+                "successFeedback": "The exchange keeps the petition's action central: she will ask.",
+                "hint": "Choose the line built from iarr.",
+                "recovery": {
+                  "guidance": "That answer changes the action. Return to the request she is carrying.",
+                  "requiredResponse": "Choose the complete, context-fitting Irish reply."
+                },
+                "completionEvidence": "validDialogueTurn"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4197,7 +4942,25 @@
               "recovery": "The events are right, but the reason and result have changed places. Begin in Mayo.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Sequence why the London process follows the collapse of local options.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "chronology-inversion",
+                    "rationale": "Places the London court process before local failure or the petition.",
+                    "feedback": "Start in Mayo where local options fail, then the petition, then the court process."
+                  }
+                ],
+                "successFeedback": "The journey follows necessity: pressure, petition, then court process.",
+                "hint": "The petition comes after local options fail and before the court can question her.",
+                "recovery": {
+                  "guidance": "The events are right, but the reason and result have changed places. Begin in Mayo.",
+                  "requiredResponse": "Place the historical steps in causal order and check again."
+                },
+                "completionEvidence": "orderedSequence"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4263,7 +5026,35 @@
               "recognitionMultipleChoice": false,
               "phraseFamilyMemberIDs": [
                 "tar.come-london"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Produce tar in a complete phrase after contrasting go and come.",
+                "targets": [
+                  {
+                    "id": "lex.tar",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "verb-confusion",
+                    "rationale": "Writes téigh (go) instead of tar (come).",
+                    "feedback": "Tar shifts perspective to arrival: Come to London."
+                  },
+                  {
+                    "id": "capitalisation-spelling",
+                    "rationale": "Misspells Londain.",
+                    "feedback": "Check the Irish spelling Londain after go."
+                  }
+                ],
+                "successFeedback": "Tar changes the point of view: the journey is now an arrival.",
+                "hint": "Start with the arrival verb, then add the destination phrase.",
+                "recovery": {
+                  "guidance": "Check the movement verb and keep the place name capitalised.",
+                  "requiredResponse": "Edit the Irish line to fix spelling, fadas, or word order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4405,13 +5196,15 @@
                   "id": "diary",
                   "text": "A private diary written without an audience.",
                   "isCorrect": false,
-                  "rationale": "The document was produced for an English political process."
+                  "rationale": "The document was produced for an English political process.",
+                  "misconceptionID": "comprehend-source-diary"
                 },
                 {
                   "id": "legend",
                   "text": "A later story about refusing to bow.",
                   "isCorrect": false,
-                  "rationale": "That belongs to reception, not this July document."
+                  "rationale": "That belongs to reception, not this July document.",
+                  "misconceptionID": "comprehend-source-legend"
                 }
               ],
               "tokens": [],
@@ -4425,7 +5218,30 @@
               "recovery": "That description belongs to a private or later genre. Return to the political interrogatory.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": true
+              "recognitionMultipleChoice": true,
+              "learningContract": {
+                "objective": "Recognise the answers as a shaped case inside English administration.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "comprehend-source-diary",
+                    "rationale": "Selects 'A private diary written without an audience.' instead of the target answer.",
+                    "feedback": "The document was produced for an English political process."
+                  },
+                  {
+                    "id": "comprehend-source-legend",
+                    "rationale": "Selects 'A later story about refusing to bow.' instead of the target answer.",
+                    "feedback": "That belongs to reception, not this July document."
+                  }
+                ],
+                "successFeedback": "The document preserves a real voice under the pressure of a state form.",
+                "hint": "Ask who chose the questions and why the answers were needed.",
+                "recovery": {
+                  "guidance": "That description belongs to a private or later genre. Return to the political interrogatory.",
+                  "requiredResponse": "Select the conclusion supported by the surviving record."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4472,7 +5288,30 @@
               "recognitionMultipleChoice": false,
               "phraseFamilyMemberIDs": [
                 "mise.i-am-grainne"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Produce mise inside a complete self-identification.",
+                "targets": [
+                  {
+                    "id": "lex.mise",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "copula-split",
+                    "rationale": "Separates Is and mise.",
+                    "feedback": "Keep Is mise together before the name Gráinne."
+                  }
+                ],
+                "successFeedback": "Is mise gives the name an emphatic first-person frame.",
+                "hint": "Open with the two-word emphatic copula frame, then add the name.",
+                "recovery": {
+                  "guidance": "Keep Is and mise together before Gráinne.",
+                  "requiredResponse": "Rebuild the pieces in the correct order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4515,7 +5354,35 @@
               "recognitionMultipleChoice": false,
               "phraseFamilyMemberIDs": [
                 "ainm.grainne-named"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Produce ainm in a complete sentence tied to the documentary name-find.",
+                "targets": [
+                  {
+                    "id": "lex.ainm",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "missing-fada",
+                    "rationale": "Omits the fada in Gráinne.",
+                    "feedback": "Check the fada on á in Gráinne."
+                  },
+                  {
+                    "id": "frame-order",
+                    "rationale": "Reorders is ainm di.",
+                    "feedback": "Keep Gráinne first, followed by is ainm di."
+                  }
+                ],
+                "successFeedback": "Ainm now belongs to a complete line, not only a document label.",
+                "hint": "Lead with her name, then attach the three-word naming frame.",
+                "recovery": {
+                  "guidance": "Check the fada in Gráinne and keep is ainm di in that order.",
+                  "requiredResponse": "Edit the Irish line to fix spelling, fadas, or word order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4608,7 +5475,42 @@
                 "teaghlach.citation",
                 "dearthair.citation",
                 "bean.citation"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Reuse identity, kin and person words while reading the document's categories.",
+                "targets": [
+                  {
+                    "id": "lex.ainm",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.teaghlach",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.dearthair",
+                    "capability": "recognised"
+                  },
+                  {
+                    "id": "lex.bean",
+                    "capability": "recognised"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "record-role-swap",
+                    "rationale": "Matches ainm or a kin word to the wrong documentary role.",
+                    "feedback": "Pair ainm with the heading, and match each family word to its role in the 1593 papers."
+                  }
+                ],
+                "successFeedback": "The earlier family language now helps you read what the state wanted recorded.",
+                "hint": "Begin with ainm and the heading you have already found.",
+                "recovery": {
+                  "guidance": "That word points to a different relationship or document feature. Try another match.",
+                  "requiredResponse": "Pair each remaining Irish word with its matching meaning."
+                },
+                "completionEvidence": "reconstructedResponse"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4674,7 +5576,35 @@
               "recognitionMultipleChoice": false,
               "phraseFamilyMemberIDs": [
                 "as.from-mayo"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Retrieve the Chapter 1 origin frame after several intervening chapters.",
+                "targets": [
+                  {
+                    "id": "lex.as",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "missing-fada",
+                    "rationale": "Omits the fada in mé.",
+                    "feedback": "Include the fada on mé at the end."
+                  },
+                  {
+                    "id": "origin-frame-error",
+                    "rationale": "Alters Is as Maigh Eo mé order.",
+                    "feedback": "Restore the four-part frame: Is as Maigh Eo mé."
+                  }
+                ],
+                "successFeedback": "The opening origin line returns beside the name the record preserves.",
+                "hint": "Use Is as [place] mé.",
+                "recovery": {
+                  "guidance": "Restore the full frame and check Maigh Eo and mé.",
+                  "requiredResponse": "Edit the Irish line to fix spelling, fadas, or word order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4795,13 +5725,15 @@
                   "id": "person",
                   "text": "Every line changes the person being addressed.",
                   "isCorrect": false,
-                  "rationale": "The examples do not establish three different addressees."
+                  "rationale": "The examples do not establish three different addressees.",
+                  "misconceptionID": "notice-actions-person"
                 },
                 {
                   "id": "tense",
                   "text": "Every line moves one year forward.",
                   "isCorrect": false,
-                  "rationale": "The contrast is lexical, not a timeline rule."
+                  "rationale": "The contrast is lexical, not a timeline rule.",
+                  "misconceptionID": "notice-actions-tense"
                 }
               ],
               "tokens": [],
@@ -4819,7 +5751,43 @@
                 "lex.tabhair"
               ],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": false
+              "recognitionMultipleChoice": false,
+              "learningContract": {
+                "objective": "Distinguish the action words for ask, answer and give in parallel examples.",
+                "targets": [
+                  {
+                    "id": "lex.iarr",
+                    "capability": "interpreted"
+                  },
+                  {
+                    "id": "lex.freagair",
+                    "capability": "interpreted"
+                  },
+                  {
+                    "id": "lex.tabhair",
+                    "capability": "interpreted"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "notice-actions-person",
+                    "rationale": "Selects 'Every line changes the person being addressed.' instead of the target answer.",
+                    "feedback": "The examples do not establish three different addressees."
+                  },
+                  {
+                    "id": "notice-actions-tense",
+                    "rationale": "Selects 'Every line moves one year forward.' instead of the target answer.",
+                    "feedback": "The contrast is lexical, not a timeline rule."
+                  }
+                ],
+                "successFeedback": "The three verbs separate request, response and provision.",
+                "hint": "Look at the first word in each example.",
+                "recovery": {
+                  "guidance": "That rule is not demonstrated by the three lines. Compare their opening verbs.",
+                  "requiredResponse": "Inspect the opening words of the worked examples and select the rule."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4892,7 +5860,34 @@
               "phraseFamilyMemberIDs": [
                 "freagair.answer-and-give",
                 "tabhair.answer-and-give"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Produce freagair and tabhair together after distinguishing their meanings.",
+                "targets": [
+                  {
+                    "id": "lex.freagair",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.tabhair",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "verb-order",
+                    "rationale": "Places tabhair before freagair or splits tabhair cabhair.",
+                    "feedback": "Begin with Freagair, join with agus, then finish with tabhair cabhair."
+                  }
+                ],
+                "successFeedback": "The line keeps answering distinct from giving material help.",
+                "hint": "Join the two imperative verbs with agus, then add the noun for help.",
+                "recovery": {
+                  "guidance": "Both actions are needed. Put the answer before the giving.",
+                  "requiredResponse": "Rebuild the pieces in the correct order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -4974,13 +5969,15 @@
                   "id": "complete",
                   "text": "It immediately ended every conflict in Mayo.",
                   "isCorrect": false,
-                  "rationale": "Later resistance and renewed petitioning rule out a complete settlement."
+                  "rationale": "Later resistance and renewed petitioning rule out a complete settlement.",
+                  "misconceptionID": "read-limit-complete"
                 },
                 {
                   "id": "nothing",
                   "text": "It did nothing because paper can never affect power.",
                   "isCorrect": false,
-                  "rationale": "The instruction created real leverage even though enforcement was incomplete."
+                  "rationale": "The instruction created real leverage even though enforcement was incomplete.",
+                  "misconceptionID": "read-limit-nothing"
                 }
               ],
               "tokens": [],
@@ -4994,7 +5991,30 @@
               "recovery": "That answer erases either the order or its limits. Keep both in the same conclusion.",
               "lexemeIDs": [],
               "operatesOnSentence": true,
-              "recognitionMultipleChoice": true
+              "recognitionMultipleChoice": true,
+              "learningContract": {
+                "objective": "Distinguish a royal instruction from complete enforcement in Mayo.",
+                "targets": [],
+                "misconceptions": [
+                  {
+                    "id": "read-limit-complete",
+                    "rationale": "Selects 'It immediately ended every conflict in Mayo.' instead of the target answer.",
+                    "feedback": "Later resistance and renewed petitioning rule out a complete settlement."
+                  },
+                  {
+                    "id": "read-limit-nothing",
+                    "rationale": "Selects 'It did nothing because paper can never affect power.' instead of the target answer.",
+                    "feedback": "The instruction created real leverage even though enforcement was incomplete."
+                  }
+                ],
+                "successFeedback": "The supported answer holds both facts: an order existed and its effect was incomplete.",
+                "hint": "Avoid answers that make the paper either omnipotent or meaningless.",
+                "recovery": {
+                  "guidance": "That answer erases either the order or its limits. Keep both in the same conclusion.",
+                  "requiredResponse": "Select the conclusion supported by the surviving record."
+                },
+                "completionEvidence": "correctSelection"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -5119,7 +6139,34 @@
               "phraseFamilyMemberIDs": [
                 "iarr.ask-again",
                 "aris.ask-again"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Produce arís in the approved asking frame.",
+                "targets": [
+                  {
+                    "id": "lex.iarr",
+                    "capability": "produced"
+                  },
+                  {
+                    "id": "lex.aris",
+                    "capability": "produced"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "adverb-first",
+                    "rationale": "Places arís before the imperative verb iarr.",
+                    "feedback": "Open with the verb Iarr, then add arís."
+                  }
+                ],
+                "successFeedback": "The final action is persistence: iarr arís.",
+                "hint": "Place the asking verb first, followed by the word for again.",
+                "recovery": {
+                  "guidance": "Use both words and keep the asking verb first.",
+                  "requiredResponse": "Rebuild the pieces in the correct order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -5191,7 +6238,34 @@
               "phraseFamilyMemberIDs": [
                 "caislean.castle-on-coast",
                 "costa.castle-on-coast"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Produce cósta while reusing caisleán in a complete present-place sentence.",
+                "targets": [
+                  {
+                    "id": "lex.caislean",
+                    "capability": "spokenForComparison"
+                  },
+                  {
+                    "id": "lex.costa",
+                    "capability": "spokenForComparison"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "mic-optional",
+                    "rationale": "Learner compares without microphone capture.",
+                    "feedback": "Recording is optional; replay the model whenever ready."
+                  }
+                ],
+                "successFeedback": "The castle and coast return together in your own voice.",
+                "hint": "Keep ar an gcósta as one final phrase.",
+                "recovery": {
+                  "guidance": "The microphone is optional. Replay the model and continue without recording.",
+                  "requiredResponse": "Replay the model and compare aloud (or continue without recording)."
+                },
+                "completionEvidence": "completedRecordCompare"
+              }
             },
             "presentation": null,
             "advanceLabel": null,
@@ -5326,7 +6400,43 @@
                 "iarr.ask-again-coast",
                 "costa.ask-again-coast",
                 "aris.ask-again-coast"
-              ]
+              ],
+              "learningContract": {
+                "objective": "Retrieve arís and cósta after the chart has consolidated the whole journey.",
+                "targets": [
+                  {
+                    "id": "lex.iarr",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.aris",
+                    "capability": "recalled"
+                  },
+                  {
+                    "id": "lex.costa",
+                    "capability": "recalled"
+                  }
+                ],
+                "misconceptions": [
+                  {
+                    "id": "missing-fada",
+                    "rationale": "Omits the fada in arís or cósta.",
+                    "feedback": "Check both fadas: arís and gcósta."
+                  },
+                  {
+                    "id": "missing-eclipsis",
+                    "rationale": "Writes ar an cósta without eclipsis.",
+                    "feedback": "After ar an, cósta takes eclipsis: ar an gcósta."
+                  }
+                ],
+                "successFeedback": "The final two words return together after the chart: again, on the coast.",
+                "hint": "Combine the two-word request phrase with the prepositional phrase for on the coast.",
+                "recovery": {
+                  "guidance": "Restore both phrases and check the fada in arís and cósta.",
+                  "requiredResponse": "Edit the Irish line to fix spelling, fadas, or word order and check again."
+                },
+                "completionEvidence": "correctConstruction"
+              }
             },
             "presentation": null,
             "advanceLabel": null,

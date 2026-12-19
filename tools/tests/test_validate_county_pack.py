@@ -601,6 +601,8 @@ class D27LayerRules(unittest.TestCase):
         for exercise in self._exercises():
             if exercise["family"] not in keep:
                 exercise["family"] = "conversation"
+                if "learningContract" in exercise:
+                    exercise["learningContract"]["completionEvidence"] = "validDialogueTurn"
         families = {e["family"] for e in self._exercises()}
         self.assertEqual(len(families), 7)
         self._expect("exerciseDistribution")
@@ -611,6 +613,8 @@ class D27LayerRules(unittest.TestCase):
         for exercise in self._exercises():
             if exercise["family"] == "recordCompare":
                 exercise["family"] = "conversation"
+                if "learningContract" in exercise:
+                    exercise["learningContract"]["completionEvidence"] = "validDialogueTurn"
         report = v.validate(self.pack)
         self.assertNotIn("recordCompare", report.exercise_distribution)
         self.assertEqual(report.exercise_distribution["conversation"], 5)
